@@ -1,6 +1,6 @@
 # Documentation index
 
-**Versions.** [V3, the coaxial rocket](tvc3/README.md) is the build to follow. [V2](tvc1/README.md) is a single-motor frame. V1 is the original concept, described in the "Phase 2" documents below; the monocopter is a side experiment.
+**Versions.** [V2](v2/README.md) is the build to follow. [V1](tvc3/README.md) and [V0](tvc1/README.md) are earlier studies. The "Phase 2" documents below describe the first concept; the monocopter is a side experiment.
 
 Read in this order the first time. Afterwards use it as a lookup.
 

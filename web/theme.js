@@ -15,8 +15,8 @@
 
   // Canvas / three.js colours per theme (CSS handles the rest through variables).
   var PALETTE = {
-    light: { bg: '#fafafa', panel: '#ffffff', ink: '#111113', accent: '#2b4cf2', muted: '#8a8a92', grid: '#e6e9f8', gridMajor: '#d3d9f6', soft: '#e4e4e8', mid: '#b9b9c0', sulfur: '#e4e4e8', lineInk: '#2b4cf2', fill: '#ffffff', warn: '#a86b00' },
-    dark:  { bg: '#121214', panel: '#1b1b1e', ink: '#f1ede6', accent: '#8ea0ff', muted: '#a09b90', grid: '#222226', gridMajor: '#33333a', soft: '#2a2a2e', mid: '#6d6a63', sulfur: '#34343a', lineInk: '#f1ede6', fill: '#17171a', warn: '#ffd0a8' },
+    light: { bg: '#fafafa', panel: '#ffffff', ink: '#111113', accent: '#2b4cf2', muted: '#66666f', grid: '#ececf2', gridMajor: '#dcdce6', soft: '#e4e4e8', mid: '#b9b9c0', sulfur: '#e4e4e8', lineInk: '#111113', fill: '#ffffff', warn: '#a86b00' },
+    dark:  { bg: '#121214', panel: '#1b1b1e', ink: '#f1ede6', accent: '#ff7a1f', muted: '#a09b90', grid: '#222226', gridMajor: '#33333a', soft: '#2a2a2e', mid: '#6d6a63', sulfur: '#34343a', lineInk: '#f1ede6', fill: '#17171a', warn: '#ffd0a8' },
   };
 
   var api = {
@@ -35,23 +35,20 @@
   };
   window.TVCTheme = api;
   root.setAttribute('data-theme', initial());
-  window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue) root.setAttribute('data-theme', e.newValue), window.dispatchEvent(new CustomEvent('themechange', { detail: e.newValue })); });
 
-  // One navigation for every page: the rocket first, the monocopter and the shelved concept in their own windows.
+  // One navigation for every page, newest rocket first.
   function siteNav(bar) {
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
-    var guide = web + 'doc.html?p=docs/tvc3/README.md';
-    var links = [['Home', home], ['V1 Rocket', web + 'rocket.html'], ['V2', web + 'tvc.html?v=2'], ['V3', web + 'tvc.html?v=3'], ['Monocopter', web + 'monocopter.html'], ['Build', web + 'assembly.html?model=rocket'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var links = [['Home', home], ['V2 Rocket', web + 'v2.html'], ['V1', web + 'tvc.html?v=1'], ['V0', web + 'tvc.html?v=0'], ['Concept', web + 'rocket.html'], ['Monocopter', web + 'monocopter.html'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Docs', web + 'doc.html?p=docs/README.md']];
     var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
-    var full = here + location.search;
-    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = f.split('?')[0] === here && (here !== 'tvc.html' || full.indexOf(f) === 0 || (f === 'tvc.html?v=3' && !location.search)); return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
+    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = here === 'tvc.html' ? f === here + location.search : f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     var cta = bar.querySelector('.cta');
-    if (cta) { cta.href = guide; }
+    if (cta) cta.href = web + 'v2.html#assembly';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.querySelector('.topbar');
-    if (/[?&]embed/.test(location.search)) { root.setAttribute('data-embed', ''); return; }
+    if (/[?&]embed/.test(location.search)) { root.setAttribute('data-embed', ''); return; }
     if (!bar || document.getElementById('themeBtn')) return;
     siteNav(bar);
     var b = document.createElement('button');

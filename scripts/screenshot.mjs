@@ -23,10 +23,10 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
 
 const shots = [
-  { file: 'tvc3.png', url: 'web/tvc.html?v=3', w: 1500, h: 950 },
-  { file: 'card-v3.png', url: 'web/tvc.html?v=3&shot', w: 640, h: 520 },
-  { file: 'card-v2.png', url: 'web/tvc.html?v=2&shot', w: 640, h: 520 },
-  { file: 'tvc1.png', url: 'web/tvc.html?v=2', w: 1500, h: 950 },
+  { file: 'v2.png', url: 'web/v2.html', w: 1500, h: 950 },
+  { file: 'card-v2.png', url: 'web/v2.html?shot', w: 640, h: 560 },
+  { file: 'card-v1.png', url: 'web/tvc.html?v=1&shot', w: 640, h: 520 },
+  { file: 'card-v0.png', url: 'web/tvc.html?v=0&shot', w: 640, h: 520 },
   { file: 'rocket-hero.png',        url: 'web/rocket.html?shot&pose&spin',             w: 1400, h: 1100, cam: '660,440,760,0,265,0' },
   { file: 'rocket-exploded.png',    url: 'web/rocket.html?shot&explode=0.8',        w: 1400, h: 1100, cam: '880,380,1000,0,230,0' },
   { file: 'rocket-gimbal.png',      url: 'web/rocket.html?shot&pose&select=tvc',    w: 1400, h: 1100, cam: '260,260,300,0,150,0' },

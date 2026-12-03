@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="theme.js"></script>
-<title>TVC · versions 2 and 3</title>
+<title>Earlier studies · V0 and V1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
 <div class="app">
   <aside class="side left">
     <h3 id="vname">Version</h3>
-    <div class="btn-row"><a class="btn" id="b2" href="?v=2">V2</a><a class="btn" id="b3" href="?v=3">V3</a></div>
+    <div class="btn-row"><a class="btn" id="b2" href="?v=0">V0</a><a class="btn" id="b3" href="?v=1">V1</a></div>
     <p id="vtext"></p>
     <div class="kv" id="facts"></div>
     <h3>Gimbal (live)</h3>
@@ -43,11 +43,11 @@
 import { createStage } from '../src/common/stage.js';
 const $ = (s) => document.querySelector(s);
 if (new URLSearchParams(location.search).has('shot')) document.body.classList.add('shot');
-const V = new URLSearchParams(location.search).get('v') === '2' ? 2 : 3;
+const V = new URLSearchParams(location.search).get('v') === '0' ? 2 : 3;
 const INFO = {
-  2: { dir: 'tvc1', pivot: 143, name: 'V2 · single motor', text: 'One A2212 1000KV motor, a 10 × 4.5 prop, two MG90S servos driving the gimbal directly, four laser-cut acrylic legs.',
+  2: { dir: 'tvc1', pivot: 143, name: 'V0 · single motor', text: 'One A2212 1000KV motor, a 10 × 4.5 prop, two MG90S servos driving the gimbal directly, four laser-cut acrylic legs.',
        facts: [['All-up mass', 'about 590 g'], ['Gimbal', '±8°'], ['Height', '269 mm'], ['Rods', '4 × Ø3 × 223 mm']], note: 'Measure your acrylic, motor and servos first. Print 4 of vane-a or vane-b, not both.' },
-  3: { dir: 'tvc3', pivot: 150, name: 'V3 · coaxial rocket', text: 'Two A2212 1000KV motors back to back, counter-rotating, steered together by two direct-drive servos inside a finned rocket frame.',
+  3: { dir: 'tvc3', pivot: 150, name: 'V1 · finned rocket', text: 'Two A2212 1000KV motors back to back, counter-rotating, steered together by two direct-drive servos inside a finned rocket frame.',
        facts: [['All-up mass', 'about 1.0 kg'], ['Gimbal', '±8°'], ['Height', '605 mm'], ['Thrust needed', '≥ 1.3 × weight']], note: 'Fins and formers: 3 mm plywood. Deck: 5 mm. Test thrust on a rig before cutting the frame.' },
 }[V];
 $('#vname').textContent = INFO.name; $('#vbadge').textContent = INFO.name; $('#vtext').textContent = INFO.text; $('#vnote').textContent = INFO.note;

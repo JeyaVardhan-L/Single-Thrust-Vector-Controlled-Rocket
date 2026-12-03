@@ -1,8 +1,10 @@
-# Version 3: the coaxial rocket
+# V1: finned coaxial study
+
+*An earlier study. The current build is [V2](../v2/README.md).*
 
 A rocket-shaped, thrust-vectored vehicle: nose cone, 130 mm body, four swept fins that are also the landing legs, and two counter-rotating motors steered together on a two-axis gimbal.
 
-3D view and files: [web/tvc.html?v=3](../../web/tvc.html?v=3) · everything in one zip: [tvc3-files.zip](../../hardware/tvc3/tvc3-files.zip).
+3D view and files: [web/tvc.html?v=1](../../web/tvc.html?v=1) · everything in one zip: [tvc3-files.zip](../../hardware/tvc3/tvc3-files.zip).
 
 ## 1. What makes the two-motor mechanics buildable
 
@@ -98,7 +100,7 @@ cd firmware/tvc3
 pio run -t upload       # change WIFI_PASS first
 ```
 
-Join `TVC3`, open `http://192.168.4.1/`. Do every check in the [TVC-1 guide, section 7](../tvc1/README.md#7-firmware-phone-and-bench-checks) (B1 to B6), propellers off for B1 to B4. Then:
+Join `TVC3`, open `http://192.168.4.1/`. Do every check in the [V0 guide, section 7](../tvc1/README.md#7-firmware-phone-and-bench-checks) (B1 to B6), propellers off for B1 to B4. Then:
 
 | Check | Do | Must see |
 |---|---|---|
@@ -106,7 +108,7 @@ Join `TVC3`, open `http://192.168.4.1/`. Do every check in the [TVC-1 guide, sec
 | C2 | Props on, strapped to a scale behind a shield | both push the air down; thrust at least 1.3 x weight |
 | C3 | Hung on a swivel, low throttle, flight mode | spin stops. If it speeds up, set `YAW_SIGN = -1` |
 
-First flights: tethered from above and below, exactly as in the TVC-1 guide.
+First flights: tethered from above and below, exactly as in the V0 guide.
 
 ## 8. Limits
 

@@ -1,8 +1,10 @@
-# TVC-1: single-motor thrust-vectoring rocket
+# V0: single-motor study
+
+*An earlier study. The current build is [V2](../v2/README.md).*
 
 The build to do first: **one brushless motor, one 10 inch propeller, two servos that tilt the motor directly** (no gears, no linkages), four legs laser-cut from 5 mm acrylic, and eight small printed designs. Flown tethered, from a phone over Wi-Fi, with an IMU holding it level.
 
-3D view and downloads: [web/tvc.html](../../web/tvc.html) · everything in one zip: [tvc1-files.zip](../../hardware/tvc1/tvc1-files.zip).
+3D view and downloads: [web/tvc.html](../../web/tvc.html?v=0) · everything in one zip: [tvc1-files.zip](../../hardware/tvc1/tvc1-files.zip).
 
 ## 1. Which motor, prop and servos
 

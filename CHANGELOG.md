@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - V2
+
+- New current design: the original look on forgiving mechanics (ball-joint pushrods, fixed servos, bearing pivots, rods in deep printed sockets), colour-coded parts, dashboard with exploded view and assembly steps, line drawings.
+- The earlier studies are renamed V0 and V1.
+- Website returns to its original arrangement with new type and palette.
+
 ## 0.6.0 - Version 3 and a field-guide design
 
 - Version 3: finned rocket with two back-to-back counter-rotating motors, direct-drive gimbal, egg-crate laser-cut frame, firmware with yaw damping.

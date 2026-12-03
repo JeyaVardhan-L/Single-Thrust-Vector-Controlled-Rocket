@@ -4,11 +4,12 @@
 
 | Version | What | Guide | Files |
 |---|---|---|---|
-| **V3** (build this) | Finned rocket, two back-to-back counter-rotating motors on a direct-drive gimbal | [docs/tvc3](docs/tvc3/README.md) | [zip](hardware/tvc3/tvc3-files.zip) |
-| V2 | One motor, open frame | [docs/tvc1](docs/tvc1/README.md) | [zip](hardware/tvc1/tvc1-files.zip) |
-| V1 | Original concept (geared gimbal) | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
+| **V2** (build this) | Original look; coaxial pair on a pushrod-driven gimbal, carbon rods and printed joints | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
+| V1 | Finned study, direct-drive gimbal | [docs/tvc3](docs/tvc3/README.md) | [zip](hardware/tvc3/tvc3-files.zip) |
+| V0 | Single-motor study | [docs/tvc1](docs/tvc1/README.md) | [zip](hardware/tvc1/tvc1-files.zip) |
+| Concept | The first model (geared gimbal) | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
 
-`npm run tvc3` and `npm run tvc1` regenerate the V3 and V2 files from `scripts/cad/`. The rest of this page describes V1 and the monocopter.
+`npm run v2` regenerates the V2 files from `scripts/cad/v2.mjs`. The rest of this page describes the concept and the monocopter.
 
 An open guide to build an **electric thrust-vector-controlled (TVC) rocket** in two phases: models, procedures, components, firmware and interactive tutorials.
 
