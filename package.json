@@ -16,9 +16,9 @@
     "cad:check": "node scripts/gen-cad.mjs --check",
     "cad:assembly": "node scripts/check-assembly.mjs",
     "webui": "node scripts/gen-webui.mjs",
+    "v1": "node scripts/gen-v1.mjs",
     "v2": "node scripts/gen-v2.mjs",
-    "tvc1": "node scripts/gen-tvc1.mjs",
-    "tvc3": "node scripts/gen-tvc1.mjs tvc3"
+    "v0": "node scripts/gen-v0.mjs"
   },
   "devDependencies": {
     "manifold-3d": "^3.5.4",

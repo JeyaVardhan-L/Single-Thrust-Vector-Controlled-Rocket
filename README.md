@@ -4,10 +4,10 @@
 
 | Version | What | Guide | Files |
 |---|---|---|---|
-| **V2** (build this) | Original look; coaxial pair on a pushrod-driven gimbal, carbon rods and printed joints | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
-| V1 | Finned study, direct-drive gimbal | [docs/tvc3](docs/tvc3/README.md) | [zip](hardware/tvc3/tvc3-files.zip) |
-| V0 | Single-motor study | [docs/tvc1](docs/tvc1/README.md) | [zip](hardware/tvc1/tvc1-files.zip) |
-| Concept | The first model (geared gimbal) | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
+| **V2** (build this) | Geared two-axis gimbal, four one-piece legs, slot-together plates | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
+| V1 | Pushrod gimbal, carbon rods and printed joints | [docs/v1](docs/v1/README.md) | [zip](hardware/v1/v1-files.zip) |
+| V0 | Finned body, direct-drive gimbal | [docs/v0](docs/v0/README.md) | [zip](hardware/v0/v0-files.zip) |
+| Concept | The first model | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
 
 `npm run v2` regenerates the V2 files from `scripts/cad/v2.mjs`. The rest of this page describes the concept and the monocopter.
 

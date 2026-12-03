@@ -1,6 +1,6 @@
 # Documentation index
 
-**Versions.** [V2](v2/README.md) is the build to follow. [V1](tvc3/README.md) and [V0](tvc1/README.md) are earlier studies. The "Phase 2" documents below describe the first concept; the monocopter is a side experiment.
+**Versions.** [V2](v2/README.md) is the build to follow. [V1](v1/README.md) and [V0](v0/README.md) are earlier studies. The "Phase 2" documents describe the first concept; the monocopter is a side experiment.
 
 Read in this order the first time. Afterwards use it as a lookup.
 

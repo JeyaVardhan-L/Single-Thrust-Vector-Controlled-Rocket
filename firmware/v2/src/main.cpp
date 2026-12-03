@@ -1,4 +1,4 @@
-// TVC V2 (current build): coaxial counter-rotating pair, pushrod-driven gimbal, two gimbal servos, MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
+// TVC V2 (current build): coaxial counter-rotating pair, geared gimbal, two gimbal servos, MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
 // The two motors share one throttle; a small difference between them damps yaw spin (mixCoax).
 // IMU mounting: chip flat, face up, chip +X arrow toward the FRONT of the vehicle (so chip +Y points left).
 // Logic: lib/tvc_core/tvc1_mode.h (host-tested). Do the bench checks in docs/tvc1 with the PROPELLER OFF first.
@@ -10,7 +10,7 @@
 #include "config.h"
 #include "mixers.h"
 #include "tvc1_mode.h"
-#include "../../tvc1/include/web_ui.h"   // same phone page as TVC-1
+#include "../../rocket-app/web_ui.h"   // same phone page as TVC-1
 
 using namespace tvc;
 
@@ -130,8 +130,8 @@ void loop() {
   mixCoax(out.flight.throttle, spin, m);
   pwmUs(0, 400, out.flight.armed ? 1000 + 1000 * m[0] : 1000);    // upper motor
   pwmUs(1, 400, out.flight.armed ? 1000 + 1000 * m[1] : 1000);    // lower motor
-  pwmUs(2, 50, SERVO1_CENTRE_US + SERVO1_SIGN * out.swingFront * US_PER_DEG);
-  pwmUs(3, 50, SERVO2_CENTRE_US + SERVO2_SIGN * out.swingRight * US_PER_DEG);
+  pwmUs(2, 50, SERVO1_CENTRE_US + SERVO1_SIGN * out.swingFront * US_PER_DEG1);
+  pwmUs(3, 50, SERVO2_CENTRE_US + SERVO2_SIGN * out.swingRight * US_PER_DEG2);
   digitalWrite(PIN_LED, out.flight.armed);
   if (++loops % 25 == 0) vbat += 0.2f * (analogReadMilliVolts(PIN_VBAT) * 0.001f * VBAT_DIV - vbat);
   if (loops % 125 == 0)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - V2 with a geared gimbal
+
+- New V2: coarse-gear two-axis gimbal on four bearings, four one-piece laser-cut legs with slot-in deck and plates.
+- The pushrod model is now V1, the finned model V0; the single-motor study is removed.
+
 ## 0.7.0 - V2
 
 - New current design: the original look on forgiving mechanics (ball-joint pushrods, fixed servos, bearing pivots, rods in deep printed sockets), colour-coded parts, dashboard with exploded view and assembly steps, line drawings.

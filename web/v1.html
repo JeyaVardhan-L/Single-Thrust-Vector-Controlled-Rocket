@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>V1 rocket · dashboard and assembly</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<div class="loader" id="loader"><b>Loading V1</b><div><i id="bar"></i></div><span class="mono" id="ltxt">fetching parts</span></div>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="doc.html?p=docs/v1/README.md">Build guide<i>/</i></a></header>
+<div class="app">
+  <aside class="side left">
+    <div class="btn-row" style="margin-top:0"><button id="tabDash" class="on">Dashboard</button><button id="tabAsm">Assembly</button></div>
+    <div id="dash">
+      <h3>Parts (click to inspect)</h3>
+      <ul class="partlist" id="plist"></ul>
+    </div>
+    <div id="asm" hidden>
+      <h3 id="stepNo"></h3>
+      <div class="info"><h4 id="stepTitle"></h4><ol id="stepDo" style="padding-left:18px;margin:0"></ol></div>
+      <div class="note" id="stepCheck"></div>
+      <div class="btn-row"><button id="prev">← Back</button><button id="next">Next →</button></div>
+    </div>
+    <h3>View</h3>
+    <div class="row"><label for="explode">Exploded view</label><output id="explodeO">0%</output></div>
+    <div class="row full"><input id="explode" type="range" min="0" max="1" step="0.01" value="0"></div>
+    <div class="btn-row" id="views"></div>
+  </aside>
+  <main class="stage" id="stage"><div class="badge"><b>V1 Rocket</b>drag to orbit · right-drag to pan · wheel to zoom</div></main>
+  <aside class="side right">
+    <h3>Selected part</h3>
+    <div class="info" id="info"><h4>Nothing selected</h4><div>Click a part in the list or in the 3D view.</div></div>
+    <h3>Gimbal (live)</h3>
+    <div class="row"><label for="ax">Inner axis</label><output id="axO">0°</output></div>
+    <div class="row full"><input id="ax" type="range" min="-8" max="8" step="0.5" value="0"></div>
+    <div class="row"><label for="ay">Outer axis</label><output id="ayO">0°</output></div>
+    <div class="row full"><input id="ay" type="range" min="-8" max="8" step="0.5" value="0"></div>
+    <div class="kv"><span>Servo, outer</span><span id="s1">0.0°</span><span>Servo, inner</span><span id="s2">0.0°</span><span>Reduction</span><span id="ratio">1.6 : 1</span></div>
+    <div class="btn-row"><button id="sweep">Circle sweep</button><button id="zero">Zero</button><button id="discs">Prop discs</button></div>
+    <h3>Files</h3>
+    <div class="btn-row"><a class="btn" href="../hardware/v1/v1-files.zip" download>Cut + print (zip)</a><a class="btn" href="../hardware/v1/drawings/exploded.svg">Exploded SVG</a><a class="btn" href="../hardware/v1/drawings/assembled.svg">Assembled SVG</a></div>
+    <ul class="partlist" id="files"></ul>
+  </aside>
+</div>
+<script type="module">
+import { createStage } from '../src/common/stage.js';
+const $ = (s) => document.querySelector(s);
+const info = await (await fetch('../hardware/v1/parts.json')).json();
+const stage = createStage($('#stage'), { gridSize: 1000, shadows: false });
+const T = stage.THREE, P = info.pivot_z;
+stage.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); stage.resize();
+
+// ---------- load every mesh before showing anything: no pop-in, no stutter
+let done = 0;
+const buffers = await Promise.all(info.parts.map(async (p) => {
+  const b = await (await fetch(`../hardware/v1/view/${p.id}.stl`)).arrayBuffer();
+  $('#bar').style.width = (++done / info.parts.length) * 100 + '%'; $('#ltxt').textContent = p.name;
+  return b;
+}));
+const model = new T.Group(); model.rotation.x = -Math.PI / 2; stage.scene.add(model);    // files are z-up
+const ringG = new T.Group(); ringG.position.z = P; model.add(ringG);
+const cupG = new T.Group(); ringG.add(cupG);
+const groups = { fixed: model, ring: ringG, cup: cupG, link: model };
+const geometry = (pos) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; };
+const parts = info.parts.map((p, n) => {
+  const dv = new DataView(buffers[n]), tri = dv.getUint32(80, true);
+  const fourfold = p.explode[0] !== 0 && p.explode[0] === p.explode[1];
+  const sets = fourfold ? [[1, 1], [-1, 1], [-1, -1], [1, -1]].map((s) => ({ s, pos: [] })) : [{ s: [1, 1], pos: [] }];
+  for (let t = 0; t < tri; t++) {
+    const v = [];
+    for (let k = 0; k < 9; k++) v.push(dv.getFloat32(96 + t * 50 + k * 4, true));
+    const set = fourfold ? sets.find((q) => q.s[0] === (v[0] + v[3] + v[6] >= 0 ? 1 : -1) && q.s[1] === (v[1] + v[4] + v[7] >= 0 ? 1 : -1)) : sets[0];
+    set.pos.push(...v);
+  }
+  const mat = new T.MeshStandardMaterial({ color: p.color, roughness: 0.5, metalness: 0.08, flatShading: true });
+  const holder = new T.Group(), inner = new T.Group();
+  const meshes = sets.filter((q) => q.pos.length).map((q) => { const m = new T.Mesh(geometry(q.pos), mat); m.userData.part = p.id; m.userData.s = q.s; inner.add(m); return m; });
+  if (p.group === 'ring' || p.group === 'cup') inner.position.z = -P;
+  holder.add(inner); groups[p.group].add(holder);
+  return { ...p, holder, inner, meshes, mat, fourfold, visible: true };
+});
+const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
+const discMat = new T.MeshBasicMaterial({ color: 0x4c8bf5, transparent: true, opacity: 0.1, side: T.DoubleSide, depthWrite: false });
+const discs = [59, -59].map((z) => { const d = new T.Mesh(new T.CircleGeometry(127, 64), discMat); d.position.z = z; d.visible = false; cupG.add(d); return d; });
+
+// ---------- gimbal + pushrod kinematics (same numbers as scripts/cad/v1.mjs)
+const rotX = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+const rotY = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)];
+function linkage(ax, ay) {
+  const X = (ax * Math.PI) / 180, Y = (ay * Math.PI) / 180;
+  const ears = { ring: rotY(info.lever.ring.ear, Y), cup: rotY(rotX(info.lever.cup.ear, X), Y) };
+  return Object.fromEntries(['ring', 'cup'].map((k) => {
+    const L = info.lever[k];
+    const tip = (t) => { const p = [...L.shaft]; p[L.dir] += info.servo_arm * Math.sin(t); p[2] += info.servo_arm * Math.cos(t); return p; };
+    const err = (t) => Math.hypot(...tip(t).map((v, i) => v - ears[k][i])) - info.pushrod;
+    let lo = -1.3, hi = 1.3;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (err(lo) * err(m) <= 0) hi = m; else lo = m; }
+    return [k, { ear: ears[k], tip: tip((lo + hi) / 2), deg: (((lo + hi) / 2) * 180) / Math.PI }];
+  }));
+}
+const neutral = linkage(0, 0), zAxis = new T.Vector3(0, 0, 1);
+for (const p of parts.filter((q) => q.group === 'link')) {
+  const n = neutral[p.link], a = new T.Vector3(...n.ear).add(new T.Vector3(0, 0, P)), b = new T.Vector3(...n.tip).add(new T.Vector3(0, 0, P));
+  p.meshes.forEach((m) => p.inner.remove(m));
+  const rod = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 1, 12).rotateX(Math.PI / 2), p.mat), e1 = new T.Mesh(new T.SphereGeometry(4, 16, 12), p.mat), e2 = e1.clone();
+  p.meshes = [rod, e1, e2]; p.meshes.forEach((m) => { m.userData.part = p.id; p.inner.add(m); });
+  p.place = (ea, tp) => { const d = tp.clone().sub(ea); rod.position.copy(ea).addScaledVector(d, 0.5); rod.scale.z = d.length(); rod.quaternion.setFromUnitVectors(zAxis, d.normalize()); e1.position.copy(ea); e2.position.copy(tp); };
+  p.place(a, b);
+}
+function setGimbal(ax, ay) {
+  ringG.rotation.y = (ay * Math.PI) / 180; cupG.rotation.x = (ax * Math.PI) / 180;
+  const L = linkage(ax, ay);
+  const up = new T.Vector3(0, 0, P);
+  for (const p of parts.filter((q) => q.group === 'link')) p.place(new T.Vector3(...L[p.link].ear).add(up), new T.Vector3(...L[p.link].tip).add(up));
+  $('#s1').textContent = L.ring.deg.toFixed(1) + '°'; $('#s2').textContent = L.cup.deg.toFixed(1) + '°';
+  $('#axO').textContent = ax + '°'; $('#ayO').textContent = ay + '°';
+}
+const apply = () => setGimbal(+$('#ax').value, +$('#ay').value);
+$('#ax').oninput = $('#ay').oninput = apply;
+let sweep = false, ph = 0;
+$('#sweep').onclick = (e) => { sweep = !sweep; e.target.classList.toggle('on', sweep); };
+$('#zero').onclick = () => { $('#ax').value = 0; $('#ay').value = 0; apply(); };
+$('#discs').onclick = (e) => { discs.forEach((d) => { d.visible = !d.visible; }); e.target.classList.toggle('on', discs[0].visible); };
+stage.onTick((dt) => { if (!sweep) return; ph += dt * 1.8; $('#ax').value = (7.5 * Math.cos(ph)).toFixed(1); $('#ay').value = (7.5 * Math.sin(ph)).toFixed(1); apply(); });
+
+// ---------- explode, select, camera
+let explode = 0;
+function setExplode(e) {
+  explode = e;
+  for (const p of parts) {
+    const [x, y, z] = p.explode;
+    if (p.fourfold) { p.holder.position.set(0, 0, z * e * 1.2); p.meshes.forEach((m) => m.position.set(m.userData.s[0] * x * e * 0.7, m.userData.s[1] * y * e * 0.7, 0)); } else p.holder.position.set(x * e * 1.2, y * e * 1.2, z * e * 1.2);
+  }
+  $('#explodeO').textContent = Math.round(e * 100) + '%';
+}
+let goal = null, moved = false;
+const view = (objs, dir, fill) => { const f = stage.fitObject(objs, dir, fill); goal = { t: f.t, p: f.pos }; };
+const home = () => view(model, [1, 0.45, 1.1], 0.82);
+stage.controls.addEventListener('start', () => { goal = null; moved = true; });
+stage.onTick(() => { if (!goal) return; stage.controls.target.lerp(goal.t, 0.14); stage.camera.position.lerp(goal.p, 0.14); if (stage.camera.position.distanceTo(goal.p) < 0.5) goal = null; });
+$('#explode').oninput = (e) => { setExplode(+e.target.value); };
+$('#explode').onchange = () => { stage.scene.updateMatrixWorld(true); home(); };
+function show(focus, faded) {                                   // highlight `focus`, ghost the ids in `faded`
+  for (const p of parts) {
+    const on = focus.includes(p.id), ghost = faded.includes(p.id);
+    p.mat.emissive.setHex(on ? 0x333333 : 0); p.mat.transparent = ghost; p.mat.opacity = ghost ? 0.08 : 1; p.mat.depthWrite = !ghost; p.mat.needsUpdate = true;
+  }
+}
+let selected = null;
+function select(id) {
+  selected = id === selected ? null : id;
+  const p = byId[selected];
+  $('#info').innerHTML = p ? `<h4>${p.name}</h4><div>${p.desc}</div>` : '<h4>Nothing selected</h4><div>Click a part in the list or in the 3D view.</div>';
+  document.querySelectorAll('#plist li').forEach((li) => li.classList.toggle('sel', li.dataset.id === selected));
+  show(p ? [p.id] : [], []);
+  if (p) view(p.meshes, stage.camera.position.clone().sub(stage.controls.target).normalize().toArray(), 0.5);
+}
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+$('#plist').innerHTML = parts.map((p) => `<li data-id="${p.id}"><input type="checkbox" checked aria-label="show ${p.name}"><span class="dot" style="background:${hex(p.color)};border-color:${hex(p.color)}"></span><span>${p.name}</span></li>`).join('');
+$('#plist').onclick = (e) => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (e.target.tagName === 'INPUT') { byId[li.dataset.id].holder.visible = e.target.checked; return; }
+  select(li.dataset.id);
+};
+const ray = new T.Raycaster(), mouse = new T.Vector2(); let down = null;
+stage.renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+stage.renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const r = stage.renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, stage.camera);
+  const hit = ray.intersectObjects(model.children, true).find((h) => h.object.userData.part && byId[h.object.userData.part].holder.visible);
+  if (hit) select(hit.object.userData.part);
+});
+for (const [label, ids, dir] of [['Overview'], ['Gimbal', ['gimbal-frame', 'ring', 'cradle'], [1, 0.9, 1]], ['Motors', ['motor-top', 'motor-bottom'], [1, 0.2, 1]], ['Stack', ['plate-base', 'plate-brain'], [1, 0.5, 1]], ['Top', null, [0.01, 1, 0.01]]]) {
+  const b = document.createElement('button'); b.textContent = label;
+  b.onclick = () => (ids ? view(ids.map((i) => byId[i].holder), dir, 0.62) : dir ? view(model, dir, 0.8) : home());
+  $('#views').appendChild(b);
+}
+
+// ---------- assembly steps
+const STEPS = [
+  ['Print and cut', [], ['Print the ten designs and cut the three plates. Print the gimbal frame, ring and cradle first and try servos and bearings in them.', 'Cut the rods to the lengths in the guide. A few millimetres wrong is fine: the sockets slide.'], 'Every bearing seats, every rod slides into a socket.'],
+  ['Motors on their plates', ['motor-plates', 'motor-top', 'motor-bottom'], ['Bolt one motor to each plate, four M3 × 8 from the plate’s free face. Propellers off.'], 'Both motors spin freely by hand.'],
+  ['Close the cradle', ['cradle', 'cradle-horn'], ['Clamp plate, cradle, plate with four M3 × 40. Two of them also hold the cradle lever on top.'], 'Wires leave through the side windows.'],
+  ['Cradle into the ring, ring into the frame', ['ring', 'gimbal-frame'], ['Press four 623ZZ bearings: two in the ring, two in the frame.', 'Inner pivots first (cradle in ring), then outer pivots (ring in frame), M3 × 16 each.'], 'Both axes fall freely under their own weight. A little play is fine; binding is not.'],
+  ['Servos and pushrods', ['servo', 'pushrod-ring', 'pushrod-cup'], ['Screw the two servos into the frame seats. Centre them at 1500 µs, arms straight up.', 'Make each pushrod 80 mm between ball centres, then trim its length until the gimbal sits square.'], 'The linkage never reaches a dead point inside ±8°.'],
+  ['Legs, spokes and joints', ['spoke', 'knee', 'lower-leg', 'upright', 'elbow', 'top-strut', 'foot'], ['Dry-fit all rods in the knee and elbow joints and the feet. Spokes go into the gimbal frame.', 'Stand it on a flat table, nudge until level, then tighten the clamp screws and add glue.'], 'Frame level within a few millimetres; nothing within 8 mm of a prop disc.'],
+  ['Stack', ['stack-node', 'plate-base', 'stack-rods', 'plate-battery', 'plate-brain'], ['Seat the four stack joints on the top struts, rods up, base plate on the joints.', 'Slide the other two plates on and fix them with the collars.'], 'Plates level and rigid.'],
+  ['Electronics and props', ['battery', 'brain', 'motor-top', 'motor-bottom'], ['ESCs under the battery plate, ESP32 and IMU on top (IMU arrow to the front), battery on its straps.', 'Run the bench checks in the guide before any propeller goes on.'], 'Thrust at least 1.3 × weight on the test rig.'],
+];
+let step = 0, mode = 'dash';
+function renderStep() {
+  const [title, adds, list, check] = STEPS[step];
+  const have = new Set(STEPS.slice(0, step + 1).flatMap((s) => s[1]));
+  $('#stepNo').textContent = `Step ${step + 1} of ${STEPS.length}`; $('#stepTitle').textContent = title;
+  $('#stepDo').innerHTML = list.map((x) => `<li>${x}</li>`).join(''); $('#stepCheck').textContent = 'Check: ' + check;
+  show(step ? adds : [], step ? parts.filter((p) => !have.has(p.id)).map((p) => p.id) : []);
+  $('#prev').disabled = step === 0; $('#next').disabled = step === STEPS.length - 1;
+  if (adds.length) view(adds.map((i) => byId[i].holder), [1, 0.55, 1.1], adds.length > 3 ? 0.72 : 0.55); else home();
+}
+function tab(m) {
+  mode = m; $('#dash').hidden = m !== 'dash'; $('#asm').hidden = m !== 'asm';
+  $('#tabDash').classList.toggle('on', m === 'dash'); $('#tabAsm').classList.toggle('on', m === 'asm');
+  if (m === 'asm') renderStep(); else { show([], []); home(); }
+}
+$('#tabDash').onclick = () => tab('dash'); $('#tabAsm').onclick = () => tab('asm');
+$('#prev').onclick = () => { step--; renderStep(); }; $('#next').onclick = () => { step++; renderStep(); };
+$('#files').innerHTML = [...info.laser.map((p) => `<li><span class="dot"></span>${p.id}<span class="mono" style="margin-left:auto">×${p.qty} <a href="../hardware/v1/laser/${p.id}.dxf" download>DXF</a> <a href="../hardware/v1/laser/${p.id}.svg" download>SVG</a></span></li>`),
+  ...info.printed.map((p) => `<li><span class="dot"></span>${p.id}<span class="mono" style="margin-left:auto">×${p.qty} <a href="../hardware/v1/print/${p.id}.stl" download>STL</a></span></li>`)].join('');
+
+// ---------- first frame, then reveal
+stage.scene.updateMatrixWorld(true);
+{ const f = stage.fitObject(model, [1, 0.45, 1.1], 0.82); stage.setView(f.pos.toArray(), f.t.toArray()); }
+addEventListener('resize', () => { if (!moved) { const f = stage.fitObject(model, [1, 0.45, 1.1], 0.82); stage.setView(f.pos.toArray(), f.t.toArray()); } });
+stage.renderer.compile(stage.scene, stage.camera);
+if (new URLSearchParams(location.search).has('shot')) document.body.classList.add('shot');
+if (location.hash === '#assembly') tab('asm');
+let frames = 0;
+stage.onTick(() => { if (++frames === 4) { $('#loader').classList.add('gone'); window.__ready = true; } });
+</script>
+</body>
+</html>

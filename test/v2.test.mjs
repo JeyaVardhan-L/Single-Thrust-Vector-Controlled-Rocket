@@ -1,24 +1,25 @@
-// V2: nothing may collide at any gimbal pose, the linkage must stay reachable with modest servo travel, every printed part is one piece.
+// V2: no collisions over the gimbal range, gears actually engaged, one-piece parts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as V from '../scripts/cad/v2.mjs';
 
-test('V2: no collisions at nine poses, pushrods reach, servos stay within 15 degrees', () => {
-  const r = V.checkFit();
-  assert.deepEqual(r.issues, []);
-  assert.ok(r.maxServoDeg > 10 && r.maxServoDeg < 15, 'servo travel ' + r.maxServoDeg);
+test('V2: no collisions at 25 gimbal poses and the gear teeth clear each other', () => {
+  assert.deepEqual(V.checkFit(8, 4).issues, []);
 });
-test('V2: every printed part and plate is one piece and fits a 220 mm bed', () => {
+test('V2: both gear pairs are engaged (turning a pinion half a tooth out of step collides)', () => {
+  const parts = Object.fromEntries(V.PARTS().map((p) => [p.id, p]));
+  for (const [pin, gear] of [['pinion-a', 'cradle'], ['pinion-b', 'ring']]) {
+    const { at, axis } = parts[pin].spin, r = [0, 0, 0];
+    r['xyz'.indexOf(axis)] = 360 / V.D.gearA.pinion / 2;
+    const off = parts[pin].solid.translate(at.map((v) => -v)).rotate(r).translate(at);
+    assert.ok(off.intersect(parts[gear].solid).volume() > 10, pin);
+  }
+});
+test('V2: every printed part and plate is one piece; printed parts fit a 220 mm bed', () => {
   for (const p of V.PRINTED) {
-    const s = p.build();
+    const s = p.build(), b = s.boundingBox();
     assert.equal(s.decompose().length, 1, p.id);
-    const b = s.boundingBox();
     assert.ok(Math.max(...b.max.map((v, i) => v - b.min[i])) <= 220, p.id);
   }
   for (const p of V.LASER()) assert.equal(V.flatSolid(p).decompose().length, 1, p.id);
-});
-test('V2: rod lengths in the guide match the CAD', async () => {
-  const { readFileSync } = await import('node:fs');
-  const doc = readFileSync(new URL('../docs/v2/README.md', import.meta.url), 'utf8');
-  for (const r of V.ROD_LIST()) assert.ok(doc.includes(`| ${r.length} mm | 4 |`), r.name + ' ' + r.length);
 });

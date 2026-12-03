@@ -17,7 +17,7 @@ const pages = [
   'web/doc.html?p=docs/safety.md', 'web/doc.html?p=docs/phase1-monocopter/09-phone-control.md', 'web/control.html', 'firmware/monocopter/web/control.html?demo=1',
   'web/parts.html?v=rocket', 'web/assembly.html?model=monocopter&step=7',
 ];
-pages.push('web/monocopter.html', 'web/doc.html?p=docs/tvc1/README.md', 'web/doc.html?p=docs/tvc3/README.md', 'web/tvc.html?v=0', 'web/tvc.html?v=1', 'web/v2.html', 'web/v2.html#assembly', 'web/doc.html?p=docs/v2/README.md', 'firmware/tvc1/web/control.html');
+pages.push('web/monocopter.html', 'web/doc.html?p=docs/v1/README.md', 'web/doc.html?p=docs/v0/README.md', 'web/v0.html', 'web/v1.html', 'web/v2.html', 'web/v2.html#assembly', 'web/doc.html?p=docs/v2/README.md', 'firmware/rocket-app/web/control.html');
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

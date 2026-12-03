@@ -39,9 +39,9 @@
   // One navigation for every page, newest rocket first.
   function siteNav(bar) {
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
-    var links = [['Home', home], ['V2 Rocket', web + 'v2.html'], ['V1', web + 'tvc.html?v=1'], ['V0', web + 'tvc.html?v=0'], ['Concept', web + 'rocket.html'], ['Monocopter', web + 'monocopter.html'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var links = [['Home', home], ['V2 Rocket', web + 'v2.html'], ['V1', web + 'v1.html'], ['V0', web + 'v0.html'], ['Concept', web + 'rocket.html'], ['Monocopter', web + 'monocopter.html'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Docs', web + 'doc.html?p=docs/README.md']];
     var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
-    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = here === 'tvc.html' ? f === here + location.search : f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
+    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     var cta = bar.querySelector('.cta');
     if (cta) cta.href = web + 'v2.html#assembly';
   }
