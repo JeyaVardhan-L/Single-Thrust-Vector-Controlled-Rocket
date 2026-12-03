@@ -53,10 +53,8 @@ code, kbd { font-family: var(--mono); font-size: .84em; background: var(--paper)
 .topbar nav a { font-family: var(--mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); border: 0; padding: 4px 0; border-bottom: 1px solid transparent; }
 .topbar nav a:hover { border-bottom-color: var(--indigo); color: var(--indigo); }
 .topbar nav a.on { border-bottom-color: var(--ink); }
-.cta, button.cta { display: inline-flex; align-items: center; gap: 14px; background: var(--paper); color: var(--ink); border: 0; padding: 0 0 0 14px; height: 40px; font-family: var(--mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; cursor: pointer; }
-.cta i, button.cta i { font-style: normal; width: 40px; height: 40px; background: var(--indigo); color: var(--paper); display: grid; place-items: center; font-size: 14px; }
-.cta:hover { color: var(--ink); }
-.cta:hover i { background: var(--deep); }
+.cta, button.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--indigo); color: var(--paper); border: 0; padding: 0 16px; height: 40px; font-family: var(--mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; cursor: pointer; }
+.cta:hover, button.cta:hover { background: var(--deep); color: var(--paper); }
 
 /* ---------- 3D viewer layout ---------- */
 .app { display: grid; grid-template-columns: 320px 1fr 330px; flex: 1; min-height: 0; }
@@ -140,8 +138,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .band .in { max-width: 1200px; margin: 0 auto; position: relative; }
 .hero { padding-top: 40px; padding-bottom: 60px; }
 .display { font-family: var(--sans); font-weight: 400; font-size: clamp(72px, 13.3vw, 160px); line-height: .94; letter-spacing: -.8px; margin: 0; color: var(--ink); }
-.side-label { position: absolute; right: 8px; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-size: 18px; color: var(--indigo); white-space: nowrap; }
-.band.indigo .side-label { color: var(--bone); }
 .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; align-items: end; }
 .hero .lede { font-size: 18px; max-width: 44ch; margin: 14px 0 28px; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
