@@ -260,3 +260,12 @@ body.shot .stage { height: 100vh; }
 :root[data-theme="dark"] .partlist .cat-power { background: var(--ink); }
 :root[data-theme="dark"] .canvas-wrap { background: var(--paper); }
 :root[data-theme="dark"] ::selection { background: var(--indigo); color: #000; }
+
+/* ---------- one-window hubs (monocopter, shelved concept) ---------- */
+:root[data-embed] .topbar { display: none; }
+body.hubpage { display: flex; flex-direction: column; height: 100vh; }
+.hubbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--hair); font-size: 14px; }
+.hubbar b { color: var(--indigo); font-weight: 500; }
+.hubbar span { color: var(--muted); margin-right: auto; }
+.hubbar .btn-row { margin: 0; }
+#frame { flex: 1; width: 100%; border: 0; min-height: 420px; }

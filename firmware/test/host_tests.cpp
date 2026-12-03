@@ -10,6 +10,7 @@
 #include "manual_mode.h"
 #include "mixers.h"
 #include "phone_mode.h"
+#include "tvc1_mode.h"
 #include "pid.h"
 
 static int g_fail = 0, g_run = 0;
@@ -339,6 +340,44 @@ static void test_phone_mode() {
   }
 }
 
+
+static void test_tvc1() {
+  std::printf("tvc1: gimbal stabilisation of a simulated single-motor vehicle\n");
+  using namespace tvc;
+  Tvc1Mode m;
+  PhoneInput in; in.dt = 0.004f; in.msSinceCmd = 5;
+  m.update(in, true, true, 0, 0, 0, 0);
+  in.armReq = true; m.update(in, true, true, 0, 0, 0, 0);
+  in.throttle = 0.7f;
+  for (int i = 0; i < 1000; ++i) m.update(in, true, true, 0, 0, 0, 0);
+  // plant: lean'' = (T h / I) * swing, T = 5.9 N, h = 0.027 m, I = 0.0035 kg m^2  ->  45.5 per second^2; servo lag 60 ms
+  float lean = 8.f, rate = 0.f, servo = 0.f;
+  Tvc1Output o;
+  for (int i = 0; i < 1500; ++i) {                      // 6 s
+    o = m.update(in, true, true, lean, 0, rate, 0);
+    servo += (o.swingFront - servo) * (0.004f / 0.06f);
+    rate += 45.5f * servo * 0.004f;
+    lean += rate * 0.004f;
+  }
+  CHECK(std::fabs(lean) < 0.5f && std::fabs(rate) < 2.f, "an 8 degree lean is recovered and settles (60 ms servo lag)");
+  Tvc1Mode s;
+  PhoneInput b; b.dt = 0.1f; b.msSinceCmd = 5;
+  o = s.update(b, true, true, 0, 5.f, 0, 0);
+  CHECK(o.swingRight < 0.f && std::fabs(o.swingFront) < 1e-6f, "lean right: the prop end swings left");
+  b.wheelY = 1.f;
+  for (int i = 0; i < 5; ++i) o = s.update(b, false, false, 0, 0, 0, 0);
+  NEAR(o.swingFront, 8.f, 1e-4f, "bench mode: full wheel is the full gimbal angle");
+  CHECK(!o.flight.armed && o.flight.motorUs == 1000.f, "disarmed: motor off");
+  Tvc1Mode n;
+  PhoneInput a; a.dt = 0.004f; a.msSinceCmd = 5; n.update(a, true, false, 0, 0, 0, 0);
+  a.armReq = true;
+  CHECK(!n.update(a, true, false, 0, 0, 0, 0).flight.armed, "stabilised mode never arms without the IMU");
+  Tvc1Mode k;
+  a.armReq = false; k.update(a, true, true, 0, 0, 0, 0); a.armReq = true; CHECK(k.update(a, true, true, 0, 0, 0, 0).flight.armed, "arms level with IMU");
+  o = k.update(a, true, true, 40.f, 0, 0, 0);
+  CHECK(o.tiltAbort && !o.flight.armed && o.flight.motorUs == 1000.f, "more than 30 degrees of lean stops the motor");
+}
+
 int main() {
   test_crsf();
   test_pid_stabilises_double_integrator();
@@ -352,6 +391,7 @@ int main() {
   test_flight_abort_and_arming_rules();
   test_manual_mode();
   test_phone_mode();
+  test_tvc1();
   std::printf("\n%d checks, %d failed\n", g_run, g_fail);
   return g_fail ? 1 : 0;
 }

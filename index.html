@@ -11,101 +11,64 @@
 <link rel="stylesheet" href="web/style.css">
 <link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+  .corner { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; border-top: 1px solid var(--hair); padding: 18px 0; max-width: 620px; }
+  .corner .iso { height: 180px; position: relative; } .corner .iso canvas { width: 100%; height: 100%; display: block; }
+  .corner p { margin: 4px 0; font-size: 14px; }
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html">TVC Rocket / Open build guide</a>
-  <nav>
-    <a href="index.html" class="on">Home</a><a href="web/rocket.html">Rocket</a><a href="web/monocopter.html">Monocopter</a>
-    <a href="web/assembly.html?model=monocopter">Build</a><a href="web/control.html">Control</a><a href="web/gimbal.html">Gimbal</a><a href="web/pid.html">PID</a>
-    <a href="web/sizing.html">Sizing</a><a href="web/wiring.html">Wiring</a><a href="web/parts.html">Parts</a><a href="web/doc.html?p=docs/README.md">Docs</a>
-  </nav>
-  <a class="cta" href="web/assembly.html?model=monocopter">Start building<i>/</i></a>
-</header>
+<header class="topbar"><a class="brand" href="index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="web/doc.html?p=docs/tvc1/README.md">Start building<i>/</i></a></header>
 
 <section class="band hero">
   <div class="in hero-row">
     <div class="hero-copy">
       <h1 class="display">TVC<br>Rocket</h1>
-      <div class="mono">RK-1 · Phase 2 · electric thrust-vector control</div>
-      <p class="lede">Two brushless motors, steered by servos through a geared two-axis gimbal. Build it from the printed parts to the first tethered hover, after proving the electronics on a vane-controlled monocopter.</p>
+      <div class="mono">TVC-1 · one motor · two servos · phone control</div>
+      <p class="lede">An electric thrust-vectored rocket you can make in a university workshop: legs and decks laser-cut from 5 mm acrylic, eight small printed designs, one brushless motor tilted directly by two micro servos.</p>
       <div class="actions">
-        <a class="cta" href="web/assembly.html?model=monocopter">Start building<i>/</i></a>
-        <a class="btn" href="web/rocket.html">Open the 3D model</a>
-        <a class="btn" href="web/doc.html?p=docs/README.md">Read the docs</a>
+        <a class="cta" href="web/tvc.html">See the design<i>/</i></a>
+        <a class="btn" href="web/doc.html?p=docs/tvc1/README.md">Build guide</a>
+        <a class="btn" href="hardware/tvc1/tvc1-files.zip" download>Cut and print files</a>
       </div>
     </div>
-    <div class="iso-hero" id="hero"></div>
-    <div class="side-label">Open build guide</div>
+    <a href="web/tvc.html" style="border:0"><img src="assets/screenshots/tvc1.png" alt="TVC-1 in the 3D viewer" style="width:100%;display:block"></a>
   </div>
 </section>
 
 <section class="band indigo statement">
   <div class="in">
-    <div class="side-label">Two phases</div>
-    <h2>An electric rocket that stands on its own thrust.</h2>
-    <p>Phase 1 is a monocopter with a 10 inch prop and four vanes in the wash, flown tethered from a phone over Wi-Fi by an ESP32-S3 with no IMU. It proves the motor, the ESC, the servos and their power, the link, the failsafes and the way you work.</p>
-    <p>Phase 2 reuses all of it on RK-1: a coaxial pair of brushless motors in a gimbal, a three-plate stack and four legs.</p>
+    <h2>One motor. No gears, no linkages.</h2>
+    <p>Each servo horn is one pivot of the gimbal; a small bearing is the other. The prop and motor swing together under a flat deck, and four flat legs keep them clear.</p>
     <div class="facts">
-      <div><span class="mono">Take-off mass</span><b>1.06 kg</b></div>
-      <div><span class="mono">Thrust to weight</span><b>2.5</b></div>
-      <div><span class="mono">Gimbal range</span><b>±7°</b></div>
-      <div><span class="mono">Control loop</span><b>500 Hz</b></div>
+      <div><span class="mono">All-up mass</span><b>590 g</b></div>
+      <div><span class="mono">Motor and prop</span><b>1000KV · 1045</b></div>
+      <div><span class="mono">Gimbal range</span><b>±8°</b></div>
+      <div><span class="mono">Printed designs</span><b>8</b></div>
     </div>
   </div>
 </section>
 
 <section class="band">
   <div class="in">
-    <div class="split"><h2>Build</h2><div class="rule"></div><h2>Models</h2></div>
-    <div class="caption">Every part is drawn from one parameter file. Open a model to explode it, inspect parts and drive the actuators.</div>
+    <div class="split"><h2>Build</h2><div class="rule"></div><h2>In order</h2></div>
     <div class="cols">
-      <a class="col" href="web/monocopter.html" style="border-bottom:0">
-        <div class="iso" data-iso="monocopter"></div>
-        <span class="tag">Step 1 · build first</span><h3>MC-1 monocopter</h3><p>One 10 inch prop, four vanes in the wash, ESP32-S3. Print, plug and fly; the experiment before the rocket.</p><span class="go">[ Open model → ]</span>
-      </a>
-      <a class="col" href="web/rocket.html" style="border-bottom:0">
-        <div class="iso" data-iso="rocket"></div>
-        <span class="tag">Step 2 · the main rocket</span><h3>RK-1 rocket</h3><p>Three stack plates, geared gimbal, coaxial brushless pair, four legs.</p><span class="go">[ Open model → ]</span>
-      </a>
-      <a class="col" href="web/assembly.html?model=monocopter" style="border-bottom:0">
-        <div class="iso" data-iso="exploded"></div>
-        <span class="tag">Build</span><h3>Build wizard</h3><p>Every step highlighted on the model, with checks before you move on. Monocopter first, then the rocket.</p><span class="go">[ Start building → ]</span>
-      </a>
+      <a class="col" href="web/doc.html?p=docs/tvc1/README.md" style="border-bottom:0"><span class="tag">1</span><h3>Choose and measure</h3><p>Which motor, prop and servos, what to buy, and what to measure before cutting.</p><span class="go">[ Guide → ]</span></a>
+      <a class="col" href="web/tvc.html" style="border-bottom:0"><span class="tag">2</span><h3>Cut and print</h3><p>DXF and SVG for the laser cutter, STL for the printer, 3D view of the assembly.</p><span class="go">[ Files → ]</span></a>
+      <a class="col" href="firmware/tvc1/web/control.html" style="border-bottom:0"><span class="tag">3</span><h3>Wire, flash, check</h3><p>ESP32 and MPU, bench checks and the thrust gate. Try the phone page here.</p><span class="go">[ Phone app demo → ]</span></a>
     </div>
   </div>
 </section>
 
 <section class="band" style="padding-top:0">
   <div class="in">
-    <div class="split"><h2>Labs</h2><div class="rule"></div><h2>Tools</h2></div>
-    <div class="acc" id="acc">
-      <div class="acc-item"><button><span>PID lab</span><i>+</i></button><div class="panel"><p>Gains, latency, actuator lag and noise on a single-axis attitude loop. Presets for the rocket and for a monocopter with a gyro.</p><a href="web/pid.html">[ Open lab → ]</a></div></div>
-      <div class="acc-item"><button><span>Gimbal lab</span><i>+</i></button><div class="panel"><p>Thrust, lever arm, gear ratio, servo torque and resolution in one interactive page.</p><a href="web/gimbal.html">[ Open lab → ]</a></div></div>
-      <div class="acc-item"><button><span>Sizing calculator</span><i>+</i></button><div class="panel"><p>Live mass budget from the parts list, thrust to weight, hover power and endurance.</p><a href="web/sizing.html">[ Open calculator → ]</a></div></div>
-      <div class="acc-item"><button><span>Wiring diagrams</span><i>+</i></button><div class="panel"><p>Block diagrams and pin maps: ESP32-S3 for the monocopter, Teensy 4.1 for the rocket.</p><a href="web/wiring.html">[ Open diagrams → ]</a></div></div>
-      <div class="acc-item"><button><span>Printable parts (STL)</span><i>+</i></button><div class="panel"><p>Print-ready STL files in two separate sets: the monocopter (print first) and the rocket (print second). Preview each part, download one file or the whole set as a zip.</p><a href="web/parts.html">[ Open parts → ]</a></div></div>
-      <div class="acc-item"><button><span>Phone control (monocopter)</span><i>+</i></button><div class="panel"><p>The ESP32-S3 makes its own Wi-Fi network. Open one page on your phone: arm, a smooth throttle, a direction wheel that moves the right vanes. Try it here without hardware.</p><a href="web/control.html">[ Open the app → ]</a></div></div>
-      <div class="acc-item"><button><span>Monocopter build wizard</span><i>+</i></button><div class="panel"><p>Ten steps from printing to tethered hover, with the printable parts.</p><a href="web/assembly.html?model=monocopter">[ Start building → ]</a></div></div>
+    <div class="corner">
+      <div><a href="web/monocopter.html" class="btn">Open</a></div>
+      <div><h3>MC-1 monocopter</h3><p>A side experiment with vanes. Model, files, wiring, phone control and documents in one window.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="band indigo">
-  <div class="in">
-    <h2 style="font-size:clamp(32px,4.4vw,46px);max-width:22ch;margin-bottom:36px">Requirements, procedures and gates, in full.</h2>
-    <div class="docs">
-      <a href="web/doc.html?p=docs/safety.md">Safety <span>read first</span></a>
-      <a href="web/doc.html?p=docs/00-project-overview.md">Project overview <span>phases and gates</span></a>
-      <a href="web/doc.html?p=docs/phase1-monocopter/03-build-guide.md">Phase 1 build guide <span>monocopter</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/03-build-guide.md">Phase 2 build guide <span>rocket</span></a>
-      <a href="web/doc.html?p=docs/phase1-monocopter/09-phone-control.md">Phone control <span>connect, controls, bench check</span></a>
-      <a href="web/doc.html?p=docs/phase1-monocopter/06-bench-tests.md">Bench tests <span>gates 0 and 1</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/07-test-stand-procedure.md">Test stand <span>gates B to D</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/05-gimbal-design.md">Gimbal design <span>kinematics, gears</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/06-firmware-and-gnc.md">Firmware and GNC <span>states, control law</span></a>
-      <a href="web/doc.html?p=docs/design-choices.md">Design choices <span>baseline values</span></a>
-      <a href="web/doc.html?p=docs/printing.md">3D printing <span>materials, settings</span></a>
+    <div class="corner">
+      <a href="web/concept.html" style="border:0"><div class="iso" id="old"></div></a>
+      <div><span class="tag">Shelved concept</span><h3>Coaxial rocket</h3><p>The first idea. It looks the part, but two coaxial motors and a geared gimbal are too complex to build now. <a href="web/concept.html">Look around →</a></p></div>
     </div>
   </div>
 </section>
@@ -113,11 +76,7 @@
 <footer class="band footer">
   <div class="in">
     <div class="display">Build it.</div>
-    <div class="row2">
-      <a class="cta" href="web/assembly.html?model=monocopter">Start with the monocopter<i>/</i></a>
-      <a class="btn" href="web/assembly.html?model=rocket">Then the rocket</a>
-    </div>
-    <small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a> · <a href="web/parts.html">Printable parts</a></small>
+    <small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a></small>
   </div>
 </footer>
 
@@ -125,27 +84,10 @@
 import { createIsoStage } from './src/common/iso.js';
 import { setQuality } from './src/common/kit.js';
 import { buildRocket } from './src/models/rocket.js';
-import { buildMonocopter } from './src/models/monocopter.js';
-
-document.querySelectorAll('.acc-item > button').forEach((b) => b.addEventListener('click', () => {
-  const it = b.parentElement; const open = it.classList.toggle('open'); b.querySelector('i').textContent = open ? '×' : '+';
-}));
-
 setQuality(0.5);
-const rocket = () => { const m = buildRocket(); m.setGimbal(4, -3); m.setThrottle(0.4); return m; };
-let ready = 0;
-const mark = () => { if (++ready === 4) window.__ready = true; };
-createIsoStage(document.getElementById('hero'), rocket(), { azimuth: 38, spin: 4, fps: 24, zoom: 1.6, outline: 0.9, hide: ['test-stand'], target: [0, 275, 0] });
-mark();
-const make = (el, kind) => {
-  if (kind === 'rocket') return createIsoStage(el, rocket(), { azimuth: 40, zoom: 1.6, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
-  if (kind === 'monocopter') {
-    const m = buildMonocopter(); m.setThrottle(0.3); m.setControl({ roll: 0.4, pitch: -0.25, yaw: 0.1 });
-    return createIsoStage(el, m, { azimuth: 40, zoom: 1.2, isStatic: true, maxDpr: 1.5, target: [0, 30, 0] });
-  }
-  return createIsoStage(el, rocket(), { azimuth: 40, explode: 0.75, zoom: 1.5, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 270, 0] });
-};
-document.querySelectorAll('[data-iso]').forEach((el) => { make(el, el.dataset.iso); mark(); });
+const m = buildRocket(); m.setGimbal(4, -3);
+createIsoStage(document.getElementById('old'), m, { azimuth: 40, zoom: 1.6, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
+window.__ready = true;
 </script>
 </body>
 </html>

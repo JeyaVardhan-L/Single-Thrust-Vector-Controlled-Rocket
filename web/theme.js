@@ -35,10 +35,24 @@
   };
   window.TVCTheme = api;
   root.setAttribute('data-theme', initial());
+  window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue) root.setAttribute('data-theme', e.newValue), window.dispatchEvent(new CustomEvent('themechange', { detail: e.newValue })); });
+
+  // One navigation for every page: the rocket first, the monocopter and the shelved concept in their own windows.
+  function siteNav(bar) {
+    var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
+    var guide = web + 'doc.html?p=docs/tvc1/README.md';
+    var links = [['Home', home], ['TVC-1 rocket', web + 'tvc.html'], ['Build guide', guide], ['Monocopter', web + 'monocopter.html'], ['Concept', web + 'concept.html'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
+    if (nav) nav.innerHTML = links.map(function (l) { return '<a href="' + l[1] + '"' + (l[1].split('/').pop() === here ? ' class="on"' : '') + '>' + l[0] + '</a>'; }).join('');
+    var cta = bar.querySelector('.cta');
+    if (cta) { cta.href = guide; }
+  }
 
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.querySelector('.topbar');
+    if (/[?&]embed/.test(location.search)) { root.setAttribute('data-embed', ''); return; }
     if (!bar || document.getElementById('themeBtn')) return;
+    siteNav(bar);
     var b = document.createElement('button');
     b.id = 'themeBtn'; b.type = 'button'; b.className = 'theme-btn';
     b.setAttribute('aria-label', 'Switch between light and dark theme');

@@ -10,13 +10,14 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(2); }
 
 const pages = [
-  'index.html', 'web/rocket.html', 'web/rocket.html?select=tvc', 'web/monocopter.html', 'web/monocopter.html?select=vanes',
+  'index.html', 'web/rocket.html', 'web/rocket.html?select=tvc', 'web/monocopter-model.html', 'web/monocopter-model.html?select=vanes',
   'web/assembly.html?model=rocket&step=4', 'web/assembly.html?model=monocopter&step=3', 'web/pid.html', 'web/pid.html?model=monocopter',
   'web/gimbal.html', 'web/sizing.html', 'web/sizing.html?model=monocopter', 'web/parts.html',
   'web/wiring.html', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
   'web/doc.html?p=docs/safety.md', 'web/doc.html?p=docs/phase1-monocopter/09-phone-control.md', 'web/control.html', 'firmware/monocopter/web/control.html?demo=1',
   'web/parts.html?v=rocket', 'web/assembly.html?model=monocopter&step=7',
 ];
+pages.push('web/tvc.html', 'web/monocopter.html', 'web/concept.html', 'web/doc.html?p=docs/tvc1/README.md', 'firmware/tvc1/web/control.html');
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

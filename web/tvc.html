@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>TVC-1 · single-motor rocket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav></nav></header>
+<div class="app">
+  <aside class="side left">
+    <h3>TVC-1</h3>
+    <p style="font-size:14px">One A2212 1000KV motor, a 10 × 4.5 prop, two MG90S servos driving the gimbal directly, four laser-cut acrylic legs.</p>
+    <div class="kv"><span>All-up mass</span><span>about 590 g</span><span>Thrust needed</span><span>≥ 1.3 × weight</span><span>Gimbal</span><span>±8°</span><span>Height</span><span>269 mm</span><span>Rods</span><span>4 × Ø3 × 223 mm</span></div>
+    <h3>Gimbal (live)</h3>
+    <div class="row"><label for="ax">Servo 2 (left/right)</label><output id="axO">0°</output></div>
+    <div class="row full"><input id="ax" type="range" min="-8" max="8" step="0.5" value="0"></div>
+    <div class="row"><label for="ay">Servo 1 (front/back)</label><output id="ayO">0°</output></div>
+    <div class="row full"><input id="ay" type="range" min="-8" max="8" step="0.5" value="0"></div>
+    <div class="btn-row"><button id="sweep">Sweep</button><button id="disc">Prop disc</button></div>
+    <div class="btn-row"><a class="btn" href="doc.html?p=docs/tvc1/README.md">Full build guide</a></div>
+  </aside>
+  <main class="stage" id="stage"><div class="badge"><b>TVC-1</b>drag to orbit · wheel to zoom</div></main>
+  <aside class="side right">
+    <h3>Download</h3>
+    <div class="btn-row"><a class="btn" href="../hardware/tvc1/tvc1-files.zip" download>All files (zip)</a></div>
+    <h3>Laser cut · 5 mm acrylic</h3>
+    <ul class="partlist" id="laser"></ul>
+    <h3>3D print</h3>
+    <ul class="partlist" id="print"></ul>
+    <div class="note">Measure your acrylic, motor and servos first (guide, section 2). Print 4 of vane-a or vane-b, not both.</div>
+  </aside>
+</div>
+<script type="module">
+import { createStage } from '../src/common/stage.js';
+const $ = (s) => document.querySelector(s);
+const stage = createStage($('#stage'), { gridSize: 800 });
+const T = stage.THREE, PIVOT = 143;
+const load = async (name) => {
+  const dv = new DataView(await (await fetch(`../hardware/tvc1/view/${name}.stl`)).arrayBuffer());
+  const n = dv.getUint32(80, true), pos = new Float32Array(n * 9);
+  for (let t = 0; t < n; t++) for (let k = 0; k < 9; k++) pos[t * 9 + k] = dv.getFloat32(96 + t * 50 + k * 4, true);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+};
+const mesh = (g, color, opacity = 1) => { const m = new T.Mesh(g, new T.MeshStandardMaterial({ color, roughness: 0.55, transparent: opacity < 1, opacity, flatShading: true })); m.castShadow = opacity === 1; return m; };
+const [fixed, ring, cup, prop] = await Promise.all(['fixed', 'ring', 'cup', 'prop'].map(load));
+// files are z-up; the scene is y-up
+const model = new T.Group(); model.rotation.x = -Math.PI / 2; stage.scene.add(model);
+model.add(mesh(fixed, 0xd9c9a3));
+const ringPivot = new T.Group(); ringPivot.position.z = PIVOT; model.add(ringPivot);
+const ringMesh = mesh(ring, 0xe8591a); ringMesh.position.z = -PIVOT; ringPivot.add(ringMesh);
+const cupPivot = new T.Group(); ringPivot.add(cupPivot);
+const cupMesh = mesh(cup, 0x777f8a); cupMesh.position.z = -PIVOT; cupPivot.add(cupMesh);
+const propMesh = mesh(prop, 0xe8591a, 0.18); propMesh.position.z = -PIVOT; cupPivot.add(propMesh);
+const apply = () => {
+  ringPivot.rotation.y = (+$('#ay').value * Math.PI) / 180; cupPivot.rotation.x = (+$('#ax').value * Math.PI) / 180;
+  $('#axO').textContent = $('#ax').value + '°'; $('#ayO').textContent = $('#ay').value + '°';
+};
+$('#ax').oninput = $('#ay').oninput = apply;
+let sweep = false, ph = 0;
+$('#sweep').onclick = (e) => { sweep = !sweep; e.target.classList.toggle('on', sweep); };
+$('#disc').onclick = () => { propMesh.visible = !propMesh.visible; };
+stage.onTick((dt) => { if (!sweep) return; ph += dt * 1.8; $('#ax').value = (8 * Math.cos(ph)).toFixed(1); $('#ay').value = (8 * Math.sin(ph)).toFixed(1); apply(); });
+stage.scene.updateMatrixWorld(true);
+const frame = stage.fitObject(model, [1, 0.55, 1.15], 0.78);
+stage.setView(frame.pos.toArray(), frame.t.toArray());
+const info = await (await fetch('../hardware/tvc1/parts.json')).json();
+$('#laser').innerHTML = info.laser.map((p) => `<li><span class="dot"></span>${p.id}<span class="mono" style="margin-left:auto">×${p.qty} · <a href="../hardware/tvc1/laser/${p.id}.dxf" download>DXF</a> <a href="../hardware/tvc1/laser/${p.id}.svg" download>SVG</a></span></li>`).join('');
+$('#print').innerHTML = info.printed.map((p) => `<li><span class="dot"></span>${p.id}<span class="mono" style="margin-left:auto">×${p.qty} · <a href="../hardware/tvc1/print/${p.id}.stl" download>STL</a></span></li>`).join('');
+window.__ready = true;
+</script>
+</body>
+</html>

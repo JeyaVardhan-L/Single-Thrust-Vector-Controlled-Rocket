@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 - TVC-1 single-motor rocket
+
+- New primary design: one A2212 1000KV motor on a direct-drive two-servo gimbal, laser-cut acrylic legs and decks, printed joints, ESP32 + MPU firmware with bench and flight modes.
+- Site focuses on TVC-1; the monocopter has its own single window; the coaxial design is kept as a shelved concept.
+
 ## 0.4.0 - phone control, stronger frame, themes
 
 - **Phone control for MC-1.** The ESP32-S3 makes its own Wi-Fi network (`MC1-FLY`) and serves a web page: throttle that always ramps (0.30 per second up, 0.60 per second down), climb and descend buttons with three rates, Hover and Land, a direction wheel that maps to the right vane servos, yaw, hold-to-arm, kill, throttle limit, trims. Flight logic in `firmware/lib/tvc_core/phone_mode.h` with host tests; the page is checked against the C++ mapping; `scripts/gen-webui.mjs` embeds it in the firmware. A demo of the same page is on the site (`web/control.html`). No radio receiver on MC-1 any more.

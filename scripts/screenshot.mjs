@@ -23,13 +23,14 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
 
 const shots = [
+  { file: 'tvc1.png', url: 'web/tvc.html', w: 1500, h: 950 },
   { file: 'rocket-hero.png',        url: 'web/rocket.html?shot&pose&spin',             w: 1400, h: 1100, cam: '660,440,760,0,265,0' },
   { file: 'rocket-exploded.png',    url: 'web/rocket.html?shot&explode=0.8',        w: 1400, h: 1100, cam: '880,380,1000,0,230,0' },
   { file: 'rocket-gimbal.png',      url: 'web/rocket.html?shot&pose&select=tvc',    w: 1400, h: 1100, cam: '260,260,300,0,150,0' },
-  { file: 'monocopter-hero.png',    url: 'web/monocopter.html?shot&pose',           w: 1400, h: 1100, cam: '440,300,500,0,25,0' },
-  { file: 'monocopter-exploded.png',url: 'web/monocopter.html?shot&explode=1',      w: 1400, h: 1100, cam: '640,420,720,0,50,0' },
+  { file: 'monocopter-hero.png',    url: 'web/monocopter-model.html?shot&pose',           w: 1400, h: 1100, cam: '440,300,500,0,25,0' },
+  { file: 'monocopter-exploded.png',url: 'web/monocopter-model.html?shot&explode=1',      w: 1400, h: 1100, cam: '640,420,720,0,50,0' },
   { file: 'ui-rocket.png',          url: 'web/rocket.html?pose&select=tvc',         w: 1600, h: 900 },
-  { file: 'ui-monocopter.png',      url: 'web/monocopter.html?pose&select=vanes',   w: 1600, h: 900 },
+  { file: 'ui-monocopter.png',      url: 'web/monocopter-model.html?pose&select=vanes',   w: 1600, h: 900 },
   { file: 'ui-assembly.png',        url: 'web/assembly.html?model=rocket&step=4',   w: 1600, h: 900 },
   { file: 'ui-assembly-monocopter.png', url: 'web/assembly.html?model=monocopter&step=3', w: 1600, h: 900 },
   { file: 'ui-wiring.png',          url: 'web/wiring.html?model=rocket',            w: 1400, h: 1000 },
@@ -40,7 +41,7 @@ const shots = [
   { file: 'ui-control-phone.png',   url: 'firmware/monocopter/web/control.html?demo=1', w: 390, h: 844 },
   { file: 'ui-control.png',         url: 'web/control.html',                        w: 1400, h: 1000 },
   { file: 'ui-dark-index.png',      url: 'index.html',                              w: 1400, h: 1000, theme: 'dark' },
-  { file: 'ui-dark-monocopter.png', url: 'web/monocopter.html?pose&select=vanes',   w: 1600, h: 900, theme: 'dark' },
+  { file: 'ui-dark-monocopter.png', url: 'web/monocopter-model.html?pose&select=vanes',   w: 1600, h: 900, theme: 'dark' },
   { file: 'ui-dark-rocket.png',     url: 'web/rocket.html?pose&select=tvc',         w: 1600, h: 900, theme: 'dark' },
   { file: 'ui-gimbal.png',          url: 'web/gimbal.html',                         w: 1400, h: 1000 },
 ];
