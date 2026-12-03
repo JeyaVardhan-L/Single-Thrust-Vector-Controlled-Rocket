@@ -11,8 +11,17 @@ const outlineMat = (ink, width) => new THREE.ShaderMaterial({
   side: THREE.BackSide,
 });
 
+let sharedStaticRenderer = null;
+const getStaticRenderer = (maxDpr) => {
+  if (!sharedStaticRenderer) {
+    sharedStaticRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  }
+  sharedStaticRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+  return sharedStaticRenderer;
+};
+
 /**
- * @param container  element to fill with a canvas
+ * @param container  element to fill with a canvas (or <img> when isStatic)
  * @param model      object from buildRocket()/buildMonocopter() ({ root, parts })
  * @param opts       { ink, fill, accent, accentCats, sulfur, visible: [part ids], explode, azimuth, spin, zoom, outline, edgeAngle, target }
  */
@@ -23,13 +32,18 @@ export function createIsoStage(container, model, opts = {}) {
     ink = T0 ? T0.lineInk : 0x000000, fill = T0 ? T0.fill : 0xffffff, accent = T0 ? T0.accent : 0x1925aa, sulfur = T0 ? T0.sulfur : 0xd6d3cb,
     accentCats = ['actuation', 'propulsion'], sulfurCats = ['power'],
     visible = null, hide = [], explode = 0, azimuth = 45, spin = 0, zoom = 1, outline = 1.1, edgeAngle = 28,
-    bg = null, pad = 1.12, isStatic = false, fps = 24, maxDpr = 2,
+    bg = null, pad = 1.12, isStatic = false, fps = 24, maxDpr = 1.5,
   } = opts;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opts.preserve });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-  if (bg === null) renderer.setClearColor(0x000000, 0); else renderer.setClearColor(bg, 1);
-  container.appendChild(renderer.domElement);
+  const useSnapshot = isStatic && !opts.preserve;
+  const renderer = useSnapshot
+    ? getStaticRenderer(maxDpr)
+    : new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opts.preserve, powerPreference: 'high-performance' });
+  if (!useSnapshot) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    if (bg === null) renderer.setClearColor(0x000000, 0); else renderer.setClearColor(bg, 1);
+    container.appendChild(renderer.domElement);
+  }
   const scene = new THREE.Scene();
 
   // restyle the model: flat fills + outlines + crease edges
@@ -54,7 +68,7 @@ export function createIsoStage(container, model, opts = {}) {
       if (emissive) emissiveMats.push(m.material = new THREE.MeshBasicMaterial({ color: fill })); else m.material = mat;
       m.castShadow = m.receiveShadow = false;
       if (geo.boundingSphere === null) geo.computeBoundingSphere();
-      if (geo.boundingSphere.radius < 0.9) continue;
+      if (geo.boundingSphere.radius < 2.2) continue;
       const hullMesh = new THREE.Mesh(geo, hull);
       m.add(hullMesh);
       const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, edgeAngle), edgeMat);
@@ -83,7 +97,9 @@ export function createIsoStage(container, model, opts = {}) {
   const fit = () => {
     const w = container.clientWidth || 600, h = container.clientHeight || 450;
     renderer.setSize(w, h, false);
-    renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    if (!useSnapshot) {
+      renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    }
     const half = (radius * pad) / zoom;
     const aspect = w / h;
     cam.left = -half * Math.max(aspect, 1); cam.right = half * Math.max(aspect, 1);
@@ -93,12 +109,29 @@ export function createIsoStage(container, model, opts = {}) {
   fit();
   place(az);
 
+  let img = null;
+  if (useSnapshot) {
+    img = document.createElement('img');
+    img.alt = '';
+    img.style.cssText = 'width:100%;height:100%;display:block;object-fit:contain;';
+    container.appendChild(img);
+  }
+
   let running = true, last = performance.now(), inView = true;
-  const draw = () => renderer.render(scene, cam);
-  if ('IntersectionObserver' in window) {
+  const draw = () => {
+    if (useSnapshot) {
+      fit();
+      if (bg === null) renderer.setClearColor(0x000000, 0); else renderer.setClearColor(bg, 1);
+      renderer.render(scene, cam);
+      img.src = renderer.domElement.toDataURL('image/png');
+    } else {
+      renderer.render(scene, cam);
+    }
+  };
+  if ('IntersectionObserver' in window && !useSnapshot) {
     new IntersectionObserver((es) => { inView = es[0].isIntersecting; if (inView) draw(); }).observe(container);
   }
-  window.addEventListener('resize', () => { fit(); draw(); });
+  if (!useSnapshot) window.addEventListener('resize', () => { fit(); draw(); });
   if (themeOn) {
     window.addEventListener('themechange', () => {
       const c = window.TVCTheme.three();

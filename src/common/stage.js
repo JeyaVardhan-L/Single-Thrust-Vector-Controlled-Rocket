@@ -22,8 +22,8 @@ export function createStage(container, opts = {}) {
     bg = themed().bg,
   } = opts;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(bg);
   renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -107,6 +107,7 @@ export function createStage(container, opts = {}) {
   let running = true;
   const frame = () => {
     if (!running) return;
+    if (document.hidden) { clock.getDelta(); requestAnimationFrame(frame); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     controls.update();
     for (const fn of tickers) fn(dt, clock.elapsedTime);
