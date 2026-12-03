@@ -11,6 +11,7 @@
 #include "mixers.h"
 #include "phone_mode.h"
 #include "tvc1_mode.h"
+#include "tvc4_mode.h"
 #include "pid.h"
 
 static int g_fail = 0, g_run = 0;
@@ -378,6 +379,51 @@ static void test_tvc1() {
   CHECK(o.tiltAbort && !o.flight.armed && o.flight.motorUs == 1000.f, "more than 30 degrees of lean stops the motor");
 }
 
+// Simulated vehicle, one axis: thrust-proportional gimbal torque, servo lag, noisy gyro, off-centre weight.
+using namespace tvc;
+template <class Mode>
+static float simulate(Mode& m, float throttle, float disturbance, float* peakSwing) {
+  PhoneInput in; in.dt = 0.004f; in.msSinceCmd = 5;
+  m.update(in, true, true, 0, 0, 0, 0);
+  in.armReq = true; m.update(in, true, true, 0, 0, 0, 0);
+  in.throttle = throttle;
+  for (int i = 0; i < 1000; ++i) m.update(in, true, true, 0, 0, 0, 0);   // spool up on the stand
+  float lean = 5.f, rate = 0.f, servo = 0.f, late = 0.f;
+  for (int i = 0; i < 2000; ++i) {                                        // 8 s free
+    const float noise = (i % 2 ? 1.5f : -1.5f);
+    const Tvc1Output o = m.update(in, true, true, lean, 0, rate + noise, 0);
+    servo += (o.swingFront - servo) * 0.004f / 0.05f;
+    rate += (70.f * (throttle / 0.6f) * servo + disturbance) * 0.004f;
+    lean += rate * 0.004f;
+    if (peakSwing) *peakSwing = std::max(*peakSwing, std::fabs(o.swingFront));
+    if (i >= 1500) late = std::max(late, std::fabs(lean));
+  }
+  return late;                                                            // worst lean in the last 2 s
+}
+
+static void test_tvc4() {
+  for (float thr : {0.45f, 0.6f, 0.8f}) {
+    Tvc4Mode m;
+    float peak = 0;
+    const float left = simulate(m, thr, 40.f, &peak);
+    std::printf("  V4 throttle %.2f: lean left after 6 s %.2f deg, peak swing %.1f deg\n", thr, left, peak);
+    CHECK(left < 0.5f, "V4 recovers from 5 degrees with off-centre weight");
+    CHECK(peak <= 8.f + 1e-4f, "V4 stays inside the gimbal");
+    Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f;
+    Tvc1Mode old(c);
+    std::printf("  V3 gains, same case: %.2f deg\n", simulate(old, thr, 40.f, nullptr));
+  }
+  Tvc4Mode n;
+  PhoneInput a; a.dt = 0.004f; a.msSinceCmd = 5; n.update(a, true, false, 0, 0, 0, 0);
+  a.armReq = true;
+  CHECK(!n.update(a, true, false, 0, 0, 0, 0).flight.armed, "V4 never arms without the IMU in flight mode");
+  Tvc4Mode k;
+  a.armReq = false; k.update(a, true, true, 0, 0, 0, 0); a.armReq = true;
+  CHECK(k.update(a, true, true, 0, 0, 0, 0).flight.armed, "V4 arms level");
+  const Tvc1Output o = k.update(a, true, true, 40.f, 0, 0, 0);
+  CHECK(o.tiltAbort && !o.flight.armed, "V4 stops the motors beyond 30 degrees");
+}
+
 int main() {
   test_crsf();
   test_pid_stabilises_double_integrator();
@@ -392,6 +438,7 @@ int main() {
   test_manual_mode();
   test_phone_mode();
   test_tvc1();
+  test_tvc4();
   std::printf("\n%d checks, %d failed\n", g_run, g_fail);
   return g_fail ? 1 : 0;
 }

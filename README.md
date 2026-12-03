@@ -1,15 +1,15 @@
 # TVC Rocket: open build guide
 
-## Versions
+## The rocket, and the experiments
 
-| Version | What | Guide | Files |
+The main model is **V5 (RK-1)**: [3D model](web/rocket.html) · [build wizard](web/assembly.html?model=rocket) · [design](docs/phase2-rocket/01-design.md) · [printable parts](docs/phase2-rocket/printable-parts.md).
+
+| Experiment | What it tried | Notes | Files |
 |---|---|---|---|
-| **V2** (build this) | Geared two-axis gimbal, four one-piece legs, slot-together plates | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
-| V1 | Pushrod gimbal, carbon rods and printed joints | [docs/v1](docs/v1/README.md) | [zip](hardware/v1/v1-files.zip) |
-| V0 | Finned body, direct-drive gimbal | [docs/v0](docs/v0/README.md) | [zip](hardware/v0/v0-files.zip) |
-| Concept | The first model | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
-
-`npm run v2` regenerates the V2 files from `scripts/cad/v2.mjs`. The rest of this page describes the concept and the monocopter.
+| V4 | V5 look, braced frame, better controller | [docs/v4](docs/v4/README.md) | [zip](hardware/v4/v4-files.zip) |
+| V3 | Geared gimbal, one-piece legs | [docs/v3](docs/v3/README.md) | [zip](hardware/v3/v3-files.zip) |
+| V2 | Pushrod gimbal, rods and printed joints | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
+| V1 | Finned body, direct-drive gimbal | [docs/v1](docs/v1/README.md) | [zip](hardware/v1/v1-files.zip) |
 
 An open guide to build an **electric thrust-vector-controlled (TVC) rocket** in two phases: models, procedures, components, firmware and interactive tutorials.
 

@@ -9,10 +9,9 @@ constexpr int PIN_ESC = 25 /* upper */, PIN_ESC2 = 14 /* lower */, PIN_SERVO1 = 
 constexpr int PIN_SDA = 21, PIN_SCL = 22, PIN_VBAT = 34, PIN_LED = 2;
 
 // servos (calibrate: bench steps B2 and B3 in docs/v2)
-constexpr float SERVO1_SIGN = 1.f, SERVO2_SIGN = 1.f;     // set to -1 if the prop end swings the wrong way (gears reverse the direction: check on the bench)
+constexpr float SERVO1_SIGN = 1.f, SERVO2_SIGN = 1.f;     // set to -1 if the prop end swings the wrong way
 constexpr float SERVO1_CENTRE_US = 1500.f, SERVO2_CENTRE_US = 1500.f;
-constexpr float US_PER_DEG1 = 40.f;                       // outer axis: 10 us per servo degree x 4:1 gears
-constexpr float US_PER_DEG2 = 25.f;                       // inner axis: 10 us per servo degree x 2.5:1 gears
+constexpr float US_PER_DEG = 16.4f;                       // servo microseconds per degree of GIMBAL: 10 us/deg x 1.64 linkage reduction
 constexpr float VBAT_DIV = 57.f / 10.f;                   // 47 k / 10 k
 constexpr float YAW_KD = 0.0008f;                         // throttle difference per deg/s of spin
 constexpr float YAW_SIGN = 1.f;                          // flip if the spin damping makes the spin worse (bench check B6)

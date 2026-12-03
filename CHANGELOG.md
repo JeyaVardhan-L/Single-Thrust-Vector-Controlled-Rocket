@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 - V5, V4 and circuits
+
+- RK-1 is the main model, now called V5. Earlier studies renumbered V1 to V3.
+- New V4: V5 look on the geared gimbal, braced frame, cascaded 500 Hz controller with phone tuning.
+- Circuit diagrams and connection tables for V3 and V4.
+
 ## 0.8.0 - V2 with a geared gimbal
 
 - New V2: coarse-gear two-axis gimbal on four bearings, four one-piece laser-cut legs with slot-in deck and plates.
