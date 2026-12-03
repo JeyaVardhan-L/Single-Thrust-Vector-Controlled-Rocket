@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 - Version 3 and a field-guide design
+
+- Version 3: finned rocket with two back-to-back counter-rotating motors, direct-drive gimbal, egg-crate laser-cut frame, firmware with yaw damping.
+- Site restored to its fuller navigation with all three versions, restyled: serif and mono, one blue, figures on graph paper, contents list.
+
 ## 0.5.0 - TVC-1 single-motor rocket
 
 - New primary design: one A2212 1000KV motor on a direct-drive two-servo gimbal, laser-cut acrylic legs and decks, printed joints, ESP32 + MPU firmware with bench and flight modes.

@@ -15,8 +15,8 @@
 
   // Canvas / three.js colours per theme (CSS handles the rest through variables).
   var PALETTE = {
-    light: { bg: '#e8e6e0', panel: '#ffffff', ink: '#000000', accent: '#1925aa', muted: '#4a4840', grid: '#dad7cf', gridMajor: '#c6c3ba', soft: '#d6d3cb', mid: '#9d9a92', sulfur: '#d6d3cb', lineInk: '#000000', fill: '#ffffff', warn: '#000000' },
-    dark:  { bg: '#121214', panel: '#1b1b1e', ink: '#f1ede6', accent: '#ff7a1f', muted: '#a09b90', grid: '#222226', gridMajor: '#33333a', soft: '#2a2a2e', mid: '#6d6a63', sulfur: '#34343a', lineInk: '#f1ede6', fill: '#17171a', warn: '#ffd0a8' },
+    light: { bg: '#fafafa', panel: '#ffffff', ink: '#111113', accent: '#2b4cf2', muted: '#8a8a92', grid: '#e6e9f8', gridMajor: '#d3d9f6', soft: '#e4e4e8', mid: '#b9b9c0', sulfur: '#e4e4e8', lineInk: '#2b4cf2', fill: '#ffffff', warn: '#a86b00' },
+    dark:  { bg: '#121214', panel: '#1b1b1e', ink: '#f1ede6', accent: '#8ea0ff', muted: '#a09b90', grid: '#222226', gridMajor: '#33333a', soft: '#2a2a2e', mid: '#6d6a63', sulfur: '#34343a', lineInk: '#f1ede6', fill: '#17171a', warn: '#ffd0a8' },
   };
 
   var api = {
@@ -40,10 +40,11 @@
   // One navigation for every page: the rocket first, the monocopter and the shelved concept in their own windows.
   function siteNav(bar) {
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
-    var guide = web + 'doc.html?p=docs/tvc1/README.md';
-    var links = [['Home', home], ['TVC-1 rocket', web + 'tvc.html'], ['Build guide', guide], ['Monocopter', web + 'monocopter.html'], ['Concept', web + 'concept.html'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var guide = web + 'doc.html?p=docs/tvc3/README.md';
+    var links = [['Home', home], ['V1 Rocket', web + 'rocket.html'], ['V2', web + 'tvc.html?v=2'], ['V3', web + 'tvc.html?v=3'], ['Monocopter', web + 'monocopter.html'], ['Build', web + 'assembly.html?model=rocket'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Docs', web + 'doc.html?p=docs/README.md']];
     var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
-    if (nav) nav.innerHTML = links.map(function (l) { return '<a href="' + l[1] + '"' + (l[1].split('/').pop() === here ? ' class="on"' : '') + '>' + l[0] + '</a>'; }).join('');
+    var full = here + location.search;
+    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = f.split('?')[0] === here && (here !== 'tvc.html' || full.indexOf(f) === 0 || (f === 'tvc.html?v=3' && !location.search)); return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     var cta = bar.querySelector('.cta');
     if (cta) { cta.href = guide; }
   }

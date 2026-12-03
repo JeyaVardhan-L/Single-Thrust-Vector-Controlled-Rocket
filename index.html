@@ -4,89 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="web/theme.js"></script>
-<title>TVC Rocket · open build guide</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>TVC Rocket · field guide</title>
 <link rel="stylesheet" href="web/style.css">
 <link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
-<style>
-  .corner { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; border-top: 1px solid var(--hair); padding: 18px 0; max-width: 620px; }
-  .corner .iso { height: 180px; position: relative; } .corner .iso canvas { width: 100%; height: 100%; display: block; }
-  .corner p { margin: 4px 0; font-size: 14px; }
-</style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="web/doc.html?p=docs/tvc1/README.md">Start building<i>/</i></a></header>
+<header class="topbar"><a class="brand" href="index.html">TVC Rocket / field guide</a><nav></nav><a class="cta" href="web/doc.html?p=docs/tvc3/README.md">Build V3<i>&rarr;</i></a></header>
 
-<section class="band hero">
-  <div class="in hero-row">
-    <div class="hero-copy">
-      <h1 class="display">TVC<br>Rocket</h1>
-      <div class="mono">TVC-1 · one motor · two servos · phone control</div>
-      <p class="lede">An electric thrust-vectored rocket you can make in a university workshop: legs and decks laser-cut from 5 mm acrylic, eight small printed designs, one brushless motor tilted directly by two micro servos.</p>
-      <div class="actions">
-        <a class="cta" href="web/tvc.html">See the design<i>/</i></a>
-        <a class="btn" href="web/doc.html?p=docs/tvc1/README.md">Build guide</a>
-        <a class="btn" href="hardware/tvc1/tvc1-files.zip" download>Cut and print files</a>
-      </div>
-    </div>
-    <a href="web/tvc.html" style="border:0"><img src="assets/screenshots/tvc1.png" alt="TVC-1 in the 3D viewer" style="width:100%;display:block"></a>
+<header class="cover">
+  <div class="eyebrow">An open build guide &middot; electric thrust-vector control</div>
+  <h1>A rocket that <em>steers</em> its own thrust.</h1>
+  <div class="cols3">
+    <p>This is a field guide to building an electric rocket that stands on its thrust and points that thrust to stay upright. The motors move; the rocket follows.</p>
+    <p>There are three versions. The first is the one that looks the part and was too hard to make. The second is a bare single-motor frame. The third keeps the shape of a rocket and puts two motors on mechanics a university workshop can cut and print.</p>
+    <p>Every part is drawn from one file of dimensions, checked for collisions at nine gimbal angles, and offered as laser and print files. Weigh what you build and measure your thrust before you trust any number here.</p>
   </div>
-</section>
+</header>
 
-<section class="band indigo statement">
-  <div class="in">
-    <h2>One motor. No gears, no linkages.</h2>
-    <p>Each servo horn is one pivot of the gimbal; a small bearing is the other. The prop and motor swing together under a flat deck, and four flat legs keep them clear.</p>
-    <div class="facts">
-      <div><span class="mono">All-up mass</span><b>590 g</b></div>
-      <div><span class="mono">Motor and prop</span><b>1000KV · 1045</b></div>
-      <div><span class="mono">Gimbal range</span><b>±8°</b></div>
-      <div><span class="mono">Printed designs</span><b>8</b></div>
-    </div>
-  </div>
-</section>
+<figure class="fig">
+  <span class="fig-label">FIG_000</span>
+  <div class="iso-hero" id="hero"></div>
+  <figcaption><b>The first drawing</b>Version 1 turning. Three stack plates, a geared two-axis gimbal and a coaxial motor pair.</figcaption>
+</figure>
 
-<section class="band">
-  <div class="in">
-    <div class="split"><h2>Build</h2><div class="rule"></div><h2>In order</h2></div>
-    <div class="cols">
-      <a class="col" href="web/doc.html?p=docs/tvc1/README.md" style="border-bottom:0"><span class="tag">1</span><h3>Choose and measure</h3><p>Which motor, prop and servos, what to buy, and what to measure before cutting.</p><span class="go">[ Guide → ]</span></a>
-      <a class="col" href="web/tvc.html" style="border-bottom:0"><span class="tag">2</span><h3>Cut and print</h3><p>DXF and SVG for the laser cutter, STL for the printer, 3D view of the assembly.</p><span class="go">[ Files → ]</span></a>
-      <a class="col" href="firmware/tvc1/web/control.html" style="border-bottom:0"><span class="tag">3</span><h3>Wire, flash, check</h3><p>ESP32 and MPU, bench checks and the thrust gate. Try the phone page here.</p><span class="go">[ Phone app demo → ]</span></a>
-    </div>
+<div class="divider">Versions</div>
+<figure class="fig">
+  <span class="fig-label">FIG_001</span>
+  <div class="plates">
+    <a class="plate" href="web/tvc.html?v=3"><img src="assets/screenshots/card-v3.png" alt="Version 3 in the 3D viewer"><h4>V3 &middot; coaxial rocket</h4><p>The one to build. Nose, body, four fin legs, two back-to-back motors.</p></a>
+    <a class="plate" href="web/tvc.html?v=2"><img src="assets/screenshots/card-v2.png" alt="Version 2 in the 3D viewer"><h4>V2 &middot; single motor</h4><p>An open frame with one motor. A simple rig for tuning the gimbal.</p></a>
+    <a class="plate" href="web/rocket.html"><div class="iso graph" id="v1"></div><h4>V1 &middot; the concept</h4><p>The original model and its guides. Good to look at, hard to make.</p></a>
   </div>
-</section>
+  <figcaption><b>Pick a plate</b>Open a version to turn it, drive its gimbal and take its files.</figcaption>
+</figure>
 
-<section class="band" style="padding-top:0">
-  <div class="in">
-    <div class="corner">
-      <div><a href="web/monocopter.html" class="btn">Open</a></div>
-      <div><h3>MC-1 monocopter</h3><p>A side experiment with vanes. Model, files, wiring, phone control and documents in one window.</p></div>
-    </div>
-    <div class="corner">
-      <a href="web/concept.html" style="border:0"><div class="iso" id="old"></div></a>
-      <div><span class="tag">Shelved concept</span><h3>Coaxial rocket</h3><p>The first idea. It looks the part, but two coaxial motors and a geared gimbal are too complex to build now. <a href="web/concept.html">Look around →</a></p></div>
-    </div>
-  </div>
-</section>
+<div class="divider">Contents</div>
+<ol class="toc">
+  <li><a href="web/doc.html?p=docs/tvc3/README.md"><span class="n">01</span><span class="t">Build Version 3</span><span class="h">parts, cut, print, assemble</span></a></li>
+  <li><a href="web/doc.html?p=docs/tvc1/README.md"><span class="n">02</span><span class="t">Build Version 2</span><span class="h">one motor</span></a></li>
+  <li><a href="web/assembly.html?model=rocket"><span class="n">03</span><span class="t">Version 1, step by step</span><span class="h">build wizard</span></a></li>
+  <li><a href="web/monocopter.html"><span class="n">04</span><span class="t">The monocopter</span><span class="h">one window</span></a></li>
+  <li><a href="web/gimbal.html"><span class="n">05</span><span class="t">Gimbal lab</span><span class="h">torque and gears</span></a></li>
+  <li><a href="web/pid.html"><span class="n">06</span><span class="t">PID lab</span><span class="h">stability</span></a></li>
+  <li><a href="web/doc.html?p=docs/safety.md"><span class="n">07</span><span class="t">Safety</span><span class="h">read before power</span></a></li>
+  <li><a href="web/doc.html?p=docs/README.md"><span class="n">08</span><span class="t">All documents</span><span class="h">index</span></a></li>
+</ol>
 
-<footer class="band footer">
-  <div class="in">
-    <div class="display">Build it.</div>
-    <small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a></small>
-  </div>
-</footer>
+<footer class="sitefoot"><span>TVC Rocket field guide &middot; MIT licence</span><span><a href="web/doc.html?p=docs/safety.md">Safety</a> &middot; <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></span></footer>
 
 <script type="module">
 import { createIsoStage } from './src/common/iso.js';
 import { setQuality } from './src/common/kit.js';
 import { buildRocket } from './src/models/rocket.js';
 setQuality(0.5);
-const m = buildRocket(); m.setGimbal(4, -3);
-createIsoStage(document.getElementById('old'), m, { azimuth: 40, zoom: 1.6, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
+const rocket = () => { const m = buildRocket(); m.setGimbal(4, -3); m.setThrottle(0.4); return m; };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+createIsoStage(document.getElementById('hero'), rocket(), { azimuth: 38, spin: still ? 0 : 4, fps: 24, zoom: 1.6, outline: 0.9, hide: ['test-stand'], target: [0, 275, 0] });
+createIsoStage(document.getElementById('v1'), rocket(), { azimuth: 40, zoom: 1.5, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
 window.__ready = true;
 </script>
 </body>

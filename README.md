@@ -1,13 +1,14 @@
 # TVC Rocket: open build guide
 
-## Build this: TVC-1
+## Versions
 
-One A2212 1000KV motor, a 10 x 4.5 prop, two MG90S servos tilting the motor directly, legs and decks laser-cut from 5 mm acrylic, eight small printed designs, ESP32 + MPU, phone control over Wi-Fi.
+| Version | What | Guide | Files |
+|---|---|---|---|
+| **V3** (build this) | Finned rocket, two back-to-back counter-rotating motors on a direct-drive gimbal | [docs/tvc3](docs/tvc3/README.md) | [zip](hardware/tvc3/tvc3-files.zip) |
+| V2 | One motor, open frame | [docs/tvc1](docs/tvc1/README.md) | [zip](hardware/tvc1/tvc1-files.zip) |
+| V1 | Original concept (geared gimbal) | [docs/phase2-rocket](docs/phase2-rocket/01-design.md) | [parts](docs/phase2-rocket/printable-parts.md) |
 
-- **[Build guide](docs/tvc1/README.md)** · [3D view and files](web/tvc.html) · [all files, zip](hardware/tvc1/tvc1-files.zip)
-- Source of every dimension: [`scripts/cad/tvc1.mjs`](scripts/cad/tvc1.mjs) (`npm run tvc1` regenerates the files) · firmware: [`firmware/tvc1`](firmware/tvc1)
-
-Everything below is the monocopter side experiment and the shelved coaxial concept.
+`npm run tvc3` and `npm run tvc1` regenerate the V3 and V2 files from `scripts/cad/`. The rest of this page describes V1 and the monocopter.
 
 An open guide to build an **electric thrust-vector-controlled (TVC) rocket** in two phases: models, procedures, components, firmware and interactive tutorials.
 

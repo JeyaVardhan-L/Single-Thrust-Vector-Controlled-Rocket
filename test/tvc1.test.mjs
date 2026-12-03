@@ -24,3 +24,18 @@ test('TVC-1: the tilted prop stays below the deck and inside the legs', () => {
   assert.ok(D.deck.z - top >= 10, 'deck clearance ' + (D.deck.z - top));
   assert.ok(D.leg.rLeg - reach >= 10, 'leg clearance ' + (D.leg.rLeg - reach));
 });
+
+test('TVC V3: no interference at nine gimbal poses; every part is one piece', async () => {
+  const V3 = await import('../scripts/cad/tvc3.mjs');
+  assert.deepEqual(V3.checkFit().issues, []);
+  for (const p of V3.PRINTED) assert.equal(p.build().decompose().length, 1, p.id);
+  for (const p of V3.LASER()) assert.equal(V3.flatSolid(p).decompose().length, 1, p.id);
+});
+test('TVC V3: both tilted props stay clear of the deck zone, the body and the fins', async () => {
+  const { D } = await import('../scripts/cad/tvc3.mjs');
+  const a = (D.gimbalLimitDeg * Math.SQRT2 * Math.PI) / 180, swing = D.prop.r * Math.sin(a) + D.prop.t / 2;
+  assert.ok(D.body.formers[0] - (D.pivotZ + D.prop.off + swing) >= 10, 'body');
+  assert.ok(D.prop.off - swing >= 20, 'gimbal deck');
+  assert.ok(D.pivotZ - D.prop.off - swing >= 40, 'ground');
+  assert.ok(148 - (D.prop.r * Math.cos(a) + (D.prop.off + D.prop.t) * Math.sin(a)) >= 8, 'fins');
+});

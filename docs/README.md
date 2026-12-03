@@ -1,6 +1,6 @@
 # Documentation index
 
-**Start here: [TVC-1, the single-motor rocket](tvc1/README.md).** It is the build to follow. The monocopter below is a side experiment; the "Phase 2" documents describe the shelved coaxial concept.
+**Versions.** [V3, the coaxial rocket](tvc3/README.md) is the build to follow. [V2](tvc1/README.md) is a single-motor frame. V1 is the original concept, described in the "Phase 2" documents below; the monocopter is a side experiment.
 
 Read in this order the first time. Afterwards use it as a lookup.
 
