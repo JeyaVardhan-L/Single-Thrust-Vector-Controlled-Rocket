@@ -9,7 +9,7 @@ hardware/cad/
   README.md          this file
 ```
 
-The list with quantities, sizes, materials and notes for each part is **[docs/cad-parts.md](../../docs/cad-parts.md)** (two sets: monocopter first, rocket second; one zip each in this folder). You can also browse and download the parts, with a 3D preview, on the website page [web/parts.html](../../web/parts.html).
+The list with quantities, sizes, materials and notes for each part is **[docs/cad-parts.md](../../docs/cad-parts.md)**. You can also browse and download the parts, with a 3D preview, on the website page [web/parts.html](../../web/parts.html).
 
 ## What you get
 

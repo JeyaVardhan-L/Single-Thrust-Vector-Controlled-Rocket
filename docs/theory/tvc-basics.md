@@ -28,11 +28,9 @@ With the nozzle below the CG, a tilt `θ` is not corrected by anything: gravity 
 | Method | Used by | Pros | Cons |
 |---|---|---|---|
 | **Engine gimbal** (RK-1) | Most TVC rockets | Efficient, no thrust loss, high authority | Mechanical complexity, flexible lines |
-| **Jet vanes** | Rocket exhaust, MC-1 prop wash | Simple, no engine motion | Drag/thrust loss, ablation in hot exhaust |
+| **Jet vanes** | Rocket exhaust | Simple, no engine motion | Drag/thrust loss, ablation in hot exhaust |
 | Fixed nozzle + fins | Conventional | Passive | Nothing at zero speed |
 | Cold gas thrusters | Roll, small attitude | Independent of main thrust | Complex plumbing |
-
-The monocopter uses vanes because they behave like a gimbal for control purposes: both produce a side force below the CG, so the control software and the lessons transfer. The differences (vane authority scales with wash dynamic pressure, no motor tilt) are discussed in the [phase 1 design](../phase1-monocopter/01-design.md).
 
 ## Two axes
 

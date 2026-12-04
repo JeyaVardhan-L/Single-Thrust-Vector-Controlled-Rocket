@@ -1,0 +1,303 @@
+{
+ "generated_by": "scripts/gen-mech.mjs",
+ "units": "mm",
+ "id": "v4",
+ "name": "Direct-drive yoke",
+ "text": "Each servo shaft sits on its own gimbal axis: no gears and no rods (1 : 1).",
+ "gimbal_limit_deg": 8,
+ "servo_travel_deg": [
+  8,
+  8
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "name": "Hanging yoke",
+   "color": 7041664,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    45
+   ],
+   "desc": "Top plate with two arms; carries servo A on the outer axis.",
+   "printed": true
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring + inner servo seat",
+   "color": 14277086,
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier",
+   "color": 2060190,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -35
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "hub-b",
+   "name": "Inner drive hub",
+   "color": 13183530,
+   "group": "tube",
+   "explode": [
+    30,
+    0,
+    -20
+   ],
+   "desc": "Screws to the servo horn and keys into the carrier.",
+   "printed": true
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A (outer, direct)",
+   "color": 2837746,
+   "group": "fixed",
+   "explode": [
+    0,
+    55,
+    15
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B (inner, direct)",
+   "color": 1851312,
+   "group": "ring",
+   "explode": [
+    60,
+    0,
+    0
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "motor",
+   "name": "Motor (28 mm class)",
+   "color": 10134447,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -45
+   ],
+   "desc": "Bolts under the carrier with four M3.",
+   "printed": false
+  },
+  {
+   "id": "prop",
+   "name": "Propeller, 5 inch",
+   "color": 14702123,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -70
+   ],
+   "desc": "Pushes air down.",
+   "printed": false
+  }
+ ],
+ "printed": [
+  {
+   "id": "base",
+   "name": "Hanging yoke",
+   "size_mm": [
+    40,
+    84,
+    68
+   ]
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring + inner servo seat",
+   "size_mm": [
+    62.5,
+    52.9,
+    38
+   ]
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier",
+   "size_mm": [
+    36.6,
+    34,
+    52
+   ]
+  },
+  {
+   "id": "hub-b",
+   "name": "Inner drive hub",
+   "size_mm": [
+    5.3,
+    6.8,
+    6.8
+   ]
+  }
+ ],
+ "spins": [],
+ "links": [],
+ "table": {
+  "grid": [
+   -8,
+   -4,
+   0,
+   4,
+   8
+  ],
+  "servo": [
+   [
+    [
+     -8,
+     -8
+    ],
+    [
+     -4,
+     -8
+    ],
+    [
+     0,
+     -8
+    ],
+    [
+     4,
+     -8
+    ],
+    [
+     8,
+     -8
+    ]
+   ],
+   [
+    [
+     -8,
+     -4
+    ],
+    [
+     -4,
+     -4
+    ],
+    [
+     0,
+     -4
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     8,
+     -4
+    ]
+   ],
+   [
+    [
+     -8,
+     0
+    ],
+    [
+     -4,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   [
+    [
+     -8,
+     4
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   [
+    [
+     -8,
+     8
+    ],
+    [
+     -4,
+     8
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     8,
+     8
+    ]
+   ]
+  ]
+ },
+ "steps": [
+  [
+   "Print",
+   "Print the yoke, ring, carrier and inner hub."
+  ],
+  [
+   "Servo B",
+   "Screw servo B into the seat on the ring.",
+   "Screw the inner hub to its horn, key the hub into the carrier, and fit the pivot screw opposite."
+  ],
+  [
+   "Servo A",
+   "Screw servo A into the yoke arm, shaft toward the middle.",
+   "Fix its horn to the boss on the ring, and fit the pivot screw through the other arm."
+  ],
+  [
+   "Centre",
+   "Power the ESP32 and both servos, leave the wheel centred, and fit the horns so the mechanism sits straight."
+  ],
+  [
+   "Motor",
+   "Fit the motor under the carrier with four M3 × 6. Propeller off."
+  ]
+ ]
+}

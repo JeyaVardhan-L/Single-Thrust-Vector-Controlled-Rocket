@@ -264,15 +264,6 @@ code, pre, .mono { font-variant-ligatures: none; }
 .card { border-width: 0 0 1px; }
 .band.indigo .btn { color: var(--bone); border-color: var(--bone); }
 
-/* ---------- one-window hub (monocopter) ---------- */
-:root[data-embed] .topbar { display: none; }
-body.hubpage { display: flex; flex-direction: column; height: 100vh; }
-.hubbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--hair); font-size: 14px; }
-.hubbar b { color: var(--indigo); font-weight: 500; }
-.hubbar span { color: var(--muted); margin-right: auto; }
-.hubbar .btn-row { margin: 0; }
-#frame { flex: 1; width: 100%; border: 0; min-height: 420px; }
-
 /* ---------- loading screen: everything is fetched and compiled before the first frame ---------- */
 .loader { position: fixed; inset: 0; z-index: 50; background: var(--bone); display: grid; place-content: center; justify-items: center; gap: 12px; transition: opacity .45s cubic-bezier(.2,.7,.2,1); }
 .loader b { font-weight: 400; font-size: 36px; color: var(--indigo); }

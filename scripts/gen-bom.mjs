@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const targets = [
-  { json: 'hardware/bom/monocopter.json', md: 'docs/phase1-monocopter/02-parts-list.md', phase: 'Phase 1 - MC-1 monocopter', viewer: '../../web/sizing.html?model=monocopter' },
-  { json: 'hardware/bom/rocket.json', md: 'docs/phase2-rocket/02-parts-list.md', phase: 'Phase 2 - RK-1 TVC rocket', viewer: '../../web/sizing.html?model=rocket' },
+  { json: 'hardware/bom/rocket.json', md: 'docs/phase2-rocket/02-parts-list.md', phase: 'RK-1 TVC rocket', viewer: '../../web/sizing.html?model=rocket' },
 ];
 
 export function totals(items) {

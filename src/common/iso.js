@@ -22,7 +22,7 @@ const getStaticRenderer = (maxDpr) => {
 
 /**
  * @param container  element to fill with a canvas (or <img> when isStatic)
- * @param model      object from buildRocket()/buildMonocopter() ({ root, parts })
+ * @param model      object from buildRocket() ({ root, parts })
  * @param opts       { ink, fill, accent, accentCats, sulfur, visible: [part ids], explode, azimuth, spin, zoom, outline, edgeAngle, target }
  */
 export function createIsoStage(container, model, opts = {}) {

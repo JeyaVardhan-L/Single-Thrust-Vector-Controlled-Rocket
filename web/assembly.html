@@ -13,7 +13,7 @@
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="monocopter.html">Monocopter</a><a href="assembly.html?model=monocopter" class="on">Build</a><a href="control.html">Control</a><a href="gimbal.html">Gimbal</a><a href="pid.html">PID</a><a href="sizing.html">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=monocopter">Start building</a></header>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="assembly.html?model=rocket" class="on">Build</a><a href="gimbal.html">Gimbal</a><a href="pid.html">PID</a><a href="sizing.html">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=rocket">Start building</a></header>
 <div class="wizard">
   <main class="stage" id="stage">
     <div class="badge" id="badge"></div>
@@ -21,7 +21,6 @@
   </main>
   <aside class="steps">
     <div class="head">
-      <div class="btn-row" id="which" style="margin-top:0"><a class="btn" href="?model=monocopter">1 · Monocopter (first)</a><a class="btn" href="?model=rocket">2 · Rocket</a></div>
       <div id="stepNo" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em"></div>
       <h2 id="stepTitle" style="margin:.2em 0 0;font-size:20px"></h2>
       <div class="progress"><i id="prog"></i></div>
@@ -38,25 +37,21 @@
 <script type="module">
 import { createStage } from '../src/common/stage.js';
 import { buildRocket } from '../src/models/rocket.js';
-import { buildMonocopter } from '../src/models/monocopter.js';
 import { STEPS } from '../src/data/steps.js';
 
 const params = new URLSearchParams(location.search);
-const id = params.get('model') === 'monocopter' ? 'monocopter' : 'rocket';
+const id = 'rocket';
 const guide = STEPS[id];
-const isR = id === 'rocket';
 document.title = guide.title;
-document.querySelectorAll('#which a').forEach((a) => a.classList.toggle('on', a.search === '?model=' + id));
 document.getElementById('badge').innerHTML = `<b>${guide.title}</b>`;
 document.getElementById('doc').href = 'doc.html?p=' + guide.doc.replace('../', '');
 
-const stage = createStage(document.getElementById('stage'), { gridSize: isR ? 1400 : 800, preserveDrawingBuffer: params.has('shot') });
-const model = isR ? buildRocket() : buildMonocopter();
+const stage = createStage(document.getElementById('stage'), { gridSize: 1400, preserveDrawingBuffer: params.has('shot') });
+const model = buildRocket();
 stage.scene.add(model.root);
 stage.onTick((dt, t) => model.update && model.update(dt, t));
-if (!isR) model.setThrottle(0.3);
 const T = stage.THREE;
-const fullView = () => stage.fitObject(model.root, isR ? [0.9, 0.42, 1.0] : [1, 0.72, 1.1], isR ? 0.84 : 0.78);
+const fullView = () => stage.fitObject(model.root, [0.9, 0.42, 1.0], 0.84);
 { const f = fullView(); stage.setView(f.pos.toArray(), f.t.toArray()); }
 let framed = false;
 addEventListener('resize', () => { if (!framed) { const f = fullView(); stage.setView(f.pos.toArray(), f.t.toArray()); } });

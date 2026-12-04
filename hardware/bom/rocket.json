@@ -1,5 +1,5 @@
 {
-  "project": "RK-1 TVC rocket (Phase 2)",
+  "project": "RK-1 TVC rocket",
   "note": "Masses are catalogue values; the printed-parts mass comes from the CAD files. Weigh each part as you build and update this file; the sizing page and the docs are generated from it.",
   "items": [
     {

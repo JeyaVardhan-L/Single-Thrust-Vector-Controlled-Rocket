@@ -16,30 +16,13 @@ The source CAD is a Fusion project named `rera-final` ("Read-only file" banner, 
 | `test-stand:1` | `test-stand` | `rocket.js` | T-01 | Base, column, load cell, cradle |
 | *(motor assembly)* | `motor` | `rocket.js` | M-01..M-06 | Coaxial brushless pair, props, cage, ESCs |
 
-The monocopter parts are:
-
-| three.js part id | What it is | Parts-list lines |
-|---|---|---|
-| `frame-ring` | Guard ring, spokes, hub plate | F-01..F-03 |
-| `legs` | Three landing legs | F-01 |
-| `vane-deck` | Deck ring, hinge shafts, straighteners | F-01, S-03 |
-| `vanes` | Four control vanes | F-01, S-03 |
-| `servos` | Four servos | S-01, F-04 |
-| `motor` | 2306 motor | P-01 |
-| `prop` | Propeller | P-03 |
-| `esc` | ESC | P-04 |
-| `fc` | Flight-computer stack, BECs, sensors | A-01..A-07, E-02, E-03, E-06 |
-| `battery` | LiPo and strap | E-01, F-05 |
-| `wiring` | Power and motor wiring | E-04, E-05, F-06 |
-
-## How the models were derived
+## How the model was derived
 
 - **Rocket:** reproduced from the CAD screenshot: four rods on the diagonals; three square stack plates above a diamond-shaped landing frame whose corners carry the hinge lugs; gimbal at the bottom with gear sectors; four legs splayed with thin braces; a central test-stand column below the nozzle. Dimensions follow standard parts and the proportions of the screenshot; the choices are listed in [design choices](design-choices.md).
-- **Monocopter:** reproduced from the photograph: guard ring, central motor with the propeller *below* it pushing air down, a lower deck with four servos and orange vanes, three legs, battery on top with a strap, LEDs around the ring.
 
 ## Printable files per CAD component
 
-The printable STL files are in [`hardware/cad/stl/rocket/`](../hardware/cad/stl/rocket/); the full list is [the rocket printable parts](phase2-rocket/printable-parts.md); the monocopter set is [here](phase1-monocopter/printable-parts.md).
+The printable STL files are in [`hardware/cad/stl/rocket/`](../hardware/cad/stl/rocket/); the full list is [the rocket printable parts](phase2-rocket/printable-parts.md).
 
 | CAD component | STL files |
 |---|---|

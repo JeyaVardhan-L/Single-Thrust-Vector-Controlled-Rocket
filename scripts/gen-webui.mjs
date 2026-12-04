@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lf = (s) => s.replace(/\r\n/g, '\n');
 let stale = 0;
-for (const [vehicle, dir] of [['monocopter', 'monocopter/include'], ['rocket-app', 'rocket-app']]) {
+for (const [vehicle, dir] of [['rocket-app', 'rocket-app']]) {
   const html = lf(readFileSync(join(root, `firmware/${vehicle}/web/control.html`), 'utf8'));
   const dst = join(root, `firmware/${dir}/web_ui.h`);
   if (html.includes(')MC1HTML"')) throw new Error('control.html contains the raw-string terminator');

@@ -4,7 +4,7 @@ Interactive: [PID lab](../../web/pid.html). Code: [`src/sim/attitude.js`](../../
 
 ## Plant
 
-For small angles about one axis: `θ'' = G δ`, where `δ` is the actuator output (gimbal angle in rad, or normalised vane command) and `G` has units rad/s² per unit. Add actuator lag `τ` (first-order), a rate limit, a position limit, and latency `T_d` (sensor to actuator).
+For small angles about one axis: `θ'' = G δ`, where `δ` is the actuator output (gimbal angle in rad) and `G` has units rad/s² per unit. Add actuator lag `τ` (first-order), a rate limit, a position limit, and latency `T_d` (sensor to actuator).
 
 ## Controller
 
@@ -33,7 +33,7 @@ Pick `ωn` so that the closed loop is much slower than the actuator and latency.
 | Saturation | Flat tops in the command | Lower gains or more authority; integrator anti-windup |
 | Gyro noise × Kd | Servo buzz, heat | Low-pass the gyro (≈ 80 Hz), lower Kd, better mounting |
 | Backlash | Limit cycle around zero | Remove backlash (gimbal), add small deadband only as a last resort |
-| Wrong sign | Immediate divergence | Bench sign checks (Gate 0 / Gate A) |
+| Wrong sign | Immediate divergence | Bench sign checks (Gate A) |
 
 ## Measuring `G` on the real vehicle
 

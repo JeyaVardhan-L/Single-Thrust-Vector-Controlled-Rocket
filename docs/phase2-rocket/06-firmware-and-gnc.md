@@ -1,4 +1,4 @@
-# Phase 2 firmware and GNC
+# Firmware and GNC
 
 Code: [`firmware/rocket/src/main.cpp`](../../firmware/rocket/src/main.cpp), core in [`firmware/lib/tvc_core/`](../../firmware/lib/tvc_core/). Simulation twin: [PID lab](../../web/pid.html).
 
@@ -62,8 +62,6 @@ For a prop disc below the CG, a restoring torque needs the **side force on the v
 
 *Bench mode:* force `fsm.gimbalEnabled()` to true under a compile flag in a private branch. **Never** with propellers fitted. Remove it before any powered test; the unit tests assert that the gimbal and the motors are enabled only in FLIGHT.
 
-The monocopter obeys the same rule in another form: vane forces push the bottom of the vehicle toward the lean side ([phase 1 firmware doc](../phase1-monocopter/05-firmware-and-control.md) §3).
-
 ## 5. Parameters to set
 
 | Parameter | File | Meaning |
@@ -87,6 +85,6 @@ The monocopter obeys the same rule in another form: vane forces push the bottom 
 ## 8. Host tests
 
 ```bash
-npm run test:firmware   # 61 checks: PID, AHRS, nose tilt, mixers, CRSF, state machine
+npm run test:firmware   # PID, AHRS, nose tilt, mixers, CRSF, state machine, phone mode
 npm test                # JS simulation
 ```

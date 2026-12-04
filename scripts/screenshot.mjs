@@ -23,7 +23,11 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
 
 const shots = [
-  { file: 'v3.png', url: 'web/v3.html', w: 1500, h: 950 },
+  { file: 'card-v3.png', url: 'web/mech.html?m=v3&shot', w: 640, h: 560 },
+  { file: 'card-v4.png', url: 'web/mech.html?m=v4&shot', w: 640, h: 560 },
+  { file: 'card-v5.png', url: 'web/mech.html?m=v5&shot', w: 640, h: 560 },
+  { file: 'card-v6.png', url: 'web/mech.html?m=v6&shot', w: 640, h: 560 },
+  { file: 'card-v7.png', url: 'web/mech.html?m=v7&shot', w: 640, h: 560 },
   { file: 'card-cr1.png', url: 'web/cr1.html?shot', w: 640, h: 560 },
   { file: 'card-v2.png', url: 'web/v2.html?shot', w: 640, h: 560 },
   { file: 'card-v1.png', url: 'web/v1.html?shot', w: 640, h: 560 },

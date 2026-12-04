@@ -1,12 +1,12 @@
-# Phase 2 build guide: RK-1 TVC rocket
+# Build guide: RK-1 TVC rocket
 
 Interactive version with each step highlighted on the model: **[web/assembly.html?model=rocket](../../web/assembly.html?model=rocket)**.
 
 ![Build wizard](../../assets/screenshots/ui-assembly.png)
 
-**Before you start:** read [safety](../safety.md). **Propellers stay off** for every step until the thrust stand: disconnect the motor leads from the ESCs whenever you work on software or wiring. Powered Phase 2 tests need Gate 3 (Phase 1 exit).
+**Before you start:** read [safety](../safety.md). **Propellers stay off** for every step until the thrust stand: disconnect the motor leads from the ESCs whenever you work on software or wiring.
 
-Tools: those of [Phase 1](../phase1-monocopter/03-build-guide.md) plus a dial indicator or phone angle app, M3 tap, 6 mm reamer, small files, thread-lock, CA glue, a scale, a prop balancer.
+Tools: soldering iron, hex drivers, wire strippers, multimeter, dial indicator or phone angle app, M3 tap, 6 mm reamer, small files, thread-lock, CA glue, a scale, a prop balancer.
 
 ## Step 1: Print and prepare
 

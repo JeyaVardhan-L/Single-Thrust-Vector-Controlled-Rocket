@@ -1,4 +1,4 @@
-// Circuit diagram and connection table for V1 and V2 (same wiring; pins as in firmware/v1 and v2 include/config.h).
+// Circuit diagrams. V1, V2: two ESCs (firmware/v1, v2). V3 to V7: one ESC (firmware/mech). Pins as in include/config.h.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ const wire = (c, pts, width = 2.5) => `<polyline points="${pts}" fill="none" str
 const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`;
 const label = (x, y, s, anchor = 'start') => `<text x="${x}" y="${y}" font-size="13" text-anchor="${anchor}">${s}</text>`;
 
-function diagram(name) {
+function diagram(name, single = false) {
   let s = '';
   // power
   s += box(40, 60, 170, 90, 'LiPo battery', '3S, XT60');
@@ -18,7 +18,7 @@ function diagram(name) {
   s += wire(RED, '210,90 300,90', 5) + wire(RED, '430,90 1040,90', 5) + wire(BLK, '210,130 250,130 250,180 1040,180', 5);
   s += label(215, 82, '+') + label(215, 124, '−');
   // ESCs and motors
-  [['ESC upper', 'Motor upper (CCW)', 620], ['ESC lower', 'Motor lower (CW)', 860]].forEach(([e, m, x]) => {
+  (single ? [['ESC', 'Motor', 620]] : [['ESC upper', 'Motor upper (CCW)', 620], ['ESC lower', 'Motor lower (CW)', 860]]).forEach(([e, m, x]) => {
     s += box(x, 230, 150, 80, e, '30 A');
     s += wire(RED, `${x + 40},90 ${x + 40},230`, 4) + dot(x + 40, 90, RED) + wire(BLK, `${x + 70},180 ${x + 70},230`, 4) + dot(x + 70, 180, BLK);
     s += box(x, 380, 150, 60, m);
@@ -31,12 +31,12 @@ function diagram(name) {
   s += box(380, 480, 250, 330, 'ESP32 DevKit', 'WROOM-32');
   const pin = (x, y, t, right) => dot(x, y, '#111') + label(right ? x - 10 : x + 10, y + 5, t, right ? 'end' : 'start');
   s += pin(380, 560, 'VIN') + pin(380, 600, 'GND') + pin(380, 650, 'GPIO34') + pin(380, 710, '3V3') + pin(380, 740, 'GPIO21 SDA') + pin(380, 770, 'GPIO22 SCL');
-  s += pin(630, 560, 'GPIO25', true) + pin(630, 600, 'GPIO14', true) + pin(630, 660, 'GPIO26', true) + pin(630, 730, 'GPIO27', true);
+  s += pin(630, 560, 'GPIO25', true) + (single ? '' : pin(630, 600, 'GPIO14', true)) + pin(630, 660, 'GPIO26', true) + pin(630, 730, 'GPIO27', true);
   s += wire(RED, '545,310 545,350 340,350 340,560 380,560') + label(400, 344, '5 V') + wire(BLK, '570,310 570,330 360,330 360,600 380,600');
   // ESC signals
-  s += wire(ORG, '630,560 776,560 776,270 770,270') + wire(ORG, '630,600 1032,600 1032,270 1010,270') + label(700, 553, 'upper signal') + label(700, 593, 'lower signal');
+  s += wire(ORG, '630,560 776,560 776,270 770,270') + (single ? label(700, 553, 'ESC signal') : wire(ORG, '630,600 1032,600 1032,270 1010,270') + label(700, 553, 'upper signal') + label(700, 593, 'lower signal'));
   // servos
-  s += box(820, 640, 200, 60, 'Servo A, outer axis', 'MG90S') + box(820, 730, 200, 60, 'Servo B, inner axis', 'MG90S');
+  s += box(820, 640, 200, 60, single ? 'Servo A' : 'Servo A, outer axis', 'MG90S') + box(820, 730, 200, 60, single ? 'Servo B' : 'Servo B, inner axis', 'MG90S');
   s += wire(BLU, '630,660 820,660') + wire(BLU, '630,730 700,730 700,750 820,750');
   s += wire(RED, '545,350 790,350 790,680 820,680') + wire(RED, '790,680 790,770 820,770') + dot(545, 350, RED) + dot(790, 680, RED);
   s += wire(BLK, '570,330 805,330 805,695 820,695') + wire(BLK, '805,695 805,785 820,785') + dot(570, 330, BLK) + dot(805, 695, BLK);
@@ -52,9 +52,9 @@ function diagram(name) {
     .map(([c, t], i) => wire(c, `${40 + i * 170},860 ${70 + i * 170},860`, 5) + `<text x="${40 + i * 170}" y="882" font-size="12">${t}</text>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 900" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#111"><rect width="100%" height="100%" fill="#fff"/><text x="40" y="26" font-size="18" font-weight="700">${name}: circuit</text>${s}${key}</svg>\n`;
 }
-for (const v of ['v1', 'v2']) {
+for (const v of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']) {
   const dir = join(root, 'hardware', v, 'drawings');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'circuit.svg'), diagram(v.toUpperCase()));
+  writeFileSync(join(dir, 'circuit.svg'), diagram(v.toUpperCase(), +v[1] >= 3));
 }
 console.log('circuit diagrams written');

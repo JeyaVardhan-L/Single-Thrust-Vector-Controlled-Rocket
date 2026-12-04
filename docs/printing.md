@@ -6,47 +6,25 @@ Printed parts are **structure**, not decoration. Print them well, inspect them, 
 
 | Material | Use | Notes |
 |---|---|---|
-| **PETG** | Monocopter ring, hub, deck, battery tray; rocket stack plates | Tough, tolerant of vibration, ≈ 75 °C softening: **keep away from the exhaust** |
+| **PETG** | Rocket stack plates | Tough, tolerant of vibration, ≈ 75 °C softening: **keep away from the exhaust** |
 | **PA-CF / PA12-CF (nylon + carbon)** | Rocket landing frame, gimbal parts | Stiff, heat-resistant to ≈ 120 °C+. Dry the filament; print with hardened nozzle |
-| **TPU 95A** | Monocopter legs and foot caps (optional) | Absorbs landing shocks |
 | **PLA** | Test fits and jigs only | Creeps and softens in a hot car. Do not use on flight hardware |
 | **Aluminium 6061 (machined)** | Gimbal ring option | Stiffer and wear-resistant; an option if printed gimbal parts show wear |
 
 ## Baseline print settings
 
-| Setting | Structural parts | Vanes / thin parts |
-|---|---|---|
-| Layer height | 0.2 mm | 0.15 mm |
-| Perimeters (walls) | 4 | 3 |
-| Top / bottom layers | 5 | 4 |
-| Infill | 30 to 40 % gyroid | 100 % (vanes are 2.4 mm thick) |
-| Nozzle | 0.4 mm (hardened for CF) | 0.4 mm |
-| Cooling | PETG 50 %, PA-CF 20 % | same |
-| Seam | aligned at an unloaded corner | same |
-| Orientation | See table below | flat, chord vertical |
+| Setting | Structural parts |
+|---|---|
+| Layer height | 0.2 mm |
+| Perimeters (walls) | 4 |
+| Top / bottom layers | 5 |
+| Infill | 30 to 40 % gyroid |
+| Nozzle | 0.4 mm (hardened for CF) |
+| Cooling | PETG 50 %, PA-CF 20 % |
+| Seam | aligned at an unloaded corner |
+| Orientation | See table below |
 
 Strength is strongest **along** the layer lines and weakest **between** layers. Orient parts so the main load runs along layers.
-
-## Print list: MC-1 monocopter
-
-The STL files are in [`hardware/cad/stl/monocopter/`](../hardware/cad/stl/monocopter/), already in print orientation; the full table (quantity, size, material, mass, hardware) is [monocopter printable parts](phase1-monocopter/printable-parts.md) (zip: [mc1-monocopter-stl.zip](../hardware/cad/mc1-monocopter-stl.zip)). A 220 × 220 mm bed is enough. Summary:
-
-| Part | Qty | Material | Orientation | Notes |
-|---|---|---|---|---|
-| Hub plate | 1 | PETG | flat | Motor patterns 16 × 16 and 19 × 19, battery strap slots, four arm stubs |
-| Electronics deck | 1 | PETG | flat | Zip-tie slots, antenna hole |
-| Arms | 4 | PETG | flat | Half lap under the plate stub |
-| Posts / legs | 4 | PETG | on the side | Seven M3 inserts each; 165 mm long |
-| Servo cradles | 4 | PETG | on the side | 23 × 12 mm servo window, ear pocket |
-| Lower ring half-arcs | 8 | PETG | flat | Four are used turned over (mirror image) |
-| Guard arcs | 4 | PETG | flat | 90°, 13 mm outside the prop tips |
-| Lower hub | 1 | PETG | standing | Four Ø3.3 rod bores, four stator slots |
-| Stator fins | 4 | PETG | flat | 2.4 mm thick |
-| Control vanes | 6 | PETG, **100 % infill** | flat | Four fitted plus two spares; epoxy a Ø3 rod through each |
-| Horn adapters | 4 | PETG | flat | Four M2 x 10 into the servo horn |
-| Foot caps | 4 | TPU 95A | flat | Slip over the post bottoms |
-
-Filament: see the mass column in [printable parts](phase1-monocopter/printable-parts.md) (the parts list uses 65 % of the solid mass). Print time: 35 to 45 h on a 0.4 mm nozzle.
 
 ## Print list: RK-1 rocket
 
@@ -85,7 +63,6 @@ Filament: see the mass column in [printable parts](phase2-rocket/printable-parts
 | M3 heat-set insert (5.7 mm long) | | Ø4.2 mm hole, 6 mm deep |
 | M2 self-tap in servo mount | | Ø1.7 mm |
 | 683ZZ bearing (3×7×3) | press fit | Ø7.0 mm, test print first |
-| Ø2 mm hinge shaft (monocopter vanes) | free spin | Ø2.2 mm |
 | M3 pivot / hinge bolt (rocket) | close fit | Ø3.2 mm |
 | Ø8 mm carbon leg in its socket | glued | Ø8.2 mm |
 | Ø42 mm carbon tube in collar / socket | clearance | Ø42.3 mm |

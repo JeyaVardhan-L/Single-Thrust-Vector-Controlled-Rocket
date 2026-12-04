@@ -10,14 +10,15 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(2); }
 
 const pages = [
-  'index.html', 'web/rocket.html', 'web/rocket.html?select=tvc', 'web/monocopter-model.html', 'web/monocopter-model.html?select=vanes',
-  'web/assembly.html?model=rocket&step=4', 'web/assembly.html?model=monocopter&step=3', 'web/pid.html', 'web/pid.html?model=monocopter',
-  'web/gimbal.html', 'web/sizing.html', 'web/sizing.html?model=monocopter', 'web/parts.html',
+  'index.html', 'web/rocket.html', 'web/rocket.html?select=tvc',
+  'web/assembly.html?model=rocket&step=4', 'web/pid.html',
+  'web/gimbal.html', 'web/sizing.html', 'web/parts.html',
   'web/wiring.html', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
-  'web/doc.html?p=docs/safety.md', 'web/doc.html?p=docs/phase1-monocopter/09-phone-control.md', 'web/control.html', 'firmware/monocopter/web/control.html?demo=1',
-  'web/parts.html?v=rocket', 'web/assembly.html?model=monocopter&step=7',
+  'web/doc.html?p=docs/safety.md',
+  'web/parts.html?v=rocket',
 ];
-pages.push('web/monocopter.html', 'web/doc.html?p=docs/v2/README.md', 'web/doc.html?p=docs/v1/README.md', 'web/v1.html', 'web/v2.html', 'web/v3.html', 'web/v3.html#assembly', 'web/v4.html', 'web/cr1.html', 'web/doc.html?p=docs/cr1/README.md', 'web/v4.html#assembly', 'web/doc.html?p=docs/v4/README.md', 'web/doc.html?p=docs/v3/README.md', 'web/doc.html?p=docs/v3/README.md', 'firmware/rocket-app/web/control.html');
+pages.push('web/doc.html?p=docs/v2/README.md', 'web/doc.html?p=docs/v1/README.md', 'web/v1.html', 'web/v2.html', 'web/cr1.html', 'web/doc.html?p=docs/cr1/README.md', 'firmware/rocket-app/web/control.html');
+for (const v of ['v3', 'v4', 'v5', 'v6', 'v7']) pages.push(`web/mech.html?m=${v}`, `web/doc.html?p=docs/${v}/README.md`);
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 - Five gimbal mechanisms, new numbering
+
+- Removed the two early studies and the monocopter. The geared gimbal is now V1, the braced frame V2, and the main model is RK-1.
+- New V3 to V7: curved-gear, direct-drive, two pushrod and flexing-neck mechanisms, with print files, drawings, wiring, controller code and a 3D page.
+
 ## 0.10.0 - CR-1 motor unit
 
 - Contra-rotating unit from two ordinary motors (6 and 10 inch versions) and a lever thrust stand.

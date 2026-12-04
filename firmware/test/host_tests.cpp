@@ -7,7 +7,6 @@
 #include "ahrs.h"
 #include "crsf.h"
 #include "flight_state.h"
-#include "manual_mode.h"
 #include "mixers.h"
 #include "phone_mode.h"
 #include "tvc1_mode.h"
@@ -84,14 +83,7 @@ static void test_nose_tilt() {
 }
 
 static void test_mixers() {
-  std::printf("mixers: vane mix and gimbal map\n");
-  float o[4];
-  tvc::mixMonocopter(0.5f, 0.f, 0.f, o);
-  NEAR(o[0], -0.5f, 1e-6f, "roll: vane 1"); NEAR(o[2], 0.5f, 1e-6f, "roll: vane 3"); NEAR(o[1], 0.f, 1e-6f, "roll: vane 2");
-  tvc::mixMonocopter(0.f, 0.f, 0.3f, o);
-  for (int i = 0; i < 4; ++i) NEAR(o[i], 0.3f, 1e-6f, "yaw: all vanes equal");
-  tvc::mixMonocopter(1.f, 1.f, 1.f, o);
-  for (int i = 0; i < 4; ++i) CHECK(std::fabs(o[i]) <= 1.f + 1e-6f, "saturated mix within +-1");
+  std::printf("mixers: gimbal map\n");
   tvc::GimbalMap g;
   NEAR(g.toServoDeg(5.f), 10.f, 1e-6f, "5 deg gimbal -> 10 deg servo (2:1)");
   NEAR(g.toUs(5.f), 1600.f, 1e-3f, "5 deg gimbal -> 1600 us");
@@ -178,50 +170,6 @@ static void test_crsf() {
   CHECK(!got && q.crcErrors == 1, "corrupt frame rejected");
 }
 
-static void test_manual_mode() {
-  std::printf("manual mode (MC-1, no IMU): arming, failsafe, vane scaling\n");
-  using namespace tvc;
-  ManualMode m;
-  ManualInput in; in.linkOk = true;
-  in.armSwitchUs = 2000.f; in.throttle = 0.f;
-  CHECK(!m.update(in).armed, "switch already on at start never arms (must be seen off first)");
-  in.armSwitchUs = 1000.f; m.update(in);
-  in.armSwitchUs = 2000.f; in.throttle = 0.5f;
-  CHECK(!m.update(in).armed, "throttle up refuses to arm");
-  in.throttle = 0.f;
-  ManualOutput o = m.update(in);
-  CHECK(o.armed && o.motorUs == 1000.f, "arms with switch on and throttle low; motor still at idle pulse");
-  in.throttle = 0.5f; in.roll = 1.f; in.pitch = 0.f; in.yaw = 0.f;
-  o = m.update(in);
-  NEAR(o.motorUs, 1500.f, 0.01f, "throttle maps 1000..2000 us");
-  CHECK(o.vane[0] < 0.f && o.vane[2] > 0.f && std::fabs(o.vane[1]) < 1e-6f, "roll deflects vanes 1 and 3 in opposite directions, 2 and 4 stay");
-  in.throttle = 0.08f;
-  o = m.update(in);
-  CHECK(o.armed && o.vane[0] == 0.f && o.vane[2] == 0.f, "vanes centred below the minimum authority throttle");
-  in.throttle = 0.9f; in.roll = 1.f;
-  const float hi = std::fabs(m.update(in).vane[0]);
-  in.throttle = 0.3f;
-  const float lo = std::fabs(m.update(in).vane[0]);
-  CHECK(lo > hi, "vane command is scaled up at low throttle and down at high throttle");
-  in.linkOk = false;
-  o = m.update(in);
-  CHECK(!o.armed && o.motorUs == 1000.f && o.vane[0] == 0.f && o.vane[1] == 0.f, "link loss: motor off, vanes centred");
-  in.linkOk = true;
-  CHECK(m.update(in).armed == false, "does not re-arm by itself after a link loss with the switch still on");
-  in.armSwitchUs = 1000.f; m.update(in);
-  in.armSwitchUs = 2000.f; in.throttle = 0.f;
-  CHECK(m.update(in).armed, "re-arms only after the switch is cycled with the throttle low");
-  NEAR(ManualMode::expoCurve(0.5f, 0.f), 0.5f, 1e-6f, "expo 0 is linear");
-  CHECK(ManualMode::expoCurve(0.5f, 0.5f) < 0.5f && ManualMode::expoCurve(1.f, 0.5f) == 1.f, "expo softens the centre and keeps full travel");
-  ManualConfig c; c.yawTrim = 0.2f; ManualMode t(c);
-  ManualInput x; x.linkOk = true; x.armSwitchUs = 1000.f; t.update(x);
-  x.armSwitchUs = 2000.f; t.update(x);
-  x.throttle = 0.45f; o = t.update(x);
-  bool allEqual = true; for (int i = 1; i < 4; ++i) allEqual = allEqual && std::fabs(o.vane[i] - o.vane[0]) < 1e-6f;
-  CHECK(allEqual && o.vane[0] > 0.19f, "yaw trim moves all four vanes together");
-}
-
-
 // Run the phone logic for `seconds` at 250 Hz with a fixed input; returns the last output.
 static tvc::PhoneOutput runPhone(tvc::PhoneMode& m, tvc::PhoneInput in, float seconds) {
   tvc::PhoneOutput o;
@@ -231,7 +179,7 @@ static tvc::PhoneOutput runPhone(tvc::PhoneMode& m, tvc::PhoneInput in, float se
 }
 
 static void test_phone_mode() {
-  std::printf("phone mode (MC-1, web app): arming, smooth throttle, direction wheel, kill, failsafe\n");
+  std::printf("phone mode: arming, smooth throttle, kill, failsafe\n");
   using namespace tvc;
   PhoneConfig cfg;
   {
@@ -264,64 +212,21 @@ static void test_phone_mode() {
     NEAR(o.throttle, 0.5f, 1e-4f, "the app's throttle limit caps the throttle");
   }
   {
-    // direction wheel -> vanes (the sign convention of src/sim/mixer.js)
-    PhoneMode m(cfg);
-    float v[4];
-    m.mixWheel(0.f, 1.f, 0.f, 1.f, 0.f, 0.f, v);
-    CHECK(std::fabs(v[0]) < 1e-6f && std::fabs(v[2]) < 1e-6f, "wheel forward: front and rear vanes stay");
-    CHECK(v[1] > 0.1f && v[3] < -0.1f && std::fabs(v[1] + v[3]) < 1e-6f, "wheel forward: right vane +, left vane - (rearward force below the CG = nose down)");
-    m.mixWheel(1.f, 0.f, 0.f, 1.f, 0.f, 0.f, v);
-    CHECK(std::fabs(v[1]) < 1e-6f && std::fabs(v[3]) < 1e-6f, "wheel right: right and left vanes stay");
-    CHECK(v[0] < -0.1f && v[2] > 0.1f && std::fabs(v[0] + v[2]) < 1e-6f, "wheel right: front vane -, rear vane + (roll right)");
-    float a[4], b[4];
-    m.mixWheel(0.f, 1.f, 0.f, 1.f, 0.f, 0.f, a);
-    m.mixWheel(0.f, -1.f, 0.f, 1.f, 0.f, 0.f, b);
-    CHECK(std::fabs(a[1] + b[1]) < 1e-6f && std::fabs(a[3] + b[3]) < 1e-6f, "wheel backward is the mirror of forward");
-    m.mixWheel(0.02f, 0.02f, 0.f, 1.f, 0.f, 0.f, v);
-    CHECK(v[0] == 0.f && v[1] == 0.f && v[2] == 0.f && v[3] == 0.f, "the dead zone ignores a tiny wheel offset");
-    m.mixWheel(3.f, 4.f, 0.f, 1.f, 0.f, 0.f, v);   // far outside the disc: clipped to radius 1, direction kept
-    float ref[4]; m.mixWheel(0.6f, 0.8f, 0.f, 1.f, 0.f, 0.f, ref);
-    CHECK(std::fabs(v[0] - ref[0]) < 1e-6f && std::fabs(v[1] - ref[1]) < 1e-6f, "a wheel outside the unit disc is clipped, the direction is kept");
-    m.mixWheel(0.f, 0.f, 1.f, 1.f, 0.f, 0.f, v);
-    bool same = true; for (int i = 1; i < 4; ++i) same = same && std::fabs(v[i] - v[0]) < 1e-6f;
-    CHECK(same && v[0] > 0.1f, "yaw moves all four vanes the same way");
-    m.mixWheel(0.f, 0.f, 0.f, 1.f, 0.f, 0.f, v);
-    CHECK(v[0] == 0.f && v[1] == 0.f && v[2] == 0.f && v[3] == 0.f, "wheel centred: all vanes centred");
-  }
-  {
-    // vanes: centred while armed at low throttle, scaled with throttle, preview when disarmed
-    PhoneMode m(cfg);
-    PhoneInput in; in.msSinceCmd = 5; in.wheelX = 1.f;
-    PhoneOutput o = m.update(in);
-    CHECK(!o.armed && std::fabs(o.vane[0]) > 0.1f, "disarmed: the vanes follow the wheel (bench check, motor off)");
-    CHECK(o.motorUs == 1000.f, "disarmed: motor at the idle pulse");
-    in.armReq = true; m.update(in);        // first sample with the switch on after power-up: not armed, the switch was never off
-    in.armReq = false; m.update(in);
-    in.armReq = true; m.update(in);
-    in.throttle = 0.08f; o = runPhone(m, in, 1.f);
-    CHECK(o.armed && o.vane[0] == 0.f && o.vane[2] == 0.f, "armed at idle: vanes centred (too little prop wash to steer)");
-    in.throttle = 0.9f; o = runPhone(m, in, 4.f);
-    const float hi = std::fabs(o.vane[0]);
-    in.throttle = 0.3f; o = runPhone(m, in, 4.f);
-    CHECK(std::fabs(o.vane[0]) > hi, "vane command is scaled up at low throttle and down at high throttle");
-  }
-  {
-    // link loss: ramp down, vanes centred, then disarm; no automatic re-arm
+    // link loss: ramp down, then disarm; no automatic re-arm
     PhoneMode m(cfg);
     PhoneInput in; in.msSinceCmd = 5; m.update(in);
     in.armReq = true; m.update(in);
     in.throttle = 0.5f; PhoneOutput o = runPhone(m, in, 3.f);
     CHECK(o.armed && std::fabs(o.throttle - 0.5f) < 1e-3f, "hovering at 50 %");
-    in.msSinceCmd = 1000; in.wheelX = 1.f;
+    in.msSinceCmd = 1000;
     o = runPhone(m, in, 0.5f);
     CHECK(o.state == PhoneState::Failsafe && o.armed && o.throttle < 0.5f && o.throttle > 0.1f, "link lost: failsafe ramps the throttle down smoothly");
-    CHECK(o.vane[0] == 0.f && o.vane[1] == 0.f && o.vane[2] == 0.f && o.vane[3] == 0.f, "link lost: vanes centred");
     in.msSinceCmd = 3000; o = m.update(in);
     CHECK(!o.armed && o.motorUs == 1000.f, "no link for 2.5 s: disarmed, motor off");
     in.msSinceCmd = 5; o = runPhone(m, in, 0.2f);
     CHECK(!o.armed, "does not re-arm by itself when the link returns with the arm switch still on");
     in.armReq = false; m.update(in);
-    in.armReq = true; in.throttle = 0.f; in.wheelX = 0.f;
+    in.armReq = true; in.throttle = 0.f;
     CHECK(m.update(in).armed, "re-arms after the switch is cycled with the throttle at zero");
   }
   {
@@ -435,7 +340,6 @@ int main() {
   test_coax_mixer();
   test_flight_sequence();
   test_flight_abort_and_arming_rules();
-  test_manual_mode();
   test_phone_mode();
   test_tvc1();
   test_tvc4();

@@ -12,11 +12,10 @@
 <link rel="icon" href="../assets/clover.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="monocopter.html">Monocopter</a><a href="assembly.html?model=monocopter">Build</a><a href="control.html">Control</a><a href="gimbal.html">Gimbal</a><a href="pid.html">PID</a><a href="sizing.html" class="on">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=monocopter">Start building</a></header>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="assembly.html?model=rocket">Build</a><a href="gimbal.html">Gimbal</a><a href="pid.html">PID</a><a href="sizing.html" class="on">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=rocket">Start building</a></header>
 <div class="page">
   <h1>Mass and thrust sizing</h1>
-  <p class="lead">The mass comes live from <code>hardware/bom/*.json</code>. Enter the thrust you measured (or the motor datasheet value) and see whether the vehicle meets the requirements.</p>
-  <div class="btn-row"><button id="bM">Phase 1 · Monocopter</button><button id="bR">Phase 2 · Rocket</button></div>
+  <p class="lead">The mass comes live from <code>hardware/bom/rocket.json</code>. Enter the thrust you measured (or the motor datasheet value) and see whether the rocket meets the requirements.</p>
   <div class="grid c2">
     <div class="card" id="inputs"></div>
     <div class="card"><h3>Result</h3><div class="kv" id="res"></div><div id="verdict"></div></div>
@@ -25,30 +24,22 @@
   <div id="bars" class="bars"></div>
   <h2>Equations used</h2>
   <div class="grid c2">
-    <div class="card"><h3>Monocopter</h3>
-      <p><code>TWR = T<sub>max</sub> / (m g)</code> (need ≥ 2.0)<br><code>hover throttle ≈ √(m g / T<sub>max</sub>)</code> (thrust ∝ throttle², rough)<br><code>vane authority: τ = 2 F<sub>v</sub> h</code></p></div>
     <div class="card"><h3>Rocket (coaxial pair, hover)</h3>
       <p><code>TWR = T<sub>max</sub> / (m g)</code> (need ≥ 2)<br><code>P<sub>hover</sub> ≈ (m g)<sup>3/2</sup> / (√(2 ρ A) · FoM)</code>, A = disk area of one 9 in prop, FoM ≈ 0.55 for a coaxial pair<br><code>flight time ≈ 0.8 · capacity / (P / V)</code></p></div>
   </div>
 </div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
-let which = new URLSearchParams(location.search).get('model') === 'monocopter' ? 'monocopter' : 'rocket';
-const cache = {};
-async function load(w) { return (cache[w] ??= await (await fetch(`../hardware/bom/${w}.json`)).json()); }
 const g = 9.81;
 
 async function render() {
-  const bom = await load(which);
+  const bom = await (await fetch('../hardware/bom/rocket.json')).json();
   const items = bom.items.filter((i) => i.onboard);
   const mass = items.reduce((s, i) => s + i.mass_g * i.qty, 0);
-  const isR = which === 'rocket';
-  $('#bM').classList.toggle('on', !isR); $('#bR').classList.toggle('on', isR);
-  const def = isR ? { T: 26, extra: 0 } : { T: 14, extra: 0 };
   $('#inputs').innerHTML = `<h3>${bom.project}</h3>
     <div class="row"><label>On-board mass from the parts list</label><output>${mass.toFixed(0)} g</output></div>
-    <div class="row"><label for="extra">Extra mass (payload, ballast) g</label><input id="extra" type="number" value="${def.extra}" style="width:90px"></div>
-    <div class="row"><label for="T">Max static thrust (N)</label><input id="T" type="number" value="${def.T}" step="0.5" style="width:90px"></div>`;
+    <div class="row"><label for="extra">Extra mass (payload, ballast) g</label><input id="extra" type="number" value="0" style="width:90px"></div>
+    <div class="row"><label for="T">Max static thrust (N)</label><input id="T" type="number" value="26" step="0.5" style="width:90px"></div>`;
   $('#inputs').querySelectorAll('input').forEach((i) => i.oninput = calc);
   // bars
   const cats = {}; items.forEach((i) => { cats[i.cat] = (cats[i.cat] || 0) + i.mass_g * i.qty; });
@@ -62,18 +53,14 @@ async function render() {
     const rows = [['Take-off mass', (m * 1000).toFixed(0) + ' g'], ['Weight', (m * g).toFixed(2) + ' N'], ['Thrust-to-weight', twr.toFixed(2)]];
     let ok = true, msgs = [];
     rows.push(['Hover throttle (est.)', (100 * Math.sqrt(1 / Math.max(twr, 0.01))).toFixed(0) + ' %'], ['Thrust margin at hover', ((twr - 1) * 100).toFixed(0) + ' %']);
-    if (isR) {
-      const P = Math.pow(m * g, 1.5) / Math.sqrt(2 * 1.2 * 0.0412) / 0.55, I = P / 22.2;
-      rows.push(['Hover power (est.)', P.toFixed(0) + ' W'], ['Hover current at 22.2 V', I.toFixed(1) + ' A'], ['Hover time, 1500 mAh, 80 % usable', (60 * 0.8 * 1.5 / I).toFixed(1) + ' min']);
-      if (twr < 2) { ok = false; msgs.push('TWR below 2: too little thrust margin for control authority.'); }
-      else if (twr < 2.5) msgs.push('TWR 2 to 2.5: workable for tethered hops; more thrust gives more gimbal authority.');
-    } else if (twr < 2) { ok = false; msgs.push('TWR below 2: not enough margin for control authority and a heavier battery.'); }
+    const P = Math.pow(m * g, 1.5) / Math.sqrt(2 * 1.2 * 0.0412) / 0.55, I = P / 22.2;
+    rows.push(['Hover power (est.)', P.toFixed(0) + ' W'], ['Hover current at 22.2 V', I.toFixed(1) + ' A'], ['Hover time, 1500 mAh, 80 % usable', (60 * 0.8 * 1.5 / I).toFixed(1) + ' min']);
+    if (twr < 2) { ok = false; msgs.push('TWR below 2: too little thrust margin for control authority.'); }
+    else if (twr < 2.5) msgs.push('TWR 2 to 2.5: workable for tethered hops; more thrust gives more gimbal authority.');
     $('#res').innerHTML = rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
     $('#verdict').innerHTML = (ok ? '<div class="note">Meets the baseline thrust requirement.</div>' : '') + msgs.map((x) => `<div class="note warn">${x}</div>`).join('');
   }
 }
-$('#bM').onclick = () => { which = 'monocopter'; render(); };
-$('#bR').onclick = () => { which = 'rocket'; render(); };
 render();
 let f = 0; (function w() { if (++f === 8) window.__ready = true; else requestAnimationFrame(w); })();
 </script>

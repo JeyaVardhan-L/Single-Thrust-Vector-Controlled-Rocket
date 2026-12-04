@@ -1,4 +1,4 @@
-# Phase 2 design: RK-1 TVC rocket
+# Design: RK-1 TVC rocket
 
 ![RK-1](../../assets/screenshots/rocket-hero.png)
 
@@ -14,7 +14,7 @@ The nozzle-equivalent (the prop disc) is **below** the CG. Without control the v
 
 ## 2. Why a coaxial pair
 
-A single propeller leaves a reaction torque that spins the vehicle. Two propellers turning in opposite directions on one axis cancel it, and the two motors give a free control channel about the vertical axis. A single motor would need straightening fins or vanes in the wash (as on the monocopter) or a separate roll actuator; a ducted fan would add noise and weight. See [design choices](../design-choices.md) D-01.
+A single propeller leaves a reaction torque that spins the vehicle. Two propellers turning in opposite directions on one axis cancel it, and the two motors give a free control channel about the vertical axis. A single motor would need straightening fins or vanes in the wash or a separate roll actuator; a ducted fan would add noise and weight. See [design choices](../design-choices.md) D-01.
 
 ## 3. Geometry (from `src/data/spec.js`)
 

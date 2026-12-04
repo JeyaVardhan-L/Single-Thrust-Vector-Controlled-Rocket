@@ -1,4 +1,4 @@
-# Phase 2 wiring: RK-1 TVC rocket
+# Wiring: RK-1 TVC rocket
 
 Interactive diagram: [web/wiring.html?model=rocket](../../web/wiring.html?model=rocket). Pin map source of truth: [`firmware/rocket/include/pins.h`](../../firmware/rocket/include/pins.h).
 

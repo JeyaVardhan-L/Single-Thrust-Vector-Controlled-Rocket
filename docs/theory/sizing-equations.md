@@ -28,18 +28,6 @@ P_elec ≈ P_ideal / FoM                      FoM ≈ 0.55 for a coaxial pair wi
 flight time ≈ 0.8 · capacity (Ah) / (P_elec / V)
 ```
 
-## Propeller wash and vane force (monocopter)
-
-```
-v_wash = √( T / (2 ρ A) )          A = π R_prop²,  ρ = 1.2 kg/m³
-q      = ½ ρ v_wash²
-F_vane = q S_eff C_L               S_eff = vane area inside the wash,  C_L ≈ 1 near 25°
-```
-
-Roll/pitch authority: `τ = 2 F_vane h` (two opposed vanes, lever `h` below the CG). Yaw: `τ = r Σ F_vane`.
-
-Prop shaft power (rough): `P_ideal = T^{3/2} / √(2 ρ A)`, real ≈ `P_ideal / 0.6`. Reaction torque `Q = P / ω`.
-
 ## TVC gimbal
 
 ```
@@ -66,10 +54,6 @@ Capacity (Ah) · voltage = energy (Wh)
 Flight time ≈ 0.8 · capacity / average current        (the 0.8 keeps 20 % reserve)
 C-rating needed = peak current / capacity (Ah)
 ```
-
-## Worked example: MC-1 hover
-
-m = 0.485 kg → weight 4.76 N. T_max = 14 N → TWR 2.9. Hover throttle ≈ √(1/2.9) ≈ 59 %. Wash at hover ≈ 10.5 m/s, `q ≈ 66 Pa`, `F_vane ≈ 0.13 N`, `τ_roll ≈ 0.022 N·m`, `α ≈ 7 to 9 rad/s²` with `I ≈ 0.003 kg·m²`.
 
 ## Worked example: RK-1 hover
 

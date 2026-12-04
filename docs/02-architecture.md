@@ -1,8 +1,8 @@
 # Architecture
 
-## 1. Shared control architecture
+## 1. Control architecture
 
-Both vehicles run the same software structure. Only the *plant* (what the actuators do) and the *state machine* differ.
+Overview of the RK-1 flight software pipeline:
 
 ```mermaid
 flowchart LR
@@ -23,30 +23,17 @@ flowchart LR
   PID --> LOG[(SD log 100-250 Hz)]
 ```
 
-| Layer | Monocopter | Rocket | Shared code |
-|---|---|---|---|
-| Estimation | Mahony, roll/pitch used, yaw rate from gyro | Mahony, nose-tilt vector | `ahrs.h` |
-| Control | Phone wheel and throttle to vanes (ramps, expo, throttle-scaled, mixer); no loop | PID pitch/yaw on nose-tilt error, spin-rate loop, gain schedule on throttle | `pid.h` |
-| Actuator map | 4-vane mixer | 2-axis gimbal with 2:1 gear map; coaxial throttle mixer | `mixers.h` |
-| Supervision | arm / failsafe on the RC link | SAFE → ARMED → FLIGHT, abort | `flight_state.h`, `crsf.h` |
-| Hardware | ESP32-S3 (Wi-Fi to a phone), no IMU | Teensy 4.1, ICM-42688-P, BMP390, GPS, ELRS | `tvc_hal/` (RK-1) |
+| Layer | Rocket | Code |
+|---|---|---|
+| Estimation | Mahony, nose-tilt vector | `ahrs.h` |
+| Control | PID pitch/yaw on nose-tilt error, spin-rate loop, gain schedule on throttle | `pid.h` |
+| Actuator map | 2-axis gimbal with 2:1 gear map; coaxial throttle mixer | `mixers.h` |
+| Supervision | SAFE → ARMED → FLIGHT, abort | `flight_state.h`, `crsf.h` |
+| Hardware | Teensy 4.1, ICM-42688-P, BMP390, GPS, ELRS | `tvc_hal/` (RK-1) |
 
 The portable core is plain C++17 with no Arduino dependency, so it is unit-tested on a PC (`npm run test:firmware`). The Teensy projects only wire hardware to that core.
 
 ## 2. Mechanical architecture
-
-### MC-1 monocopter
-
-```
- y (mm)
- 250  ┌ battery + FC stack on hub plate ┐
- 205  ○───── guard ring Ø250, 4 spokes ─────○     motor under hub, shaft down
- 160       prop Ø152 (pushes air down)
-  92  ○───── vane deck ring + 4 vanes ───────○     4 servos on the outside of the ring
-   0  legs ×3 (flexible printed)
-```
-
-Air path: prop → straighteners (orange fins on the diagonals) → vanes deflect the wash sideways → reaction forces below the CG produce roll/pitch torque, and tangential forces produce yaw torque.
 
 ### RK-1 rocket (bottom to top)
 
@@ -79,16 +66,9 @@ flowchart TB
     MCU --> ESCA & ESCB & S1 & S2
     MCU --- IMU & BARO & GPS & RX[ELRS RX] & SD[(SD)]
   end
-  subgraph Monocopter
-    B4[4S LiPo] --> ARM[Arm loop] --> ESC --> MOTOR
-    ARM --> BEC6[6 V BEC] --> VS[4 vane servos]
-    ARM --> BEC5[5 V BEC] --> MCU2[Teensy 4.1]
-    MCU2 --> ESC
-    MCU2 --> VS
-  end
 ```
 
-Detailed diagrams and pin maps: [web/wiring.html](../web/wiring.html), [phase 1 wiring](phase1-monocopter/04-wiring.md), [phase 2 wiring](phase2-rocket/04-wiring.md).
+Detailed diagram and pin map: [web/wiring.html](../web/wiring.html), [rocket wiring](phase2-rocket/04-wiring.md).
 
 Design rules: one ground star point; the servo rail never shares a regulator with the logic rail; every high-current path is soldered; connectors are locking; ESC signal lines are held low by pull-downs, so a floating pin never commands thrust, and both ESC outputs are set to zero before anything else at boot.
 
@@ -109,6 +89,5 @@ Analysis workflow: copy `flight.csv` into `logs/` (git-ignored), plot with any t
 ```
 spec.js  ──► models (three.js)  ──► viewers, wizards, screenshots
 BOM json ──► gen-bom.mjs        ──► CSV, docs BOM tables, sizing page
-mixers.h ◄──► mixer.js           (identical behaviour, tested on both sides)
 attitude.js presets ──► firmware gains (kept equal by hand, see CONTRIBUTING)
 ```

@@ -26,7 +26,7 @@ Test Director (calls everything) · Operator (radio, arm switch, throttle) · Da
 
 - This procedure and the pre-test checklist, printed.
 - The Gate A log (gimbal calibration and sign checks).
-- The test log template ([phase 1 template](../phase1-monocopter/06-bench-tests.md) works).
+- The test log template.
 - Emergency numbers and the site address.
 
 ## 4. Gate B: static thrust with the gimbal **locked** at centre

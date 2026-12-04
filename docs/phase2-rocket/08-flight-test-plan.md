@@ -59,4 +59,4 @@ Record every flight in `docs/test-logs/`, with the git commit, conditions, outco
 
 ## 6. Exit
 
-After F6: write the *Phase 2 summary*: measured gains, authority, endurance, hardware wear and issues found.
+After F6: write the *flight-test summary*: measured gains, authority, endurance, hardware wear and issues found.

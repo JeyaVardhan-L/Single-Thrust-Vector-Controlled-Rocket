@@ -14,7 +14,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: JS tests (simulation, mixer, printable parts)
+      - name: JS tests (simulation, printable parts)
         run: node --test
       - name: STL files match the parametric source
         run: npm run cad:check
@@ -25,7 +25,7 @@ jobs:
       - name: Parts lists are up to date
         run: |
           node scripts/gen-bom.mjs
-          git diff --exit-code hardware/bom docs/phase1-monocopter/02-parts-list.md docs/phase2-rocket/02-parts-list.md
+          git diff --exit-code hardware/bom docs/phase2-rocket/02-parts-list.md
       - name: UI audit (console errors, requests, text contrast)
         run: |
           npm run audit

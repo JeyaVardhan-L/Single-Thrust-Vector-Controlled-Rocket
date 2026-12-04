@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/clover.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="monocopter.html">Monocopter</a><a href="assembly.html?model=monocopter">Build</a><a href="control.html">Control</a><a href="gimbal.html">Gimbal</a><a href="pid.html" class="on">PID</a><a href="sizing.html">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=monocopter">Start building</a></header>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav><a href="../index.html">Home</a><a href="rocket.html">Rocket</a><a href="assembly.html?model=rocket">Build</a><a href="gimbal.html">Gimbal</a><a href="pid.html" class="on">PID</a><a href="sizing.html">Sizing</a><a href="parts.html">Parts</a><a href="doc.html?p=docs/README.md">Docs</a></nav><a class="cta" href="assembly.html?model=rocket">Start building</a></header>
 <div class="app">
   <aside class="side left" id="left"></aside>
   <main class="stage" style="overflow:auto;padding:16px">
@@ -24,7 +24,7 @@
     <div id="verdict"></div>
   </main>
   <aside class="side right">
-    <h3>How to tune (same on both vehicles)</h3>
+    <h3>How to tune</h3>
     <ol style="padding-left:18px;font-size:13px;line-height:1.55;margin:0">
       <li>Set Ki = 0, Kd = 0. Raise <b>Kp</b> until the response just starts to ring, then reduce by 30 %.</li>
       <li>Add <b>Kd</b> until the ringing is damped (overshoot &lt; 20 %). Too much Kd amplifies gyro noise and wears servos.</li>
@@ -32,7 +32,7 @@
       <li>Increase <b>latency</b> and <b>actuator lag</b>: watch the stable region shrink. This is why every millisecond of loop delay matters.</li>
     </ol>
     <h3>Reading the plots</h3>
-    <div class="note" style="font-size:13px">Top: attitude error (deg). The vehicle starts offset by the preset step and a short disturbance hits at 1.5 s. Bottom: actuator position (gimbal angle for the rocket, vane command for the monocopter). Flat tops = saturation.</div>
+    <div class="note" style="font-size:13px">Top: attitude error (deg). The vehicle starts offset by the preset step and a short disturbance hits at 1.5 s. Bottom: gimbal angle (deg). Flat tops = saturation.</div>
     <div class="note warn" style="font-size:13px">This is a 1-axis, small-angle model with no aerodynamics, no slosh and no thrust curve. It teaches trends; tune the real vehicle from logged flights.</div>
   </aside>
 </div>
@@ -40,7 +40,6 @@
 import { PRESETS, simulate } from '../src/sim/attitude.js';
 const $ = (s) => document.querySelector(s);
 const DEG = Math.PI / 180;
-let presetId = new URLSearchParams(location.search).get('model') === 'monocopter' ? 'monocopter' : 'rocket';
 let P = null;
 
 const sliders = [
@@ -49,18 +48,14 @@ const sliders = [
   ['delay', 'Loop latency (ms)', 0, 60, 1], ['G', 'Plant gain G (rad/s² per unit)', 5, 1500, 1], ['gyro', 'Gyro noise σ (rad/s)', 0, 0.2, 0.001],
 ];
 function build() {
-  P = JSON.parse(JSON.stringify(PRESETS[presetId]));
+  P = JSON.parse(JSON.stringify(PRESETS.rocket));
   $('#note').textContent = P.note;
   const vals = { kp: P.pid.kp, ki: P.pid.ki, kd: P.pid.kd, tau: P.act.tau * 1000, rate: P.act.rate, delay: P.delay * 1000, G: P.G, gyro: P.noise.gyro };
-  const maxes = presetId === 'rocket' ? { kp: 3, ki: 1, kd: 0.6 } : { kp: 6, ki: 4, kd: 1 };
-  $('#left').innerHTML = `
-    <h3>Vehicle</h3>
-    <div class="btn-row"><button data-v="rocket" class="${presetId === 'rocket' ? 'on' : ''}">Rocket</button><button data-v="monocopter" class="${presetId === 'monocopter' ? 'on' : ''}">Monocopter</button></div>
-    <h3>Controller</h3>` + sliders.map(([k, l, mn, mx, st]) => {
+  const maxes = { kp: 3, ki: 1, kd: 0.6 };
+  $('#left').innerHTML = `<h3>Controller</h3>` + sliders.map(([k, l, mn, mx, st]) => {
       const max = maxes[k] ?? mx;
       return `<div class="row"><label for="${k}">${l}</label><output id="${k}O"></output></div><div class="row full"><input id="${k}" type="range" min="${mn}" max="${max}" step="${st}" value="${vals[k]}"></div>`;
     }).join('') + `<div class="btn-row"><button id="reset">Reset to baseline</button></div>`;
-  $('#left').querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { presetId = b.dataset.v; build(); run(); });
   $('#left').querySelectorAll('input').forEach((i) => i.oninput = run);
   $('#reset').onclick = () => { build(); run(); };
 }
@@ -103,14 +98,14 @@ function run() {
   sliders.forEach(([k]) => { $('#' + k + 'O').textContent = (+$('#' + k).value).toFixed(k === 'kd' ? 3 : k === 'kp' || k === 'ki' ? 2 : 1); });
   const r = simulate(cfg);
   plot($('#c1'), [{ t: r.t, y: r.theta.map((v) => v / DEG), color: TVCTheme.colors().ink }], { T: 4, title: 'Attitude error (deg)', vline: P.disturb.t0, dp: 1 });
-  const unitScale = presetId === 'rocket' ? 1 / DEG : 1;
+  const unitScale = 1 / DEG;
   plot($('#c2'), [{ t: r.t, y: r.u.map((v) => v * unitScale), color: TVCTheme.colors().mid }, { t: r.t, y: r.delta.map((v) => v * unitScale), color: TVCTheme.colors().accent }],
-    { T: 4, title: presetId === 'rocket' ? 'Gimbal angle (deg): command (grey) vs actual (accent)' : 'Vane command (normalised): command (grey) vs actual (accent)', lim: P.umax * unitScale, vline: P.disturb.t0, dp: 1 });
+    { T: 4, title: 'Gimbal angle (deg): command (grey) vs actual (accent)', lim: P.umax * unitScale, vline: P.disturb.t0, dp: 1 });
   const m = r.metrics;
   const card = (l, v, cls = '') => `<div class="card"><div style="color:var(--muted);font-size:12px">${l}</div><div style="font-size:24px;font-weight:300" class="${cls}">${v}</div></div>`;
   $('#metrics').innerHTML = card('Settling time (2 %)', m.settleTime.toFixed(2) + ' s') + card('Overshoot', m.overshootPct.toFixed(0) + ' %') +
     card('Disturbance peak', m.peakDisturbanceDeg.toFixed(1) + '°') + card('Time saturated', m.saturationPct.toFixed(0) + ' %') +
-    card('Peak actuator rate', m.peakActuatorRate.toFixed(1) + (presetId === 'rocket' ? ' rad/s' : ' /s'));
+    card('Peak actuator rate', m.peakActuatorRate.toFixed(1) + ' rad/s');
   const ok = m.stable && m.overshootPct < 35 && m.settleTime < 1.5;
   $('#verdict').innerHTML = !m.stable ? '<div class="note danger"><b>Unstable.</b> Gain is too high for the delay/lag, or there is not enough damping (Kd). On a real vehicle this is a crash.</div>'
     : ok ? '<div class="note"><b>Good baseline.</b> Settles quickly with limited overshoot and rejects the disturbance.</div>'
