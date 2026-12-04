@@ -6,6 +6,7 @@ The main model is V5 (RK-1): [3D model](web/rocket.html) · [build wizard](web/a
 
 | Experiment | What it tried | Notes | Files |
 |---|---|---|---|
+| CR-1 | Contra-rotating unit from two ordinary motors, with a thrust stand | [docs/cr1](docs/cr1/README.md) | [zip](hardware/cr1/cr1-files.zip) |
 | V4 | V5 look, braced frame, better controller | [docs/v4](docs/v4/README.md) | [zip](hardware/v4/v4-files.zip) |
 | V3 | Geared gimbal, one-piece legs | [docs/v3](docs/v3/README.md) | [zip](hardware/v3/v3-files.zip) |
 | V2 | Pushrod gimbal, rods and printed joints | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |

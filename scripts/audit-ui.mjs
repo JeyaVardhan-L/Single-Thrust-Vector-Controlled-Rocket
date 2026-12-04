@@ -17,7 +17,7 @@ const pages = [
   'web/doc.html?p=docs/safety.md', 'web/doc.html?p=docs/phase1-monocopter/09-phone-control.md', 'web/control.html', 'firmware/monocopter/web/control.html?demo=1',
   'web/parts.html?v=rocket', 'web/assembly.html?model=monocopter&step=7',
 ];
-pages.push('web/monocopter.html', 'web/doc.html?p=docs/v2/README.md', 'web/doc.html?p=docs/v1/README.md', 'web/v1.html', 'web/v2.html', 'web/v3.html', 'web/v3.html#assembly', 'web/v4.html', 'web/v4.html#assembly', 'web/doc.html?p=docs/v4/README.md', 'web/doc.html?p=docs/v3/README.md', 'web/doc.html?p=docs/v3/README.md', 'firmware/rocket-app/web/control.html');
+pages.push('web/monocopter.html', 'web/doc.html?p=docs/v2/README.md', 'web/doc.html?p=docs/v1/README.md', 'web/v1.html', 'web/v2.html', 'web/v3.html', 'web/v3.html#assembly', 'web/v4.html', 'web/cr1.html', 'web/doc.html?p=docs/cr1/README.md', 'web/v4.html#assembly', 'web/doc.html?p=docs/v4/README.md', 'web/doc.html?p=docs/v3/README.md', 'web/doc.html?p=docs/v3/README.md', 'firmware/rocket-app/web/control.html');
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

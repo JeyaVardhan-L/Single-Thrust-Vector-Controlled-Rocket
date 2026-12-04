@@ -1,0 +1,381 @@
+{
+ "units": "mm",
+ "motor": {
+  "d": 27.9,
+  "body": 27,
+  "baseToProp": 45
+ },
+ "laser": [
+  {
+   "id": "spider-5in",
+   "qty": 2,
+   "thickness_mm": 5,
+   "size_mm": [
+    152.5,
+    134.7
+   ]
+  },
+  {
+   "id": "spider-6in",
+   "qty": 2,
+   "thickness_mm": 5,
+   "size_mm": [
+    174.5,
+    153.8
+   ]
+  },
+  {
+   "id": "spider-10in",
+   "qty": 2,
+   "thickness_mm": 5,
+   "size_mm": [
+    262.5,
+    230
+   ]
+  },
+  {
+   "id": "stand-beam",
+   "qty": 2,
+   "thickness_mm": 5,
+   "size_mm": [
+    508,
+    56
+   ]
+  }
+ ],
+ "variants": {
+  "five": {
+   "name": "Mini: 5 inch props, 2200KV",
+   "propR": 63.5,
+   "gap": 30,
+   "rc": 76.5,
+   "half": 60,
+   "spacer": 120,
+   "rod": 144,
+   "clearance": 9,
+   "parts": [
+    {
+     "id": "spider-top",
+     "name": "Top spider",
+     "color": 14263361,
+     "explode": [
+      0,
+      0,
+      90
+     ],
+     "desc": "Laser cut. The upper motor bolts under it; the stand or vehicle bolts on top."
+    },
+    {
+     "id": "motor-top",
+     "name": "Upper motor, shaft down",
+     "color": 10134447,
+     "explode": [
+      0,
+      0,
+      55
+     ],
+     "desc": "Bolted to the top spider with four M3."
+    },
+    {
+     "id": "prop-top",
+     "name": "Upper prop",
+     "color": 2837746,
+     "explode": [
+      0,
+      0,
+      22
+     ],
+     "desc": "Pushes air down."
+    },
+    {
+     "id": "prop-bottom",
+     "name": "Lower prop",
+     "color": 14702123,
+     "explode": [
+      0,
+      0,
+      -22
+     ],
+     "desc": "Opposite hand to the upper prop. Pushes air down."
+    },
+    {
+     "id": "motor-bottom",
+     "name": "Lower motor, shaft up",
+     "color": 9268835,
+     "explode": [
+      0,
+      0,
+      -55
+     ],
+     "desc": "Bolted to the bottom spider."
+    },
+    {
+     "id": "spider-bottom",
+     "name": "Bottom spider",
+     "color": 13208366,
+     "explode": [
+      0,
+      0,
+      -90
+     ],
+     "desc": "Laser cut, same part as the top one."
+    },
+    {
+     "id": "rods",
+     "name": "M4 threaded rods (3)",
+     "color": 2303275,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Clamp the two spiders."
+    },
+    {
+     "id": "spacers",
+     "name": "Tube spacers (3)",
+     "color": 2067020,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "All three exactly the same length: they set the alignment."
+    },
+    {
+     "id": "nuts",
+     "name": "M4 nylock nuts (6)",
+     "color": 14037868,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Tighten evenly."
+    }
+   ]
+  },
+  "six": {
+   "name": "6 inch props, 2200KV",
+   "propR": 76.2,
+   "gap": 35,
+   "rc": 89.2,
+   "half": 62.5,
+   "spacer": 125,
+   "rod": 149,
+   "clearance": 9,
+   "parts": [
+    {
+     "id": "spider-top",
+     "name": "Top spider",
+     "color": 14263361,
+     "explode": [
+      0,
+      0,
+      90
+     ],
+     "desc": "Laser cut. The upper motor bolts under it; the stand or vehicle bolts on top."
+    },
+    {
+     "id": "motor-top",
+     "name": "Upper motor, shaft down",
+     "color": 10134447,
+     "explode": [
+      0,
+      0,
+      55
+     ],
+     "desc": "Bolted to the top spider with four M3."
+    },
+    {
+     "id": "prop-top",
+     "name": "Upper prop",
+     "color": 2837746,
+     "explode": [
+      0,
+      0,
+      22
+     ],
+     "desc": "Pushes air down."
+    },
+    {
+     "id": "prop-bottom",
+     "name": "Lower prop",
+     "color": 14702123,
+     "explode": [
+      0,
+      0,
+      -22
+     ],
+     "desc": "Opposite hand to the upper prop. Pushes air down."
+    },
+    {
+     "id": "motor-bottom",
+     "name": "Lower motor, shaft up",
+     "color": 9268835,
+     "explode": [
+      0,
+      0,
+      -55
+     ],
+     "desc": "Bolted to the bottom spider."
+    },
+    {
+     "id": "spider-bottom",
+     "name": "Bottom spider",
+     "color": 13208366,
+     "explode": [
+      0,
+      0,
+      -90
+     ],
+     "desc": "Laser cut, same part as the top one."
+    },
+    {
+     "id": "rods",
+     "name": "M4 threaded rods (3)",
+     "color": 2303275,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Clamp the two spiders."
+    },
+    {
+     "id": "spacers",
+     "name": "Tube spacers (3)",
+     "color": 2067020,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "All three exactly the same length: they set the alignment."
+    },
+    {
+     "id": "nuts",
+     "name": "M4 nylock nuts (6)",
+     "color": 14037868,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Tighten evenly."
+    }
+   ]
+  },
+  "ten": {
+   "name": "10 inch props, 1000KV",
+   "propR": 127,
+   "gap": 45,
+   "rc": 140,
+   "half": 67.5,
+   "spacer": 135,
+   "rod": 159,
+   "clearance": 9,
+   "parts": [
+    {
+     "id": "spider-top",
+     "name": "Top spider",
+     "color": 14263361,
+     "explode": [
+      0,
+      0,
+      90
+     ],
+     "desc": "Laser cut. The upper motor bolts under it; the stand or vehicle bolts on top."
+    },
+    {
+     "id": "motor-top",
+     "name": "Upper motor, shaft down",
+     "color": 10134447,
+     "explode": [
+      0,
+      0,
+      55
+     ],
+     "desc": "Bolted to the top spider with four M3."
+    },
+    {
+     "id": "prop-top",
+     "name": "Upper prop",
+     "color": 2837746,
+     "explode": [
+      0,
+      0,
+      22
+     ],
+     "desc": "Pushes air down."
+    },
+    {
+     "id": "prop-bottom",
+     "name": "Lower prop",
+     "color": 14702123,
+     "explode": [
+      0,
+      0,
+      -22
+     ],
+     "desc": "Opposite hand to the upper prop. Pushes air down."
+    },
+    {
+     "id": "motor-bottom",
+     "name": "Lower motor, shaft up",
+     "color": 9268835,
+     "explode": [
+      0,
+      0,
+      -55
+     ],
+     "desc": "Bolted to the bottom spider."
+    },
+    {
+     "id": "spider-bottom",
+     "name": "Bottom spider",
+     "color": 13208366,
+     "explode": [
+      0,
+      0,
+      -90
+     ],
+     "desc": "Laser cut, same part as the top one."
+    },
+    {
+     "id": "rods",
+     "name": "M4 threaded rods (3)",
+     "color": 2303275,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Clamp the two spiders."
+    },
+    {
+     "id": "spacers",
+     "name": "Tube spacers (3)",
+     "color": 2067020,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "All three exactly the same length: they set the alignment."
+    },
+    {
+     "id": "nuts",
+     "name": "M4 nylock nuts (6)",
+     "color": 14037868,
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "desc": "Tighten evenly."
+    }
+   ]
+  }
+ }
+}

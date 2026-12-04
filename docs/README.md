@@ -1,6 +1,6 @@
 # Documentation index
 
-**The rocket** is V5 (RK-1), described in the "Phase 2" documents below. [V4](v4/README.md), [V3](v3/README.md), [V2](v2/README.md) and [V1](v1/README.md) are the other builds; the monocopter is a side experiment.
+**Now testing:** [CR-1](cr1/README.md), a contra-rotating motor unit. **The rocket** is V5 (RK-1), described in the "Phase 2" documents below. [V4](v4/README.md), [V3](v3/README.md), [V2](v2/README.md) and [V1](v1/README.md) are the other builds; the monocopter is a side experiment.
 
 Read in this order the first time. Afterwards use it as a lookup.
 

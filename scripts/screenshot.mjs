@@ -24,6 +24,7 @@ if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); proce
 
 const shots = [
   { file: 'v3.png', url: 'web/v3.html', w: 1500, h: 950 },
+  { file: 'card-cr1.png', url: 'web/cr1.html?shot', w: 640, h: 560 },
   { file: 'card-v4.png', url: 'web/v4.html?shot', w: 640, h: 560 },
   { file: 'card-v3.png', url: 'web/v3.html?shot', w: 640, h: 560 },
   { file: 'card-v2.png', url: 'web/v2.html?shot', w: 640, h: 560 },

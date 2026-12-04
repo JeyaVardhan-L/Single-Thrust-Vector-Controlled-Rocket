@@ -41,9 +41,9 @@
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
     var links = [['Home', home], ['Rocket', web + 'rocket.html'], ['Build', web + 'assembly.html?model=rocket'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Monocopter', web + 'monocopter.html'], ['Experiments', home + '#experiments'], ['Docs', web + 'doc.html?p=docs/README.md']];
     var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
-    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = /^v\d\.html$/.test(here) ? l[0] === 'Experiments' : f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
+    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = /^(v\d|cr1)\.html$/.test(here) ? l[0] === 'Experiments' : f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
     var cta = bar.querySelector('.cta');
-    if (cta && !/^v\d\.html$/.test(here)) cta.href = web + 'assembly.html?model=rocket';
+    if (cta && !/^(v\d|cr1)\.html$/.test(here)) cta.href = web + 'assembly.html?model=rocket';
   }
 
   document.addEventListener('DOMContentLoaded', function () {

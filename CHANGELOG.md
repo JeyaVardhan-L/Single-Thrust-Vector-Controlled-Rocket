@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 - CR-1 motor unit
+
+- Contra-rotating unit from two ordinary motors (6 and 10 inch versions) and a lever thrust stand.
+
 ## 0.9.0 - V5, V4 and circuits
 
 - RK-1 is the main model, now called V5. Earlier studies renumbered V1 to V3.

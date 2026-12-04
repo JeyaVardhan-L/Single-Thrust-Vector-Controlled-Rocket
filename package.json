@@ -19,7 +19,8 @@
     "v2": "node scripts/gen-v2.mjs",
     "v3": "node scripts/gen-v3.mjs",
     "v4": "node scripts/gen-v4.mjs",
-    "v1": "node scripts/gen-v1.mjs"
+    "v1": "node scripts/gen-v1.mjs",
+    "cr1": "node scripts/gen-cr1.mjs"
   },
   "devDependencies": {
     "manifold-3d": "^3.5.4",
