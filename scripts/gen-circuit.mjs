@@ -1,4 +1,4 @@
-// Circuit diagram and connection table for V3 and V4 (same wiring; pins as in firmware/v3 and v4 include/config.h).
+// Circuit diagram and connection table for V1 and V2 (same wiring; pins as in firmware/v1 and v2 include/config.h).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +52,7 @@ function diagram(name) {
     .map(([c, t], i) => wire(c, `${40 + i * 170},860 ${70 + i * 170},860`, 5) + `<text x="${40 + i * 170}" y="882" font-size="12">${t}</text>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 900" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#111"><rect width="100%" height="100%" fill="#fff"/><text x="40" y="26" font-size="18" font-weight="700">${name}: circuit</text>${s}${key}</svg>\n`;
 }
-for (const v of ['v3', 'v4']) {
+for (const v of ['v1', 'v2']) {
   const dir = join(root, 'hardware', v, 'drawings');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'circuit.svg'), diagram(v.toUpperCase()));

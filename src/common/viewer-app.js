@@ -22,7 +22,7 @@ export function mountViewer({ model: id, stageEl, leftEl, rightEl }) {
   stage.onTick((dt, t) => m.update && m.update(dt, t));
 
   // Frame the whole model in the viewport (any screen shape). Re-frame on resize until the user moves the camera.
-  const V3 = stage.THREE.Vector3;
+  const V1 = stage.THREE.Vector3;
   const homeView = () => stage.fitObject(m.root, isRocket ? [0.9, 0.42, 1.0] : [1, 0.72, 1.1], isRocket ? 0.84 : 0.78);
   const home = { pos: [0, 0, 0], tgt: [0, 0, 0] };
   const applyHome = () => { const h = homeView(); home.pos = h.pos.toArray(); home.tgt = h.t.toArray(); };
@@ -87,7 +87,7 @@ export function mountViewer({ model: id, stageEl, leftEl, rightEl }) {
   ex.addEventListener('input', () => { m.parts.setExplode(+ex.value); $('#explodeO', leftEl).textContent = Math.round(ex.value * 100) + '%'; });
   $('#xray', leftEl).addEventListener('click', (e) => { xray = !xray; e.target.classList.toggle('on', xray); applyXray(); });
   $('#spin', leftEl).addEventListener('click', (e) => { spin = !spin; e.target.classList.toggle('on', spin); stage.controls.autoRotate = spin; stage.controls.autoRotateSpeed = 1.6; });
-  $('#reset', leftEl).addEventListener('click', () => { moved = false; applyHome(); goal = { t: new V3(...home.tgt), pos: new V3(...home.pos) }; });
+  $('#reset', leftEl).addEventListener('click', () => { moved = false; applyHome(); goal = { t: new V1(...home.tgt), pos: new V1(...home.pos) }; });
 
   // smooth camera moves: focus a part, or jump to a preset view (the camera is free: pan, orbit below the ground, zoom to cursor)
   let goal = null;
@@ -110,7 +110,7 @@ export function mountViewer({ model: id, stageEl, leftEl, rightEl }) {
     const f = stage.fitObject(p ? p.group : m.root, dirVec, fill);
     goal = { t: f.t, pos: f.pos };
   }
-  const overview = ['Overview', () => { moved = false; applyHome(); goal = { t: new V3(...home.tgt), pos: new V3(...home.pos) }; }];
+  const overview = ['Overview', () => { moved = false; applyHome(); goal = { t: new V1(...home.tgt), pos: new V1(...home.pos) }; }];
   const views = isRocket
     ? [overview, ['Gimbal', () => viewOf('tvc', [1, 0.5, 1.1])], ['Motors', () => viewOf('motor', [1, 0.35, 1.1])], ['Underside', () => viewOf('motor', [0.9, -0.55, 1])], ['Stack', () => viewOf('pcb-frame', [1, 0.4, 1.1])]]
     : [overview, ['Vanes', () => viewOf('vanes', [1, 0.5, 1.1], 0.62)], ['Underside', () => viewOf('vanes', [0.9, -0.55, 1], 0.62)], ['Top', () => viewOf('battery', [1, 0.6, 1.1], 0.5)]];

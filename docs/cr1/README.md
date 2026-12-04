@@ -50,7 +50,7 @@ Thrust is not stated here on purpose: cheap motors vary a lot, and the lower pro
 
 ## 5. Wire and flash
 
-Same electronics and code as [V4](../v4/README.md): ESC upper on GPIO25, ESC lower on GPIO14, [`firmware/v4`](https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/tree/main/firmware/v4). Servos and IMU are not needed yet. Use **bench mode** on the phone page. Circuit: [diagram](../../hardware/v4/drawings/circuit.svg).
+Same electronics and code as [V2](../v2/README.md): ESC upper on GPIO25, ESC lower on GPIO14, [`firmware/v2`](https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/tree/main/firmware/v2). Servos and IMU are not needed yet. Use **bench mode** on the phone page. Circuit: [diagram](../../hardware/v2/drawings/circuit.svg).
 
 ## 6. Test, in this order
 

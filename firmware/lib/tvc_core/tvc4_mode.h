@@ -1,4 +1,4 @@
-// V4 flight control for the two-axis gimbal. Same arming, ramps, kill and failsafe as the other builds (phone_mode.h).
+// V2 flight control for the two-axis gimbal. Same arming, ramps, kill and failsafe as the other builds (phone_mode.h).
 // Compared with Tvc1Mode it adds:
 //   * a cascade: lean error -> wanted lean rate (limited) -> gimbal swing from the rate error
 //   * a low-pass on the gyro rate, so prop vibration does not reach the servos

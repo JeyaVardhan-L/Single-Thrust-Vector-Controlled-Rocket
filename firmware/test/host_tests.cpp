@@ -406,22 +406,22 @@ static void test_tvc4() {
     Tvc4Mode m;
     float peak = 0;
     const float left = simulate(m, thr, 40.f, &peak);
-    std::printf("  V4 throttle %.2f: lean left after 6 s %.2f deg, peak swing %.1f deg\n", thr, left, peak);
-    CHECK(left < 0.5f, "V4 recovers from 5 degrees with off-centre weight");
-    CHECK(peak <= 8.f + 1e-4f, "V4 stays inside the gimbal");
+    std::printf("  V2 throttle %.2f: lean left after 6 s %.2f deg, peak swing %.1f deg\n", thr, left, peak);
+    CHECK(left < 0.5f, "V2 recovers from 5 degrees with off-centre weight");
+    CHECK(peak <= 8.f + 1e-4f, "V2 stays inside the gimbal");
     Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f;
     Tvc1Mode old(c);
-    std::printf("  V3 gains, same case: %.2f deg\n", simulate(old, thr, 40.f, nullptr));
+    std::printf("  V1 gains, same case: %.2f deg\n", simulate(old, thr, 40.f, nullptr));
   }
   Tvc4Mode n;
   PhoneInput a; a.dt = 0.004f; a.msSinceCmd = 5; n.update(a, true, false, 0, 0, 0, 0);
   a.armReq = true;
-  CHECK(!n.update(a, true, false, 0, 0, 0, 0).flight.armed, "V4 never arms without the IMU in flight mode");
+  CHECK(!n.update(a, true, false, 0, 0, 0, 0).flight.armed, "V2 never arms without the IMU in flight mode");
   Tvc4Mode k;
   a.armReq = false; k.update(a, true, true, 0, 0, 0, 0); a.armReq = true;
-  CHECK(k.update(a, true, true, 0, 0, 0, 0).flight.armed, "V4 arms level");
+  CHECK(k.update(a, true, true, 0, 0, 0, 0).flight.armed, "V2 arms level");
   const Tvc1Output o = k.update(a, true, true, 40.f, 0, 0, 0);
-  CHECK(o.tiltAbort && !o.flight.armed, "V4 stops the motors beyond 30 degrees");
+  CHECK(o.tiltAbort && !o.flight.armed, "V2 stops the motors beyond 30 degrees");
 }
 
 int main() {

@@ -39,10 +39,10 @@
     <div class="row full"><input id="ax" type="range" min="-8" max="8" step="0.5" value="0"></div>
     <div class="row"><label for="ay">Outer axis</label><output id="ayO">0°</output></div>
     <div class="row full"><input id="ay" type="range" min="-8" max="8" step="0.5" value="0"></div>
-    <div class="kv"><span>Servo, outer</span><span id="s1">0.0°</span><span>Servo, inner</span><span id="s2">0.0°</span><span>Reduction</span><span id="ratio">1.6 : 1</span></div>
+    <div class="kv"><span>Servo A, outer</span><span id="s1">0.0°</span><span>Servo B, inner</span><span id="s2">0.0°</span><span>Gearing</span><span>4 : 1 and 2.5 : 1</span></div>
     <div class="btn-row"><button id="sweep">Circle sweep</button><button id="zero">Zero</button><button id="discs">Prop discs</button></div>
     <h3>Files</h3>
-    <div class="btn-row"><a class="btn" href="../hardware/v2/v2-files.zip" download>Cut + print (zip)</a><a class="btn" href="../hardware/v2/drawings/exploded.svg">Exploded SVG</a><a class="btn" href="../hardware/v2/drawings/assembled.svg">Assembled SVG</a></div>
+    <div class="btn-row"><a class="btn" href="../hardware/v2/v2-files.zip" download>Cut + print (zip)</a><a class="btn" href="../hardware/v2/drawings/exploded.svg">Exploded SVG</a><a class="btn" href="../hardware/v2/drawings/assembled.svg">Assembled SVG</a><a class="btn" href="../hardware/v2/drawings/circuit.svg">Circuit diagram</a><a class="btn" href="doc.html?p=docs/v2/README.md">Connections</a><a class="btn" href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/tree/main/firmware/v2">Controller code</a></div>
     <ul class="partlist" id="files"></ul>
   </aside>
 </div>
@@ -85,38 +85,18 @@ const parts = info.parts.map((p, n) => {
 });
 const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
 const discMat = new T.MeshBasicMaterial({ color: 0x4c8bf5, transparent: true, opacity: 0.1, side: T.DoubleSide, depthWrite: false });
-const discs = [59, -59].map((z) => { const d = new T.Mesh(new T.CircleGeometry(127, 64), discMat); d.position.z = z; d.visible = false; cupG.add(d); return d; });
+const discs = [64, -64].map((z) => { const d = new T.Mesh(new T.CircleGeometry(127, 64), discMat); d.position.z = z; d.visible = false; cupG.add(d); return d; });
 
-// ---------- gimbal + pushrod kinematics (same numbers as scripts/cad/v2.mjs)
-const rotX = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
-const rotY = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)];
-function linkage(ax, ay) {
-  const X = (ax * Math.PI) / 180, Y = (ay * Math.PI) / 180;
-  const ears = { ring: rotY(info.lever.ring.ear, Y), cup: rotY(rotX(info.lever.cup.ear, X), Y) };
-  return Object.fromEntries(['ring', 'cup'].map((k) => {
-    const L = info.lever[k];
-    const tip = (t) => { const p = [...L.shaft]; p[L.dir] += info.servo_arm * Math.sin(t); p[2] += info.servo_arm * Math.cos(t); return p; };
-    const err = (t) => Math.hypot(...tip(t).map((v, i) => v - ears[k][i])) - info.pushrod;
-    let lo = -1.3, hi = 1.3;
-    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (err(lo) * err(m) <= 0) hi = m; else lo = m; }
-    return [k, { ear: ears[k], tip: tip((lo + hi) / 2), deg: (((lo + hi) / 2) * 180) / Math.PI }];
-  }));
-}
-const neutral = linkage(0, 0), zAxis = new T.Vector3(0, 0, 1);
-for (const p of parts.filter((q) => q.group === 'link')) {
-  const n = neutral[p.link], a = new T.Vector3(...n.ear).add(new T.Vector3(0, 0, P)), b = new T.Vector3(...n.tip).add(new T.Vector3(0, 0, P));
-  p.meshes.forEach((m) => p.inner.remove(m));
-  const rod = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 1, 12).rotateX(Math.PI / 2), p.mat), e1 = new T.Mesh(new T.SphereGeometry(4, 16, 12), p.mat), e2 = e1.clone();
-  p.meshes = [rod, e1, e2]; p.meshes.forEach((m) => { m.userData.part = p.id; p.inner.add(m); });
-  p.place = (ea, tp) => { const d = tp.clone().sub(ea); rod.position.copy(ea).addScaledVector(d, 0.5); rod.scale.z = d.length(); rod.quaternion.setFromUnitVectors(zAxis, d.normalize()); e1.position.copy(ea); e2.position.copy(tp); };
-  p.place(a, b);
+// ---------- gimbal and gears: each pinion turns about its own axle by (sector teeth / pinion teeth) times the gimbal angle
+for (const p of parts.filter((q) => q.spin)) {
+  const at = new T.Vector3(...p.spin.at), pivot = new T.Group(), base = p.inner.position.clone();
+  pivot.position.copy(at).add(base); p.inner.position.copy(at).negate(); p.holder.add(pivot); pivot.add(p.inner); p.pivot = pivot;
 }
 function setGimbal(ax, ay) {
   ringG.rotation.y = (ay * Math.PI) / 180; cupG.rotation.x = (ax * Math.PI) / 180;
-  const L = linkage(ax, ay);
-  const up = new T.Vector3(0, 0, P);
-  for (const p of parts.filter((q) => q.group === 'link')) p.place(new T.Vector3(...L[p.link].ear).add(up), new T.Vector3(...L[p.link].tip).add(up));
-  $('#s1').textContent = L.ring.deg.toFixed(1) + '°'; $('#s2').textContent = L.cup.deg.toFixed(1) + '°';
+  const angle = { ax, ay };
+  for (const p of parts.filter((q) => q.spin)) p.pivot.rotation[p.spin.axis] = (p.spin.ratio * angle[p.spin.of] * Math.PI) / 180;
+  $('#s1').textContent = (info.gears.ratio_outer * ay).toFixed(1) + '°'; $('#s2').textContent = (info.gears.ratio_inner * ax).toFixed(1) + '°';
   $('#axO').textContent = ax + '°'; $('#ayO').textContent = ay + '°';
 }
 const apply = () => setGimbal(+$('#ax').value, +$('#ay').value);
@@ -139,7 +119,7 @@ function setExplode(e) {
 }
 let goal = null, moved = false;
 const view = (objs, dir, fill) => { const f = stage.fitObject(objs, dir, fill); goal = { t: f.t, p: f.pos }; };
-const home = () => view(model, [1, 0.45, 1.1], 0.82);
+const home = () => view(model, [1, 0.4, 0.42], 0.84);
 stage.controls.addEventListener('start', () => { goal = null; moved = true; });
 stage.onTick(() => { if (!goal) return; stage.controls.target.lerp(goal.t, 0.14); stage.camera.position.lerp(goal.p, 0.14); if (stage.camera.position.distanceTo(goal.p) < 0.5) goal = null; });
 $('#explode').oninput = (e) => { setExplode(+e.target.value); };
@@ -176,7 +156,7 @@ stage.renderer.domElement.addEventListener('pointerup', (e) => {
   const hit = ray.intersectObjects(model.children, true).find((h) => h.object.userData.part && byId[h.object.userData.part].holder.visible);
   if (hit) select(hit.object.userData.part);
 });
-for (const [label, ids, dir] of [['Overview'], ['Gimbal', ['gimbal-frame', 'ring', 'cradle'], [1, 0.9, 1]], ['Motors', ['motor-top', 'motor-bottom'], [1, 0.2, 1]], ['Stack', ['plate-base', 'plate-brain'], [1, 0.5, 1]], ['Top', null, [0.01, 1, 0.01]]]) {
+for (const [label, ids, dir] of [['Overview'], ['Gimbal', ['gimbal-frame', 'ring', 'cradle'], [1, 0.9, 1]], ['Gears', ['pinion-a', 'pinion-b'], [1, 0.8, -0.2]], ['Motors', ['motor-top', 'motor-bottom'], [1, 0.2, 1]], ['Top', null, [0.01, 1, 0.01]]]) {
   const b = document.createElement('button'); b.textContent = label;
   b.onclick = () => (ids ? view(ids.map((i) => byId[i].holder), dir, 0.62) : dir ? view(model, dir, 0.8) : home());
   $('#views').appendChild(b);
@@ -184,14 +164,15 @@ for (const [label, ids, dir] of [['Overview'], ['Gimbal', ['gimbal-frame', 'ring
 
 // ---------- assembly steps
 const STEPS = [
-  ['Print and cut', [], ['Print the ten designs and cut the three plates. Print the gimbal frame, ring and cradle first and try servos and bearings in them.', 'Cut the rods to the lengths in the guide. A few millimetres wrong is fine: the sockets slide.'], 'Every bearing seats, every rod slides into a socket.'],
-  ['Motors on their plates', ['motor-plates', 'motor-top', 'motor-bottom'], ['Bolt one motor to each plate, four M3 × 8 from the plate’s free face. Propellers off.'], 'Both motors spin freely by hand.'],
-  ['Close the cradle', ['cradle', 'cradle-horn'], ['Clamp plate, cradle, plate with four M3 × 40. Two of them also hold the cradle lever on top.'], 'Wires leave through the side windows.'],
-  ['Cradle into the ring, ring into the frame', ['ring', 'gimbal-frame'], ['Press four 623ZZ bearings: two in the ring, two in the frame.', 'Inner pivots first (cradle in ring), then outer pivots (ring in frame), M3 × 16 each.'], 'Both axes fall freely under their own weight. A little play is fine; binding is not.'],
-  ['Servos and pushrods', ['servo', 'pushrod-ring', 'pushrod-cup'], ['Screw the two servos into the frame seats. Centre them at 1500 µs, arms straight up.', 'Make each pushrod 80 mm between ball centres, then trim its length until the gimbal sits square.'], 'The linkage never reaches a dead point inside ±8°.'],
-  ['Legs, spokes and joints', ['spoke', 'knee', 'lower-leg', 'upright', 'elbow', 'top-strut', 'foot'], ['Dry-fit all rods in the knee and elbow joints and the feet. Spokes go into the gimbal frame.', 'Stand it on a flat table, nudge until level, then tighten the clamp screws and add glue.'], 'Frame level within a few millimetres; nothing within 8 mm of a prop disc.'],
-  ['Stack', ['stack-node', 'plate-base', 'stack-rods', 'plate-battery', 'plate-brain'], ['Seat the four stack joints on the top struts, rods up, base plate on the joints.', 'Slide the other two plates on and fix them with the collars.'], 'Plates level and rigid.'],
-  ['Electronics and props', ['battery', 'brain', 'motor-top', 'motor-bottom'], ['ESCs under the battery plate, ESP32 and IMU on top (IMU arrow to the front), battery on its straps.', 'Run the bench checks in the guide before any propeller goes on.'], 'Thrust at least 1.3 × weight on the test rig.'],
+  ['Print and cut', [], ['Print the six designs. Cut four legs, the deck, the guard ring and three plates; the fourth stack plate is a second top plate.', 'Print the cradle, ring, frame and one pinion first, and try bearings, a servo and the gear mesh in your hand.'], 'Bearings seat; the gears roll smoothly.'],
+  ['Motors and cradle', ['motor-plates', 'motor-top', 'motor-bottom', 'cradle'], ['Bolt one motor to each plate (M3 × 8). Clamp plate, cradle, plate with four M3 × 40. Propellers off.'], 'Motors spin freely; wires leave by the side windows.'],
+  ['Servo B and its pinion on the ring', ['ring', 'servo-b', 'pinion-a'], ['Centre the servo at 1500 µs and screw it into the ring from outside. Fix the horn in the pinion’s slot, press it on the spline and fit the centre screw.', 'Press two 623ZZ bearings into the ring.'], 'The pinion sits flat and does not wobble.'],
+  ['Cradle into the ring', ['cradle', 'ring', 'pinion-a'], ['Mesh the sector with the pinion, fit both pivot screws, set the mesh with a strip of paper.'], 'Rocks freely through ±8° with a hair of play.'],
+  ['Ring into the frame, servo A', ['gimbal-frame', 'servo-a', 'pinion-b', 'ring'], ['Hang the ring on two bearings, fit servo A and its pinion, set the mesh the same way.', 'Hook a thin elastic from each sector to a servo screw.'], 'Both axes move from a servo tester without binding.'],
+  ['Legs, deck, ring and base plate', ['legs', 'deck', 'guard-ring', 'plate-base', 'feet'], ['Hold the guard ring, deck and base plate at 102, 155 and 300 mm on a jig.', 'Slide each leg inward until all three notches seat. Check it is square, then glue. Push on the feet.', 'Bolt the gimbal frame on the deck with four M3 × 30.'], 'Stands without rocking; nothing within 10 mm of a prop disc.'],
+  ['Stack on four rods', ['rods', 'spacers', 'plate-middle', 'plate-battery', 'plate-brain', 'nuts'], ['Pass the four M5 rods through the base plate with a nut under each.', 'Thread on spacer tubes and plates in turn, then the top nylocks. Tighten evenly.'], 'Plates are level; the stack does not twist by hand.'],
+  ['Electronics', ['battery', 'brain'], ['Wire as in the circuit diagram. ESCs under the battery plate, ESP32 and IMU on top (arrow to the front).', 'Leave a loose loop in the motor wires and servo B wire.'], 'Full gimbal travel pulls on no wire.'],
+  ['Checks, then props', ['motor-top', 'motor-bottom'], ['Run the bench checks in the guide, then the thrust test.'], 'Measured thrust and weight written down.'],
 ];
 let step = 0, mode = 'dash';
 function renderStep() {
@@ -215,8 +196,8 @@ $('#files').innerHTML = [...info.laser.map((p) => `<li><span class="dot"></span>
 
 // ---------- first frame, then reveal
 stage.scene.updateMatrixWorld(true);
-{ const f = stage.fitObject(model, [1, 0.45, 1.1], 0.82); stage.setView(f.pos.toArray(), f.t.toArray()); }
-addEventListener('resize', () => { if (!moved) { const f = stage.fitObject(model, [1, 0.45, 1.1], 0.82); stage.setView(f.pos.toArray(), f.t.toArray()); } });
+{ const f = stage.fitObject(model, [1, 0.4, 0.42], 0.84); stage.setView(f.pos.toArray(), f.t.toArray()); }
+addEventListener('resize', () => { if (!moved) { const f = stage.fitObject(model, [1, 0.4, 0.42], 0.84); stage.setView(f.pos.toArray(), f.t.toArray()); } });
 stage.renderer.compile(stage.scene, stage.camera);
 if (new URLSearchParams(location.search).has('shot')) document.body.classList.add('shot');
 if (location.hash === '#assembly') tab('asm');

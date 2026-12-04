@@ -102,9 +102,9 @@ save('drawings/assembled.svg', drawing(0));
 save('drawings/exploded.svg', drawing(1.25));
 
 const info = {
-  generated_by: 'scripts/gen-v2.mjs', units: 'mm', pivot_z: V.D.pivotZ, lever: V.LINK, servo_arm: V.D.servoArm, pushrod: V.D.pushrod, gimbal_limit_deg: V.D.gimbalLimitDeg,
-  printed, laser, rods: V.ROD_LIST(),
-  parts: parts.map(({ id, name, color, group, explode, desc, link }) => ({ id, name, color, group, explode, desc, link })),
+  generated_by: 'scripts/gen-v2.mjs', units: 'mm', pivot_z: V.D.pivotZ, gears: { inner: V.D.gearA, outer: V.D.gearB, ratio_inner: V.ratio(V.D.gearA), ratio_outer: V.ratio(V.D.gearB) }, gimbal_limit_deg: V.D.gimbalLimitDeg,
+  printed, laser, 
+  parts: parts.map(({ id, name, color, group, explode, desc, spin }) => ({ id, name, color, group, explode, desc, spin })),
 };
 save('parts.json', JSON.stringify(info, null, 1) + '\n', true);
 

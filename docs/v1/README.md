@@ -1,103 +1,122 @@
-# V1: finned coaxial study
+# V1: build guide
 
-*An experiment on the way to the [main rocket](../../web/rocket.html).*
+An experiment: a two-axis geared gimbal carrying a contra-rotating motor pair, in a frame of four one-piece legs and four plates.
 
-A rocket-shaped, thrust-vectored vehicle: nose cone, 130 mm body, four swept fins that are also the landing legs, and two counter-rotating motors steered together on a two-axis gimbal.
+[Dashboard and assembly view](../../web/v1.html) · [all cut and print files](../../hardware/v1/v1-files.zip) · [exploded drawing](../../hardware/v1/drawings/exploded.svg) · [assembled drawing](../../hardware/v1/drawings/assembled.svg)
 
-3D view and files: [web/v1.html](../../web/v1.html) · everything in one zip: [v1-files.zip](../../hardware/v1/v1-files.zip).
+![Exploded drawing](../../hardware/v1/drawings/exploded.svg)
 
-## 1. What makes the two-motor mechanics buildable
+## 1. The mechanism
 
-* **Back to back, on two separate plates.** Each motor bolts to its own flat printed plate with screws reached from the plate's other face. The two plates then clamp a square cradle between them with four long screws. No shaft-through-shaft, no tube to thread motors into.
-* **No gears, no linkages.** One servo horn is one pivot of each axis; a bearing is the other.
-* **The pivot is midway between the props**, so the swinging unit is balanced and the servos hold very little.
-* **Torque and gyroscopic forces cancel** because the props turn opposite ways. No anti-spin vanes.
-* **Egg-crate frame.** Four fins slide inward onto the gimbal deck and three round formers at the same time. The notches hold everything square.
+| Axis | Moves | Servo | Gears (module 1.5) | Reduction | Servo travel for ±8° |
+|---|---|---|---|---|---|
+| Inner (left/right) | motor cradle in the ring | B, on the ring | 40-tooth sector, 16-tooth pinion | 2.5 : 1 | ±20° |
+| Outer (front/back) | ring in the frame | A, on the frame | 64-tooth sector, 16-tooth pinion | 4 : 1 | ±32° |
 
-## 2. Parts to buy
+Why it is easy to set up and hard to upset:
 
-| Part | Qty | Notes |
-|---|---|---|
-| A2212 1000KV motor (the ones you have) | 2 | check: Ø28 x 30 mm, 3.17 mm shaft, M3 holes on a 16 x 19 mm cross |
-| Propeller 10 x 4.5 | 1 CW + 1 CCW | sold as a "1045 pair". Not two of the same |
-| ESC 30 A | 2 | |
-| Servo MG996R class, metal gear | 2 | 40.7 x 19.7 x 42.9 mm, about 55 g. Chosen for its strong output shaft: it carries part of the thrust |
-| 623ZZ bearing (3 x 10 x 4) | 2 | |
-| LiPo 3S 1500 mAh, 35C or more | 1 | at most 74 x 36 x 28 mm |
-| 5 to 6 V BEC, 5 A | 1 | MG996R can pull over 2 A each when stalled |
-| ESP32 DevKit, MPU-9250 or MPU-6050 | 1 + 1 | |
-| 3 mm birch plywood (preferred) or 3 mm acrylic | | fins and formers |
-| 5 mm birch plywood (preferred) | | gimbal deck |
-| Thin PET sheet or card, 0.3 mm | | body skin |
+* **Four 623ZZ bearings carry the thrust.** The gears only steer.
+* **Coarse teeth** (module 1.5) tolerate a centre distance a few tenths of a millimetre wrong. The backlash is set by hand with a strip of paper between the teeth, then the servo is screwed tight.
+* **The sectors are printed as part of the cradle and the ring**, so a gear cannot come loose from what it turns.
+* **The pivot is midway between the motors**, so the moving unit is balanced and the servos hold very little.
+* **Remaining play** is taken up by a thin elastic from each sector to a servo screw.
+* **No linkages, ball joints or tube joints.** The frame is eight flat pieces.
 
-**About your 5 mm acrylic.** It can cut every part, but the vehicle then weighs about 150 g more and the thrust margin is gone, and acrylic cracks on a hard landing. Use plywood if the workshop has it. Change `D.finT` and `D.deckT` in [`scripts/cad/v1.mjs`](../../scripts/cad/v1.mjs) to your measured thickness and run `npm run v1`.
+The layout (contra-rotating pair on a two-axis gimbal) is the one flown by the much larger [E-Rocket testbed](https://arxiv.org/abs/2512.06535). The gears and frame here are this project's own.
 
-## 3. The numbers
+## 2. Motors: what you have, and when to change
 
-| Quantity | Value |
+| | Motors | Expect | Good for |
+|---|---|---|---|
+| **Start here** | 2 x A2212 1000KV (yours), 1045 CW + CCW, 3S | about 1.2 to 1.4 kg of thrust (estimate) | ground demo: vectoring and throttle on a stand |
+| **For hops** | 2 x 2216-class, about 880KV, 4S, 40 A ESCs, 1045 | more thrust; check the maker's table for your motor and prop | hops |
+
+The cradle takes motors up to 28 mm across and 38 mm long on the 16 x 19 mm hole pattern, so a 2216-class motor with that pattern drops in. **Check the drawing of the exact motor before ordering.**
+
+**Rule for hops:** measured thrust at least **1.5 x the measured weight**. Weight is about 1.0 kg (estimate). With the current motors you will probably be below the line: do the ground demo first, measure, then decide.
+
+## 3. Buy
+
+| Part | Qty |
 |---|---|
-| Height, footprint | 605 mm, about 380 mm |
-| All-up mass (plywood) | about 1.0 kg. Weigh it |
-| Static thrust, coaxial A2212 1000KV + 1045 on 3S | about 1.2 to 1.4 kg. This is an estimate: **measure it** |
-| Thrust to weight | about 1.2 to 1.4 |
-| Gimbal range | ±8° each axis |
-| Prop clearance at full tilt | 10 mm or more to the body, deck zone and fins (checked in CAD) |
-| Flight gains to start | Kp 0.35, Kd 0.11, Ki 0.05 |
+| Motors and props (section 2) | 2 + one CW/CCW pair |
+| ESC (30 A on 3S; 40 A on 4S) | 2 |
+| MG90S metal-gear servo, with its double-arm horn | 2 |
+| 623ZZ bearing (3 x 10 x 4) | 4 |
+| LiPo, 3S 1500 to 2200 mAh (4S for the upgrade) | 1 |
+| 5 V 3 A BEC, ESP32 DevKit, MPU-9250 or MPU-6050 | 1 each |
+| **5 mm birch plywood**, about 600 x 600 mm | |
+| M3 x 8 (motors 8), M3 x 40 + nylock (cradle 4), M3 x 16 (pivots 4), M3 x 30 + nylock (frame to deck 4), M2 x 8 self-tapping (servos 4, pinion horns 4, elastics 2), wood glue | |
 
-**Gate before any flight:** measured thrust must be at least **1.3 x the measured weight**. The estimate sits right at that line, so this is the first thing to test, with the motors, props, ESCs and battery on a bench rig before you cut the whole frame. If it falls short, do not fly: reduce mass (smaller battery, lighter skin) or move to larger motors.
+Plywood matters: in 5 mm acrylic the frame weighs about 0.2 kg more and cracks on a hard landing. Use acrylic only for a ground demo.
 
-## 4. Cut and print
+## 4. Make
 
-| Laser file (`hardware/v1/laser/`) | Qty | Thickness |
+**Laser** (`hardware/v1/laser/`): `leg` x 4 (cut a spare; 450 x 142 mm, grain along the height), `gimbal-deck` (262 x 262 mm), `plate-base`, `plate-battery`, `plate-brain` (110 x 110 mm). Measure your sheet and set `D.t` in `scripts/cad/v1.mjs` if it is not 5.0 mm, then `npm run v1`.
+
+**3D print** (`hardware/v1/print/`), PETG:
+
+| Part | Qty | Settings |
 |---|---|---|
-| `fin-leg` | 4 (cut a spare) | 3 mm |
-| `gimbal-deck` | 1 | 5 mm |
-| `former-lower`, `former-battery`, `former-top` | 1 each | 3 mm |
-| `skin-panel` | 4 | 0.3 mm card or PET (knife or laser; do not laser PVC) |
+| `gimbal-frame` | 1 | 5 walls, 40 % |
+| `gimbal-ring`, `cradle` | 1 each | 5 walls, 50 %, 0.2 mm layers or finer for the teeth |
+| `pinion` | 2 | solid (nylon if you can) |
+| `motor-plate` | 2 | solid |
+| `foot-boot` | 4 | TPU if you have it |
 
-The laser bed must take 455 x 135 mm for a fin and 250 x 250 mm for the deck. With plywood, run the grain along the fin's height.
+Print the ring, cradle and pinions with the gear teeth flat to the bed where you can; use supports under the sectors.
 
-| Print (`hardware/v1/print/`) | Qty | Settings |
+## 5. Assemble
+
+Follow the [assembly view](../../web/v1.html#assembly). Two things decide how well it works:
+
+1. **Set each gear mesh with a strip of paper** between the teeth, then tighten the servo screws.
+2. **Check both axes by hand and with a servo tester** before the frame goes on: free, no tight spot, hardly any rattle.
+
+## 6. Wire and flash
+
+![Circuit diagram](../../hardware/v1/drawings/circuit.svg)
+
+| From | To |
+|---|---|
+| Battery + | power switch, then both ESCs, the BEC input and the 47 k resistor |
+| Battery − | both ESCs, BEC, one common ground |
+| ESC upper / lower, signal | GPIO25 / GPIO14 |
+| ESC three motor wires | its motor (swap any two to reverse) |
+| ESC red BEC wire | **not connected**; cover it |
+| BEC 5 V | ESP32 VIN and both servo red wires |
+| BEC GND | ESP32 GND, servo brown wires |
+| Servo A (outer) / B (inner), signal | GPIO26 / GPIO27 |
+| IMU VCC, GND, SDA, SCL | 3V3, GND, GPIO21, GPIO22 |
+| 47 k to 10 k junction | GPIO34; other end of the 10 k to GND |
+
+Code: [`firmware/v1`](https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/tree/main/firmware/v1).
+
+```bash
+cd firmware/v1
+pio run -t upload      # change WIFI_PASS in include/config.h first
+```
+
+Join `TVC-V1` and open `http://192.168.4.1/`. Keep the rocket still at power-up. IMU flat, face up, X arrow to the front.
+
+## 7. Checks, in order (propellers off until check 6)
+
+| | Do | Must see |
 |---|---|---|
-| `motor-plate` | 2 | PETG, solid |
-| `cradle` | 1 | PETG, 5 walls, 60 % |
-| `gimbal-ring` | 1 | PETG, 5 walls, 60 % |
-| `servo-bracket`, `bearing-post` | 1 each | PETG, 5 walls, 50 % |
-| `nose-cone` | 1 | PLA, 2 walls, no infill |
+| 1 | Bench mode, wheel centred | motors square to the frame; trim `SERVO*_CENTRE_US` |
+| 2 | Wheel forward, then right | bottom motor swings front, then right; else flip `SERVO1_SIGN` / `SERVO2_SIGN` |
+| 3 | Full wheel | about 8° each way, no buzzing; adjust `US_PER_DEG1` / `US_PER_DEG2` |
+| 4 | Flight mode, tip by hand | bottom motor swings **against** the tip. If not, stop |
+| 5 | Low throttle | motors turn opposite ways |
+| 6 | Props on, strapped to a scale behind a shield | record thrust and weight |
+| 7 | Hung on a swivel, flight mode | spin stops; else flip `YAW_SIGN` |
 
-Print the motor plate, cradle and ring first and try your motors and servos in them before cutting the frame. Servo clones differ by a millimetre.
+## 8. Ground demo, then hops
 
-## 5. Hardware
+**Ground demo:** bolt the feet to a board, clear 2 m around, stand behind a shield. Show wheel steering (bench mode), self-levelling (flight mode, tilt the board gently) and smooth throttle.
 
-| Item | Qty | Where |
-|---|---|---|
-| M3 x 8 | 8 | motors to plates (4 each). Screw ends must not touch the windings |
-| M3 x 40 + nylock | 4 | plate, cradle, plate |
-| M3 x 16 into the print | 2 | gimbal pivots through the bearings |
-| M3 x 10 self-tapping | 12 | servos to bracket and ring (4 each), horns (4) |
-| M3 x 14 + nylock | 8 | servo bracket and bearing post to the deck |
-| M3 x 8 self-tapping | 4 | nose cone to the top former |
-| 5-minute epoxy, zip ties | | frame joints |
+**Hops:** only with thrust 1.5 x weight or more. Tether from above and below, travel limited to half a metre, raise the throttle limit in steps. Start with gains Kp 0.35, Kd 0.11 and expect to tune them.
 
-## 6. Assemble
+## 9. Limits
 
-1. Bolt one motor to each plate. Wires leave toward the cradle's side windows.
-2. Clamp plate, cradle, plate with the four M3 x 40. One motor points up, one down.
-3. Push a bearing into the ring and one into the post.
-4. Screw servo 2 into the ring, centre it (1500 µs), screw its horn to the cradle, join them, fit the second pivot screw. ±8° with no binding.
-5. Screw servo 1 into its bracket, bolt bracket and post onto the deck, hang the ring between them (horn on one side, pivot screw on the other).
-6. Stand the deck and the three formers at 132, 265, 350 and 452 mm (stack of books or a jig). Slide the four fins inward until every notch seats. Check square from above, then epoxy every joint with a small fillet. Lace each deck joint with a zip tie through the two holes.
-7. Fit the lower prop (blows down) and the upper prop (also blows down) with opposite rotation. Reach the upper nut between the fins.
-8. ESCs on the deck spokes, battery on the middle former, ESP32 and IMU on the battery former's underside, IMU flat, X arrow to FRONT. Leave loose loops in the motor wires.
-9. Wrap the four skin panels between the fins. Screw on the nose.
-
-## 7. Firmware
-
-This study has no firmware of its own; its motors and wiring match V2, see the [V2 guide](../v2/README.md).
-
-## 8. Limits
-
-* No design is fail-proof, and this one has not been proven in flight.
-* The thrust margin is small for a 1 kg vehicle. The gate in section 3 decides.
-* Coaxial props lose some efficiency to each other.
-* Pivot loads go partly through the servo shafts: check them for play after every hard landing.
+No design is fail-proof. The CAD check covers collisions and gear engagement over the gimbal range, not strength, vibration or real play.

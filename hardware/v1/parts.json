@@ -1,147 +1,379 @@
 {
-  "generated_by": "scripts/gen-v1.mjs",
-  "units": "mm",
-  "sheet_mm": [
-    3,
+ "generated_by": "scripts/gen-v1.mjs",
+ "units": "mm",
+ "pivot_z": 170,
+ "gears": {
+  "inner": {
+   "sector": 40,
+   "pinion": 16,
+   "x": [
+    27,
+    33
+   ]
+  },
+  "outer": {
+   "sector": 64,
+   "pinion": 16,
+   "y": [
+    -43,
+    -37
+   ]
+  },
+  "ratio_inner": 2.5,
+  "ratio_outer": 4
+ },
+ "gimbal_limit_deg": 8,
+ "printed": [
+  {
+   "id": "gimbal-frame",
+   "qty": 1,
+   "material": "PETG",
+   "settings": "5 walls, 40 %",
+   "size_mm": [
+    132,
+    129,
+    20
+   ]
+  },
+  {
+   "id": "gimbal-ring",
+   "qty": 1,
+   "material": "PETG",
+   "settings": "5 walls, 50 %",
+   "size_mm": [
+    84,
+    111.8,
+    29.8
+   ]
+  },
+  {
+   "id": "cradle",
+   "qty": 1,
+   "material": "PETG",
+   "settings": "5 walls, 50 %",
+   "size_mm": [
+    64.8,
+    56.5,
+    27.36
+   ]
+  },
+  {
+   "id": "pinion",
+   "qty": 2,
+   "material": "PETG or nylon",
+   "settings": "100 %",
+   "size_mm": [
+    26.99,
+    26.99,
+    6
+   ]
+  },
+  {
+   "id": "motor-plate",
+   "qty": 2,
+   "material": "PETG",
+   "settings": "100 %",
+   "size_mm": [
+    50,
+    50,
     5
-  ],
-  "pivot_z": 150,
-  "gimbal_limit_deg": 8,
-  "rod": null,
-  "printed": [
-    {
-      "id": "motor-plate",
-      "qty": 2,
-      "material": "PETG",
-      "settings": "100 %",
-      "size_mm": [
-        50,
-        50,
-        5
-      ],
-      "solid_g": 15
-    },
-    {
-      "id": "cradle",
-      "qty": 1,
-      "material": "PETG",
-      "settings": "60 %, 5 walls",
-      "size_mm": [
-        53.4,
-        50,
-        24
-      ],
-      "solid_g": 43
-    },
-    {
-      "id": "gimbal-ring",
-      "qty": 1,
-      "material": "PETG",
-      "settings": "60 %, 5 walls",
-      "size_mm": [
-        75.5,
-        83.4,
-        28
-      ],
-      "solid_g": 73
-    },
-    {
-      "id": "servo-bracket",
-      "qty": 1,
-      "material": "PETG",
-      "settings": "50 %, 5 walls",
-      "size_mm": [
-        84,
-        28,
-        23
-      ],
-      "solid_g": 11
-    },
-    {
-      "id": "bearing-post",
-      "qty": 1,
-      "material": "PETG",
-      "settings": "50 %, 5 walls",
-      "size_mm": [
-        32,
-        23,
-        28.5
-      ],
-      "solid_g": 9
-    },
-    {
-      "id": "nose-cone",
-      "qty": 1,
-      "material": "PLA",
-      "settings": "vase-like, 3 walls, 0 % infill",
-      "size_mm": [
-        132,
-        132,
-        150
-      ],
-      "solid_g": 55
-    }
-  ],
-  "laser": [
-    {
-      "id": "fin-leg",
-      "qty": 4,
-      "thickness_mm": 3,
-      "size_mm": [
-        135,
-        455
-      ],
-      "mass_g": 30
-    },
-    {
-      "id": "gimbal-deck",
-      "qty": 1,
-      "thickness_mm": 5,
-      "size_mm": [
-        248.9,
-        248.9
-      ],
-      "mass_g": 63
-    },
-    {
-      "id": "former-lower",
-      "qty": 1,
-      "thickness_mm": 3,
-      "size_mm": [
-        130,
-        130
-      ],
-      "mass_g": 20
-    },
-    {
-      "id": "former-battery",
-      "qty": 1,
-      "thickness_mm": 3,
-      "size_mm": [
-        130,
-        130
-      ],
-      "mass_g": 25
-    },
-    {
-      "id": "former-top",
-      "qty": 1,
-      "thickness_mm": 3,
-      "size_mm": [
-        130,
-        130
-      ],
-      "mass_g": 20
-    },
-    {
-      "id": "skin-panel",
-      "qty": 4,
-      "thickness_mm": 0.3,
-      "size_mm": [
-        99.2,
-        187
-      ],
-      "mass_g": 4
-    }
-  ]
+   ]
+  },
+  {
+   "id": "foot-boot",
+   "qty": 4,
+   "material": "TPU or PETG",
+   "settings": "3 walls, 30 %",
+   "size_mm": [
+    28,
+    16,
+    16
+   ]
+  }
+ ],
+ "laser": [
+  {
+   "id": "leg",
+   "qty": 4,
+   "thickness_mm": 5,
+   "size_mm": [
+    142,
+    450
+   ]
+  },
+  {
+   "id": "gimbal-deck",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    261.6,
+    261.6
+   ]
+  },
+  {
+   "id": "plate-base",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    110,
+    110
+   ]
+  },
+  {
+   "id": "plate-battery",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    110,
+    110
+   ]
+  },
+  {
+   "id": "plate-brain",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    110,
+    110
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "brain",
+   "name": "Flight computer + IMU",
+   "color": 2067020,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    190
+   ],
+   "desc": "ESP32 DevKit and MPU module, IMU arrow to the front."
+  },
+  {
+   "id": "plate-brain",
+   "name": "Top plate",
+   "color": 8015825,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    155
+   ],
+   "desc": "Laser cut."
+  },
+  {
+   "id": "battery",
+   "name": "Battery",
+   "color": 15906565,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    125
+   ],
+   "desc": "3S 1500 to 2200 mAh on two straps."
+  },
+  {
+   "id": "plate-battery",
+   "name": "Battery plate",
+   "color": 3120086,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    95
+   ],
+   "desc": "Laser cut. ESCs underneath."
+  },
+  {
+   "id": "plate-base",
+   "name": "Base plate",
+   "color": 14702123,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    60
+   ],
+   "desc": "Laser cut."
+  },
+  {
+   "id": "legs",
+   "name": "Legs (4, one piece each)",
+   "color": 3093826,
+   "group": "fixed",
+   "explode": [
+    120,
+    120,
+    0
+   ],
+   "desc": "Laser cut. Foot, leg and stack post in one piece: no joint to loosen."
+  },
+  {
+   "id": "feet",
+   "name": "Foot boots (4)",
+   "color": 14037868,
+   "group": "fixed",
+   "explode": [
+    150,
+    150,
+    -60
+   ],
+   "desc": "Printed, TPU if possible."
+  },
+  {
+   "id": "deck",
+   "name": "Gimbal deck",
+   "color": 7041664,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -90
+   ],
+   "desc": "Laser cut. Slots into the legs; the gimbal frame bolts on top."
+  },
+  {
+   "id": "gimbal-frame",
+   "name": "Gimbal frame + outer servo seat",
+   "color": 2837746,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "desc": "Printed. Two bearings and servo A."
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A (outer axis)",
+   "color": 2303534,
+   "group": "fixed",
+   "explode": [
+    0,
+    -110,
+    -40
+   ],
+   "desc": "MG90S metal gear, on the frame."
+  },
+  {
+   "id": "pinion-b",
+   "name": "Outer pinion, 16 teeth",
+   "color": 13183530,
+   "group": "fixed",
+   "explode": [
+    0,
+    -70,
+    -40
+   ],
+   "desc": "Printed. Drives the 64-tooth sector: 4 : 1.",
+   "spin": {
+    "at": [
+     60,
+     0,
+     170
+    ],
+    "axis": "y",
+    "ratio": -4,
+    "of": "ay"
+   }
+  },
+  {
+   "id": "ring",
+   "name": "Outer ring + outer gear sector",
+   "color": 15764480,
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "desc": "Printed. Turns about Y; carries servo B."
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B (inner axis)",
+   "color": 4211791,
+   "group": "ring",
+   "explode": [
+    110,
+    0,
+    20
+   ],
+   "desc": "MG90S metal gear, on the ring."
+  },
+  {
+   "id": "pinion-a",
+   "name": "Inner pinion, 16 teeth",
+   "color": 8793756,
+   "group": "ring",
+   "explode": [
+    60,
+    0,
+    20
+   ],
+   "desc": "Printed. Drives the 40-tooth sector: 2.5 : 1.",
+   "spin": {
+    "at": [
+     0,
+     42,
+     170
+    ],
+    "axis": "x",
+    "ratio": -2.5,
+    "of": "ax"
+   }
+  },
+  {
+   "id": "cradle",
+   "name": "Motor cradle + inner gear sector",
+   "color": 15254784,
+   "group": "cup",
+   "explode": [
+    0,
+    0,
+    -140
+   ],
+   "desc": "Printed. Turns about X inside the ring."
+  },
+  {
+   "id": "motor-plates",
+   "name": "Motor plates (2)",
+   "color": 3650125,
+   "group": "cup",
+   "explode": [
+    0,
+    0,
+    -180
+   ],
+   "desc": "Printed. One motor bolts to each."
+  },
+  {
+   "id": "motor-top",
+   "name": "Upper motor + prop (CCW)",
+   "color": 10134447,
+   "group": "cup",
+   "explode": [
+    0,
+    0,
+    60
+   ],
+   "desc": "1000KV class, 1045 CCW."
+  },
+  {
+   "id": "motor-bottom",
+   "name": "Lower motor + prop (CW)",
+   "color": 9268835,
+   "group": "cup",
+   "explode": [
+    0,
+    0,
+    -240
+   ],
+   "desc": "1000KV class, 1045 CW."
+  }
+ ]
 }

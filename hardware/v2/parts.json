@@ -2,36 +2,26 @@
  "generated_by": "scripts/gen-v2.mjs",
  "units": "mm",
  "pivot_z": 170,
- "lever": {
-  "ring": {
-   "ear": [
-    0,
-    33,
-    22
-   ],
-   "shaft": [
-    80,
-    33,
-    8
-   ],
-   "dir": 0
+ "gears": {
+  "inner": {
+   "sector": 40,
+   "pinion": 16,
+   "x": [
+    27,
+    33
+   ]
   },
-  "cup": {
-   "ear": [
-    -29,
-    0,
-    22
-   ],
-   "shaft": [
-    -29,
-    80,
-    8
-   ],
-   "dir": 1
-  }
+  "outer": {
+   "sector": 64,
+   "pinion": 16,
+   "y": [
+    -43,
+    -37
+   ]
+  },
+  "ratio_inner": 2.5,
+  "ratio_outer": 4
  },
- "servo_arm": 14,
- "pushrod": 80,
  "gimbal_limit_deg": 8,
  "printed": [
   {
@@ -40,9 +30,9 @@
    "material": "PETG",
    "settings": "5 walls, 40 %",
    "size_mm": [
-    155.96,
-    155.96,
-    27
+    132,
+    129,
+    20
    ]
   },
   {
@@ -51,9 +41,9 @@
    "material": "PETG",
    "settings": "5 walls, 50 %",
    "size_mm": [
-    69,
-    78.8,
-    38
+    84,
+    111.8,
+    29.8
    ]
   },
   {
@@ -62,20 +52,20 @@
    "material": "PETG",
    "settings": "5 walls, 50 %",
    "size_mm": [
-    56.6,
-    50,
-    24
+    64.8,
+    56.5,
+    27.36
    ]
   },
   {
-   "id": "cradle-lever",
-   "qty": 1,
-   "material": "PETG",
+   "id": "pinion",
+   "qty": 2,
+   "material": "PETG or nylon",
    "settings": "100 %",
    "size_mm": [
-    17,
-    50,
-    9
+    26.99,
+    26.99,
+    6
    ]
   },
   {
@@ -90,120 +80,71 @@
    ]
   },
   {
-   "id": "knee-joint",
-   "qty": 4,
-   "material": "PETG",
-   "settings": "4 walls, 40 %",
-   "size_mm": [
-    33.66,
-    46.84,
-    16
-   ]
-  },
-  {
-   "id": "elbow-joint",
-   "qty": 4,
-   "material": "PETG",
-   "settings": "4 walls, 40 %",
-   "size_mm": [
-    31.59,
-    40.5,
-    16
-   ]
-  },
-  {
-   "id": "stack-joint",
-   "qty": 4,
-   "material": "PETG",
-   "settings": "4 walls, 40 %",
-   "size_mm": [
-    31.59,
-    16,
-    18.19
-   ]
-  },
-  {
-   "id": "foot",
+   "id": "foot-boot",
    "qty": 4,
    "material": "TPU or PETG",
    "settings": "3 walls, 30 %",
    "size_mm": [
-    26,
-    26,
-    32.89
-   ]
-  },
-  {
-   "id": "plate-collar",
-   "qty": 8,
-   "material": "PETG",
-   "settings": "100 %",
-   "size_mm": [
-    13,
-    13,
-    7
+    30,
+    18,
+    15
    ]
   }
  ],
  "laser": [
   {
+   "id": "leg",
+   "qty": 4,
+   "thickness_mm": 5,
+   "size_mm": [
+    220,
+    318
+   ]
+  },
+  {
+   "id": "gimbal-deck",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    261.6,
+    261.6
+   ]
+  },
+  {
+   "id": "guard-ring",
+   "qty": 1,
+   "thickness_mm": 5,
+   "size_mm": [
+    380,
+    380
+   ]
+  },
+  {
    "id": "plate-base",
    "qty": 1,
-   "thickness_mm": 3,
+   "thickness_mm": 5,
    "size_mm": [
-    110,
-    110
+    156,
+    156
    ]
   },
   {
    "id": "plate-battery",
    "qty": 1,
-   "thickness_mm": 3,
+   "thickness_mm": 5,
    "size_mm": [
-    110,
-    110
+    156,
+    156
    ]
   },
   {
    "id": "plate-brain",
-   "qty": 1,
-   "thickness_mm": 3,
+   "qty": 2,
+   "thickness_mm": 5,
    "size_mm": [
-    110,
-    110
+    156,
+    156
    ]
-  }
- ],
- "rods": [
-  {
-   "name": "spoke",
-   "dia": 8,
-   "length": 89,
-   "qty": 4
-  },
-  {
-   "name": "lower-leg",
-   "dia": 8,
-   "length": 148,
-   "qty": 4
-  },
-  {
-   "name": "upright",
-   "dia": 8,
-   "length": 91,
-   "qty": 4
-  },
-  {
-   "name": "top-strut",
-   "dia": 8,
-   "length": 99,
-   "qty": 4
-  },
-  {
-   "name": "stack-rod",
-   "dia": 6,
-   "length": 156,
-   "qty": 4
   }
  ],
  "parts": [
@@ -215,21 +156,33 @@
    "explode": [
     0,
     0,
-    190
+    210
    ],
-   "desc": "ESP32 DevKit and MPU module on the top plate, IMU arrow to the front."
+   "desc": "ESP32 DevKit and MPU module, IMU arrow to the front."
   },
   {
-   "id": "plate-brain",
-   "name": "Top plate",
-   "color": 8015825,
+   "id": "nuts",
+   "name": "M5 nuts",
+   "color": 10134447,
    "group": "fixed",
    "explode": [
     0,
     0,
-    150
+    185
    ],
-   "desc": "Laser cut. Carries the computer."
+   "desc": "Eight nuts clamp the whole stack. Nylock on top."
+  },
+  {
+   "id": "plate-brain",
+   "name": "Top plate",
+   "color": 14267498,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    165
+   ],
+   "desc": "Laser cut."
   },
   {
    "id": "battery",
@@ -239,189 +192,221 @@
    "explode": [
     0,
     0,
-    120
+    130
    ],
-   "desc": "3S 1500 mAh on two straps."
+   "desc": "3S 1500 to 2200 mAh on two straps."
   },
   {
    "id": "plate-battery",
    "name": "Battery plate",
-   "color": 3120086,
+   "color": 13212235,
    "group": "fixed",
    "explode": [
     0,
     0,
-    90
+    105
    ],
-   "desc": "Laser cut. ESCs go under it."
+   "desc": "Laser cut. Battery on top, ESCs underneath."
   },
   {
-   "id": "stack-rods",
-   "name": "Stack rods (4)",
-   "color": 3356221,
+   "id": "spacers",
+   "name": "Spacer tubes (12)",
+   "color": 2303275,
    "group": "fixed",
    "explode": [
     0,
     0,
-    60
+    75
    ],
-   "desc": "Ø6 carbon rod."
+   "desc": "8 mm tube with 6 mm bore, cut to length. They set the plate spacing."
+  },
+  {
+   "id": "rods",
+   "name": "M5 threaded rods (4)",
+   "color": 2303275,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    130
+   ],
+   "desc": "300 mm each, through the tubes, with a cap on top. No glue, no printed joints."
+  },
+  {
+   "id": "plate-middle",
+   "name": "Lower stack plate",
+   "color": 14702123,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    55
+   ],
+   "desc": "Laser cut. Receiver of the servo and power wiring."
   },
   {
    "id": "plate-base",
    "name": "Base plate",
-   "color": 14702123,
+   "color": 15311419,
    "group": "fixed",
    "explode": [
     0,
     0,
-    40
-   ],
-   "desc": "Laser cut. Sits on the four stack joints."
-  },
-  {
-   "id": "stack-node",
-   "name": "Stack joints (4)",
-   "color": 1745818,
-   "group": "fixed",
-   "explode": [
-    0,
-    0,
-    15
-   ],
-   "desc": "Printed. Strut meets stack rod."
-  },
-  {
-   "id": "top-strut",
-   "name": "Top struts (4)",
-   "color": 4869719,
-   "group": "fixed",
-   "explode": [
-    60,
-    60,
-    30
-   ],
-   "desc": "Ø8 carbon tube."
-  },
-  {
-   "id": "elbow",
-   "name": "Elbow joints (4)",
-   "color": 1745818,
-   "group": "fixed",
-   "explode": [
-    90,
-    90,
     20
    ],
-   "desc": "Printed."
+   "desc": "Laser cut. Top tie of the four legs and foot of the stack."
   },
   {
-   "id": "upright",
-   "name": "Uprights (4)",
-   "color": 4869719,
+   "id": "legs",
+   "name": "Legs (4, one piece each)",
+   "color": 14267498,
    "group": "fixed",
    "explode": [
-    110,
-    110,
+    120,
+    120,
     0
    ],
-   "desc": "Ø8 carbon tube, outside the upper prop."
+   "desc": "Laser cut. Arm, side post and splayed foot in one piece."
   },
   {
-   "id": "knee",
-   "name": "Knee joints (4)",
-   "color": 14702123,
-   "group": "fixed",
-   "explode": [
-    120,
-    120,
-    -10
-   ],
-   "desc": "Printed. Three rods meet: leg, upright, spoke."
-  },
-  {
-   "id": "lower-leg",
-   "name": "Landing legs (4)",
-   "color": 3356221,
-   "group": "fixed",
-   "explode": [
-    150,
-    150,
-    -40
-   ],
-   "desc": "Ø8 carbon tube."
-  },
-  {
-   "id": "foot",
-   "name": "Feet (4)",
+   "id": "feet",
+   "name": "Foot boots (4)",
    "color": 14037868,
    "group": "fixed",
    "explode": [
-    170,
-    170,
-    -70
+    150,
+    150,
+    -60
    ],
    "desc": "Printed, TPU if possible."
   },
   {
-   "id": "spoke",
-   "name": "Gimbal spokes (4)",
-   "color": 7041664,
+   "id": "guard-ring",
+   "name": "Guard and brace ring",
+   "color": 11107125,
    "group": "fixed",
    "explode": [
-    60,
-    60,
-    0
+    0,
+    0,
+    -190
    ],
-   "desc": "Ø8 carbon tube between the two props."
+   "desc": "Laser cut. Ties the legs low down and surrounds the lower propeller."
   },
   {
-   "id": "gimbal-frame",
-   "name": "Gimbal frame + servo seats",
-   "color": 2837746,
+   "id": "deck",
+   "name": "Gimbal deck",
+   "color": 12159557,
    "group": "fixed",
    "explode": [
     0,
     0,
     -90
    ],
-   "desc": "One print. Two bearings and both servos. Never moves."
+   "desc": "Laser cut. Slots into the legs; the gimbal frame bolts on top."
   },
   {
-   "id": "servo",
-   "name": "Servos (2)",
-   "color": 2303534,
+   "id": "gimbal-frame",
+   "name": "Gimbal frame + outer servo seat",
+   "color": 2837746,
    "group": "fixed",
    "explode": [
     0,
     0,
-    -45
+    -40
    ],
-   "desc": "MG90S metal gear. They carry no thrust."
+   "desc": "Printed. Two bearings and servo A."
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A (outer axis)",
+   "color": 2303534,
+   "group": "fixed",
+   "explode": [
+    0,
+    -110,
+    -40
+   ],
+   "desc": "MG90S metal gear, on the frame."
+  },
+  {
+   "id": "pinion-b",
+   "name": "Outer pinion, 16 teeth",
+   "color": 13183530,
+   "group": "fixed",
+   "explode": [
+    0,
+    -70,
+    -40
+   ],
+   "desc": "Printed. Drives the 64-tooth sector: 4 : 1.",
+   "spin": {
+    "at": [
+     60,
+     0,
+     170
+    ],
+    "axis": "y",
+    "ratio": -4,
+    "of": "ay"
+   }
   },
   {
    "id": "ring",
-   "name": "Outer gimbal ring",
+   "name": "Outer ring + outer gear sector",
    "color": 15764480,
    "group": "ring",
    "explode": [
     0,
     0,
-    -130
+    20
    ],
-   "desc": "Printed. Turns on the frame about Y."
+   "desc": "Printed. Turns about Y; carries servo B."
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B (inner axis)",
+   "color": 4211791,
+   "group": "ring",
+   "explode": [
+    110,
+    0,
+    20
+   ],
+   "desc": "MG90S metal gear, on the ring."
+  },
+  {
+   "id": "pinion-a",
+   "name": "Inner pinion, 16 teeth",
+   "color": 8793756,
+   "group": "ring",
+   "explode": [
+    60,
+    0,
+    20
+   ],
+   "desc": "Printed. Drives the 40-tooth sector: 2.5 : 1.",
+   "spin": {
+    "at": [
+     0,
+     42,
+     170
+    ],
+    "axis": "x",
+    "ratio": -2.5,
+    "of": "ax"
+   }
   },
   {
    "id": "cradle",
-   "name": "Motor cradle",
+   "name": "Motor cradle + inner gear sector",
    "color": 15254784,
    "group": "cup",
    "explode": [
     0,
     0,
-    -175
+    -120
    ],
-   "desc": "Printed. Turns in the ring about X."
+   "desc": "Printed. Turns about X inside the ring."
   },
   {
    "id": "motor-plates",
@@ -431,21 +416,9 @@
    "explode": [
     0,
     0,
-    -215
+    -150
    ],
    "desc": "Printed. One motor bolts to each."
-  },
-  {
-   "id": "cradle-horn",
-   "name": "Cradle lever",
-   "color": 14037868,
-   "group": "cup",
-   "explode": [
-    -70,
-    0,
-    -120
-   ],
-   "desc": "Printed. Takes the second pushrod."
   },
   {
    "id": "motor-top",
@@ -455,9 +428,9 @@
    "explode": [
     0,
     0,
-    20
+    60
    ],
-   "desc": "A2212 1000KV, 1045 CCW."
+   "desc": "1000KV class, 1045 CCW."
   },
   {
    "id": "motor-bottom",
@@ -467,35 +440,9 @@
    "explode": [
     0,
     0,
-    -270
+    -240
    ],
-   "desc": "A2212 1000KV, 1045 CW."
-  },
-  {
-   "id": "pushrod-ring",
-   "name": "Pushrod, outer axis",
-   "color": 13183530,
-   "group": "link",
-   "explode": [
-    90,
-    0,
-    -60
-   ],
-   "desc": "M2 threaded rod with a ball link each end. Length 80 mm, adjustable.",
-   "link": "ring"
-  },
-  {
-   "id": "pushrod-cup",
-   "name": "Pushrod, inner axis",
-   "color": 8793756,
-   "group": "link",
-   "explode": [
-    0,
-    90,
-    -60
-   ],
-   "desc": "M2 threaded rod with a ball link each end.",
-   "link": "cup"
+   "desc": "1000KV class, 1045 CW."
   }
  ]
 }
