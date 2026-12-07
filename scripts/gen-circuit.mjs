@@ -19,7 +19,7 @@ function diagram(name, single = false) {
   s += label(215, 82, '+') + label(215, 124, '−');
   // ESCs and motors
   (single ? [['ESC', 'Motor', 620]] : [['ESC upper', 'Motor upper (CCW)', 620], ['ESC lower', 'Motor lower (CW)', 860]]).forEach(([e, m, x]) => {
-    s += box(x, 230, 150, 80, e, '30 A');
+    s += box(x, 230, 150, 80, e, /^V[3-7]$/.test(name) ? '40 A' : '30 A');
     s += wire(RED, `${x + 40},90 ${x + 40},230`, 4) + dot(x + 40, 90, RED) + wire(BLK, `${x + 70},180 ${x + 70},230`, 4) + dot(x + 70, 180, BLK);
     s += box(x, 380, 150, 60, m);
     for (const dx of [45, 75, 105]) s += wire(BLK, `${x + dx},310 ${x + dx},380`, 2);

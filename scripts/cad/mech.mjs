@@ -28,7 +28,7 @@ function carrier(z0, z1, extra = [], cuts = []) {
   return diff(m, [...holes, cylA('z', 4.5, z0 - 1, z0 + 6, 0, 0), ...vents, ...cuts]);
 }
 export const motorBelow = (z0) => union([cylA('z', 13.9, z0 - 27, z0, 0, 0), cylA('z', 3, z0 - 44, z0 - 26.8, 0, 0)]);
-export const propBelow = (z0) => union([cylA('z', 6, z0 - 46, z0 - 40, 0, 0), boxM(-63.5, 63.5, -7, 7, z0 - 44, z0 - 42).rotate([0, 0, 20])]);
+export const propBelow = (z0, inch = 5) => union([cylA('z', 6, z0 - 46, z0 - 40, 0, 0), boxM(-12.7 * inch, 12.7 * inch, -7, 7, z0 - 44, z0 - 42).rotate([0, 0, 20])]);
 
 // ---------------------------------------------------------------- servos
 /** MG90S-size servo. Shaft axis +x, horn mounting face at x = 0, long side of the case running downwards. */

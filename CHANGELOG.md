@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.1
+- V3 to V7: 6 × 4 inch props, wider motor cage and 40 A ESCs so the thrust matches the weight; thrust figures added to each build guide.
+
 ## 0.12.0 - Site rebuild
 
 - V3 to V7 are complete vehicles in the RK-1 layout; their bare mechanisms are in the gimbal lab.

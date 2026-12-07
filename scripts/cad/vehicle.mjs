@@ -6,7 +6,7 @@ import { INFO, bar, motorBelow, propBelow } from './mech.mjs';
 const D2R = Math.PI / 180;
 const at = (r, a, z) => [r * Math.cos(a * D2R), r * Math.sin(a * D2R), z];
 const LEG_AZ = [45, 135, 225, 315], CAGE_AZ = [0, 120, 240];
-const ROD_R = 75, CAGE_R = 78, FOOT_R = 205;
+const ROD_R = 75, CAGE_R = 92, FOOT_R = 205;
 const P = (id, name, color, group, solid, explode, printed = false, desc = '') => ({ id, name, color, group, solid, explode, printed, desc });
 
 /** Where each mechanism bolts to the deck: deck underside height and its four screw positions. */
@@ -95,10 +95,10 @@ export function vehicle(id) {
     P('cage-top', 'Cage plate, upper', 0, 'tube', cagePlate(zTop), [0, 0, -80], true, 'Bolts under the motor carrier together with the upper motor.'),
     P('cage-struts', 'Cage tubes, 5 mm carbon (3)', 0, 'tube', struts, [90, 0, -110], false),
     P('motor', 'Upper motor, 2212 class', 0, 'tube', motorBelow(zTop), [0, 0, -115]),
-    P('prop', 'Upper propeller, 5 inch', 0, 'tube', propBelow(zTop), [0, 0, -150]),
+    P('prop', 'Upper propeller, 6 inch', 0, 'tube', propBelow(zTop, 6), [0, 0, -150]),
     P('cage-bottom', 'Cage plate, lower', 0, 'tube', cagePlate(zBot), [0, 0, -185], true),
     P('motor-lower', 'Lower motor, opposite rotation', 0, 'tube', motorBelow(zBot), [0, 0, -220]),
-    P('prop-lower', 'Lower propeller, opposite pitch', 0, 'tube', propBelow(zBot).rotate([0, 0, 90]), [0, 0, -255]),
+    P('prop-lower', 'Lower propeller, opposite pitch', 0, 'tube', propBelow(zBot, 6).rotate([0, 0, 90]), [0, 0, -255]),
   ];
   // parts that touch by design: screwed, glued or clamped together
   const joined = [...mech.joined.filter(([a, b]) => ![a, b].includes('motor') && ![a, b].includes('prop')),
@@ -110,7 +110,7 @@ export function vehicle(id) {
 
 /** Estimated all-up mass in grams: printed volume at 60 % solid PETG, bought parts from typical values. */
 export function mass(model) {
-  const bought = { 'servo-a': 14, 'servo-b': 14, legs: 4 * 17, rods: 4 * 10, 'cage-struts': 3 * 3, escs: 70, battery: 105, electronics: 18, motor: 55, 'motor-lower': 55, prop: 4, 'prop-lower': 4 };
+  const bought = { 'servo-a': 14, 'servo-b': 14, legs: 4 * 17, rods: 4 * 10, 'cage-struts': 3 * 3, escs: 95, battery: 105, electronics: 18, motor: 55, 'motor-lower': 55, prop: 7, 'prop-lower': 7 };
   const printed = model.parts.filter((p) => p.printed).reduce((s, p) => s + (p.solid.volume() / 1000) * 1.27 * 0.6, 0);
   const rest = model.parts.reduce((s, p) => s + (bought[p.id] || 0), 0);
   return Math.round((printed + rest + 50) / 10) * 10;                // + wires and screws

@@ -10,7 +10,7 @@
   28.6,
   28.4
  ],
- "mass_g": 700,
+ "mass_g": 730,
  "parts": [
   {
    "id": "base",
@@ -261,7 +261,7 @@
   },
   {
    "id": "prop",
-   "name": "Upper propeller, 5 inch",
+   "name": "Upper propeller, 6 inch",
    "color": 0,
    "group": "tube",
    "explode": [
@@ -408,8 +408,8 @@
    "name": "Cage plate, upper",
    "qty": 1,
    "size_mm": [
-    129,
-    147.1,
+    150,
+    171.35,
     4
    ]
   },
@@ -418,8 +418,8 @@
    "name": "Cage plate, lower",
    "qty": 1,
    "size_mm": [
-    129,
-    147.1,
+    150,
+    171.35,
     4
    ]
   }

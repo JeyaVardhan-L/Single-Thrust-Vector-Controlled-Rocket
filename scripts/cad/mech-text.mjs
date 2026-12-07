@@ -126,10 +126,13 @@ Printed (PETG, feet in TPU, 0.2 mm layers, 4 walls, 40 % infill):
 
 ${table(info, dir)}
 
-Bought: 2 × 2212-class motor (28 mm, 16 × 19 mm M3 holes, for example 2200 KV), 5 inch propellers (one of each rotation), 2 × 30 A ESC, ESP32 DevKit, MPU-6050 or MPU-9250, 3S 1300 mAh LiPo, 5 V 3 A BEC, ${t.extra}, 8 mm carbon tube (legs), 6 mm carbon tube (stack rods), 5 mm carbon tube (cage), M3 screws, epoxy, 47 kΩ and 10 kΩ resistors.
+Bought: 2 × 2212-class motor (28 mm, 16 × 19 mm M3 holes, for example 2200 KV), 6 × 4 inch propellers (one clockwise, one counter-clockwise), 2 × 40 A ESC, ESP32 DevKit, MPU-6050 or MPU-9250, 3S 1300 mAh LiPo rated 75C or more, 5 V 3 A BEC, ${t.extra}, 8 mm carbon tube (legs), 6 mm carbon tube (stack rods), 5 mm carbon tube (cage), M3 screws, epoxy, 47 kΩ and 10 kΩ resistors.
 
 ## Assembly
 ${steps(info.steps)}
+
+## Thrust
+A [published bench test](https://scottsparkjetblog.blogspot.com/2018/04/field-test-of-22126-2200-kv-motor.html) of a 2212 2200 KV motor on 3S with a 6 × 4 prop measured 775 to 890 g at 24 to 28 A, depending on the prop. In a coaxial pair the lower prop works in the upper one's wake; allowing 20 to 25 % for that, expect about 1.2 to 1.35 kg from the pair, or ${(1200 / info.mass_g).toFixed(1)} to ${(1350 / info.mass_g).toFixed(1)} times the mass above. Hover is a little over half throttle, so the phone page's starting limit of 50 % keeps the vehicle on the ground: raise it in small steps. 5 inch props are too small for this weight.
 
 Weigh the finished vehicle and measure the pair's thrust on a stand. Hop only when thrust is at least 1.4 × the weight.
 
