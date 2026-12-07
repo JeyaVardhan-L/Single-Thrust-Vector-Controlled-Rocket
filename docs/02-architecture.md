@@ -82,7 +82,7 @@ Design rules: one ground star point; the servo rail never shares a regulator wit
 | BOM | `hardware/bom/*.json` | on change | repo |
 | Test logs | Humans | per test | `docs/test-logs/` |
 
-Analysis workflow: copy `flight.csv` into `logs/` (git-ignored), plot with any tool, compare against the [PID lab](../web/pid.html) prediction, record conclusions in a test log.
+Analysis workflow: copy `flight.csv` into `logs/` (git-ignored), plot with any tool, compare against the [PID lab](../web/theory.html#control) prediction, record conclusions in a test log.
 
 ## 5. Software repository architecture
 

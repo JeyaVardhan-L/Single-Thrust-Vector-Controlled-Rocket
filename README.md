@@ -4,16 +4,17 @@
 
 The main model is RK-1: [3D model](web/rocket.html) · [build wizard](web/assembly.html?model=rocket) · [design](docs/phase2-rocket/01-design.md) · [printable parts](docs/phase2-rocket/printable-parts.md).
 
-| Build | What it tries | Notes | Files |
+| Build | What it is | Notes | Files |
 |---|---|---|---|
-| CR-1 | Contra-rotating unit from two ordinary motors, with a thrust stand | [docs/cr1](docs/cr1/README.md) | [zip](hardware/cr1/cr1-files.zip) |
 | V1 | Geared gimbal, one-piece legs | [docs/v1](docs/v1/README.md) | [zip](hardware/v1/v1-files.zip) |
 | V2 | RK-1 look, braced frame, better controller | [docs/v2](docs/v2/README.md) | [zip](hardware/v2/v2-files.zip) |
-| V3 | Curved-gear gimbal: two curved gear racks and small pinions, 3 : 1 | [docs/v3](docs/v3/README.md) · [3D](web/mech.html?m=v3) | [zip](hardware/v3/v3-files.zip) |
-| V4 | Direct-drive yoke: a servo on each axis. No gears, no rods | [docs/v4](docs/v4/README.md) · [3D](web/mech.html?m=v4) | [zip](hardware/v4/v4-files.zip) |
-| V5 | Side-servo pushrods: low servos beside the motor pull short rods | [docs/v5](docs/v5/README.md) · [3D](web/mech.html?m=v5) | [zip](hardware/v5/v5-files.zip) |
-| V6 | Top-lever pushrods: two long levers on the motor carrier, flat rods | [docs/v6](docs/v6/README.md) · [3D](web/mech.html?m=v6) | [zip](hardware/v6/v6-files.zip) |
-| V7 | Flexing-neck thruster: the motor hangs on a bending neck, pulled by two rods | [docs/v7](docs/v7/README.md) · [3D](web/mech.html?m=v7) | [zip](hardware/v7/v7-files.zip) |
+| V3 | Curved-gear build: Two curved racks and small pinions steer the motor unit, 3 : 1. | [docs/v3](docs/v3/README.md) | [zip](hardware/v3/v3-files.zip) |
+| V4 | Direct-drive build: Each servo sits on its own axis of a hanging yoke. | [docs/v4](docs/v4/README.md) | [zip](hardware/v4/v4-files.zip) |
+| V5 | Side-servo build: Servos low beside the gimbal pulling short upright rods. | [docs/v5](docs/v5/README.md) | [zip](hardware/v5/v5-files.zip) |
+| V6 | Top-lever build: Long levers on the motor carrier and flat pushrods from high servo seats. | [docs/v6](docs/v6/README.md) | [zip](hardware/v6/v6-files.zip) |
+| V7 | Flexing-neck build: No bearings: the motor unit hangs on a bending neck and two long rods pull it. | [docs/v7](docs/v7/README.md) | [zip](hardware/v7/v7-files.zip) |
+
+The five gimbal mechanisms inside V3 to V7 can be built on their own: [curved-gear gimbal](docs/gimbals/g1/README.md), [direct-drive yoke](docs/gimbals/g2/README.md), [side-servo pushrods](docs/gimbals/g3/README.md), [top-lever pushrods](docs/gimbals/g4/README.md), [flexing neck](docs/gimbals/g5/README.md).
 
 An open guide to build an electric thrust-vector-controlled (TVC) rocket (**RK-1**): models, procedures, components, firmware and interactive tutorials.
 
@@ -23,7 +24,7 @@ RK-1 carries coaxial brushless motors in a 2-axis gear-driven gimbal steered by 
 
 ![RK-1 exploded view](assets/screenshots/rocket-exploded.png)
 
-> The 3D models are procedural three.js code (`src/models/`), driven by one parameter file (`src/data/spec.js`). They mirror the CAD browser tree of the Fusion project (`tvc`, `gear36t1`, `gear36t2`, `rods`, `landing-frame`, `battery-frame`, `pcb-frame`, `telemetry-frame`, `landing-gear`, `test-stand`). They are visualisation and teaching models. The printable parts are separate, generated files: [18 STL files for the rocket](hardware/cad/stl/rocket/), listed in [docs/cad-parts.md](docs/cad-parts.md) and downloadable from [web/parts.html](web/parts.html). See also [docs/cad-mapping.md](docs/cad-mapping.md).
+> The 3D models are procedural three.js code (`src/models/`), driven by one parameter file (`src/data/spec.js`). They mirror the CAD browser tree of the Fusion project (`tvc`, `gear36t1`, `gear36t2`, `rods`, `landing-frame`, `battery-frame`, `pcb-frame`, `telemetry-frame`, `landing-gear`, `test-stand`). They are visualisation and teaching models. The printable parts are separate, generated files: [18 STL files for the rocket](hardware/cad/stl/rocket/), listed in [docs/cad-parts.md](docs/cad-parts.md) and downloadable from [web/rocket.html](web/rocket.html). See also [docs/cad-mapping.md](docs/cad-mapping.md).
 
 ## Quick start
 
@@ -42,11 +43,10 @@ Open <http://localhost:5173> for the hub. Pages (all in `web/`):
 | Page | What it teaches |
 |---|---|
 | [`rocket.html`](web/rocket.html) | Inspect every part, exploded view, live gimbal with the 2:1 gear stage, spinning contra-rotating props |
-| [`parts.html`](web/parts.html) | Printable STL parts for the rocket: 3D preview, single files and zip download |
 | [`assembly.html?model=rocket`](web/assembly.html?model=rocket) | Step-by-step build wizard with the current step highlighted on the model |
-| [`pid.html`](web/pid.html) | Single-axis attitude PID lab: gains, latency, actuator lag, noise |
-| [`gimbal.html`](web/gimbal.html) | Thrust, lever arm, gear ratio, servo torque and resolution |
-| [`sizing.html`](web/sizing.html) | Live mass budget from the parts list, thrust-to-weight, hover power and endurance |
+| [`theory.html#control`](web/theory.html#control) | Single-axis attitude PID lab: gains, latency, actuator lag, noise |
+| [`theory.html#gimbal`](web/theory.html#gimbal) | Thrust, lever arm, gear ratio, servo torque and resolution |
+| [`theory.html#sizing`](web/theory.html#sizing) | Live mass budget from the parts list, thrust-to-weight, hover power and endurance |
 | [`wiring.html`](web/wiring.html) | Block diagram and pin map for RK-1 (Teensy 4.1) |
 | [`doc.html`](web/doc.html) | Reads any document in `docs/` inside the site (links, images and diagrams resolved) |
 

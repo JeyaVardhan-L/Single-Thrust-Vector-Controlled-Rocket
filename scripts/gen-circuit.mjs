@@ -1,4 +1,4 @@
-// Circuit diagrams. V1, V2: two ESCs (firmware/v1, v2). V3 to V7: one ESC (firmware/mech). Pins as in include/config.h.
+// Circuit diagrams. Vehicles V1 to V7 drive two ESCs; the bare gimbals g1 to g5 drive one. Pins as in include/config.h.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,9 +52,10 @@ function diagram(name, single = false) {
     .map(([c, t], i) => wire(c, `${40 + i * 170},860 ${70 + i * 170},860`, 5) + `<text x="${40 + i * 170}" y="882" font-size="12">${t}</text>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 900" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#111"><rect width="100%" height="100%" fill="#fff"/><text x="40" y="26" font-size="18" font-weight="700">${name}: circuit</text>${s}${key}</svg>\n`;
 }
-for (const v of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']) {
-  const dir = join(root, 'hardware', v, 'drawings');
+const targets = [...['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'].map((v) => [v, v.toUpperCase(), false]), ...[1, 2, 3, 4, 5].map((n) => ['gimbals/g' + n, 'Gimbal ' + n, true])];
+for (const [path, name, single] of targets) {
+  const dir = join(root, 'hardware', path, 'drawings');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'circuit.svg'), diagram(v.toUpperCase(), +v[1] >= 3));
+  writeFileSync(join(dir, 'circuit.svg'), diagram(name, single));
 }
 console.log('circuit diagrams written');

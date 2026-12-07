@@ -1,5 +1,5 @@
 /* Light / dark theme. Classic script, loaded in <head> on every page so the theme is set before first paint.
- * Light = bone paper + indigo, dark = near-black + orange. The choice is remembered; the first visit follows the system setting.
+ * Light = bone paper + indigo, dark = near-black + orange. The choice is remembered; the first visit is dark.
  * Pages that draw on a canvas or in three.js read their colours from TVCTheme.colors() and redraw on the 'themechange' event. */
 (function () {
   var KEY = 'tvc-theme';
@@ -9,7 +9,7 @@
   function initial() {
     var s = stored();
     if (s === 'dark' || s === 'light') return s;
-    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark';
   }
   function hex(str) { return parseInt(str.replace('#', ''), 16); }
 
@@ -36,14 +36,13 @@
   window.TVCTheme = api;
   root.setAttribute('data-theme', initial());
 
-  // One navigation for every page, newest rocket first.
+  // One navigation for every page.
   function siteNav(bar) {
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
-    var links = [['Home', home], ['Rocket', web + 'rocket.html'], ['Build', web + 'assembly.html?model=rocket'], ['Gimbal', web + 'gimbal.html'], ['PID', web + 'pid.html'], ['Sizing', web + 'sizing.html'], ['Wiring', web + 'wiring.html?model=rocket'], ['Parts', web + 'parts.html?v=rocket'], ['Experiments', home + '#experiments'], ['Docs', web + 'doc.html?p=docs/README.md']];
-    var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
-    if (nav) nav.innerHTML = links.map(function (l) { var f = l[1].split('/').pop(), on = /^(v\d|cr1)\.html$/.test(here) ? l[0] === 'Experiments' : f.split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
-    var cta = bar.querySelector('.cta');
-    if (cta && !/^(v\d|cr1)\.html$/.test(here)) cta.href = web + 'assembly.html?model=rocket';
+    var links = [['Home', home], ['RK-1', web + 'rocket.html'], ['Build', web + 'assembly.html?model=rocket'], ['Versions', web + 'versions.html'], ['Gimbal lab', web + 'gimbals.html'], ['Theory', web + 'theory.html'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html', m = /[?&]m=g/.test(location.search);
+    var section = /^v\d\.html$/.test(here) || (here === 'model.html' && !m) ? 'Versions' : here === 'model.html' ? 'Gimbal lab' : here === 'wiring.html' ? 'Build' : null;
+    if (nav) nav.innerHTML = links.map(function (l) { var on = section ? l[0] === section : l[1].split('/').pop().split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
   }
 
   document.addEventListener('DOMContentLoaded', function () {

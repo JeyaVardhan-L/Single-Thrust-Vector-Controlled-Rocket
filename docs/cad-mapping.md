@@ -37,6 +37,6 @@ The printable STL files are in [`hardware/cad/stl/rocket/`](../hardware/cad/stl/
 
 ## Printable geometry and the web models
 
-The web models in `src/models/` are visual models. The STL files are generated from [`scripts/cad/`](../scripts/cad/), which uses the same `src/data/spec.js`. To show the exact printable geometry in the viewer, load an STL into a Parts entry (a small binary STL reader is enough, see [`web/parts.html`](../web/parts.html)) and keep the same `parts.add(id, group, meta)` call so the viewer, explode and wizard keep working.
+The web models in `src/models/` are visual models. The STL files are generated from [`scripts/cad/`](../scripts/cad/), which uses the same `src/data/spec.js`. To show the exact printable geometry in the viewer, load an STL into a Parts entry (a small binary STL reader is enough) and keep the same `parts.add(id, group, meta)` call so the viewer, explode and wizard keep working.
 
 If you model the vehicle in your own CAD, export STEP for archive and STL for printing into `hardware/cad/` and keep the part names from the table above. Keep the dimensions in `src/data/spec.js` consistent with your CAD.

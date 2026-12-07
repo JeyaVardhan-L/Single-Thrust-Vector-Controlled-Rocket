@@ -7,7 +7,7 @@ Masses are catalogue values; the printed-parts mass comes from the CAD files. We
 |---|
 | **1062 g** |
 
-Live mass budget, thrust-to-weight and endurance: [web/sizing.html?model=rocket](../../web/sizing.html?model=rocket).
+Live mass budget, thrust-to-weight and endurance: [web/theory.html#sizing](../../web/theory.html#sizing).
 
 ## Structure
 

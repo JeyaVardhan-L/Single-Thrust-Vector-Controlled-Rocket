@@ -1,6 +1,6 @@
 # Documentation index
 
-**Now testing:** [CR-1](cr1/README.md), a contra-rotating motor unit. **The rocket** is RK-1, described in the documents below. Other builds: [V1](v1/README.md) geared gimbal, [V2](v2/README.md) braced frame, and five gimbal mechanisms: [V3](v3/README.md) curved-gear gimbal, [V4](v4/README.md) direct-drive yoke, [V5](v5/README.md) side-servo pushrods, [V6](v6/README.md) top-lever pushrods, [V7](v7/README.md) flexing-neck thruster.
+**The rocket** is RK-1, described in the documents below. Version history: [V1](v1/README.md), [V2](v2/README.md), [V3](v3/README.md), [V4](v4/README.md), [V5](v5/README.md), [V6](v6/README.md), [V7](v7/README.md). Gimbal lab: [curved-gear gimbal](gimbals/g1/README.md), [direct-drive yoke](gimbals/g2/README.md), [side-servo pushrods](gimbals/g3/README.md), [top-lever pushrods](gimbals/g4/README.md), [flexing neck](gimbals/g5/README.md).
 
 Read in this order the first time. Afterwards use it as a lookup.
 

@@ -103,6 +103,11 @@ export function createStage(container, opts = {}) {
   resize();
 
   const tickers = [];
+  // with onDemand the scene is redrawn only for a moment after something happens, so an idle page costs nothing
+  let until = performance.now() + 4000;
+  const invalidate = (ms = 700) => { until = Math.max(until, performance.now() + ms); };
+  controls.addEventListener('change', () => invalidate());
+  for (const type of ['pointerdown', 'pointerup', 'input', 'change', 'click', 'keydown', 'themechange', 'resize']) window.addEventListener(type, () => invalidate(), true);
   const clock = new THREE.Clock();
   let running = true;
   const frame = () => {
@@ -111,7 +116,7 @@ export function createStage(container, opts = {}) {
     const dt = Math.min(clock.getDelta(), 0.05);
     controls.update();
     for (const fn of tickers) fn(dt, clock.elapsedTime);
-    renderer.render(scene, camera);
+    if (!opts.onDemand || performance.now() < until) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -163,6 +168,7 @@ export function createStage(container, opts = {}) {
   const api = {
     THREE, renderer, scene, camera, controls, grid, resize, fitBox, fitObject, fitPoints, pointsOf,
     onTick: (fn) => tickers.push(fn),
+    invalidate,
     stop: () => { running = false; },
     setView(pos, tgt) { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); },
   };

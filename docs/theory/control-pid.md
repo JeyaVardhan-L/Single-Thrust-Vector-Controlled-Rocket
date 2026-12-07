@@ -1,6 +1,6 @@
 # Control: PID for attitude
 
-Interactive: [PID lab](../../web/pid.html). Code: [`src/sim/attitude.js`](../../src/sim/attitude.js), [`firmware/lib/tvc_core/pid.h`](../../firmware/lib/tvc_core/pid.h).
+Interactive: [PID lab](../../web/theory.html#control). Code: [`src/sim/attitude.js`](../../src/sim/attitude.js), [`firmware/lib/tvc_core/pid.h`](../../firmware/lib/tvc_core/pid.h).
 
 ## Plant
 

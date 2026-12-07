@@ -18,11 +18,19 @@
     "webui": "node scripts/gen-webui.mjs",
     "v2": "node scripts/gen-v2.mjs",
     "v1": "node scripts/gen-v1.mjs",
-    "cr1": "node scripts/gen-cr1.mjs"
+    "mech": "node scripts/gen-mech.mjs",
+    "art": "node scripts/gen-art.mjs",
+    "theory": "vite build"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
     "manifold-3d": "^3.5.4",
-    "puppeteer-core": "^23.0.0"
+    "puppeteer-core": "^23.0.0",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.1"
   },
   "engines": {
     "node": ">=18"

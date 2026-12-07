@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 - Site rebuild
+
+- V3 to V7 are complete vehicles in the RK-1 layout; their bare mechanisms are in the gimbal lab.
+- New home, version history, gimbal lab and theory pages; line drawings for every model; dark theme by default.
+- Removed CR-1, the parts page and the separate gimbal, PID and sizing pages.
+
 ## 0.11.0 - Five gimbal mechanisms, new numbering
 
 - Removed the two early studies and the monocopter. The geared gimbal is now V1, the braced frame V2, and the main model is RK-1.

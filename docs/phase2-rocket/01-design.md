@@ -48,7 +48,7 @@ Source: [`hardware/bom/rocket.json`](../../hardware/bom/rocket.json). On-board m
 | Pitch/yaw inertia `I` | ≈ 0.019 kg·m² | Σ(m·d²) + own inertia of rods, plates, battery |
 | Static restoring | none (CG above the thrust source) | needs the controller |
 
-Weigh and balance the real vehicle (hang it on two cords), then put `L` and `I` in the [gimbal lab](../../web/gimbal.html) and the [PID lab](../../web/pid.html).
+Weigh and balance the real vehicle (hang it on two cords), then put `L` and `I` in the [gimbal lab](../../web/theory.html#gimbal) and the [PID lab](../../web/theory.html#control).
 
 ## 5. Thrust and endurance
 
@@ -69,7 +69,7 @@ Plant gain `G = T·L/I` (rad/s² per rad of gimbal angle):
 | Hover (≈ 63 %) | 10.4 N | ≈ 51 |
 | 100 % | 26 N | ≈ 125 |
 
-Gimbal authority is `M = T·L·sin δ`: at hover and δ = 6.5° it is 10.4 × 0.093 × 0.113 = 0.11 N·m, an angular acceleration of ≈ 6 rad/s². Authority grows with thrust, so gains are **scheduled** against throttle (the firmware multiplies them by `0.36 / thr²`). The [sizing page](../../web/sizing.html?model=rocket) shows the budget with your own numbers.
+Gimbal authority is `M = T·L·sin δ`: at hover and δ = 6.5° it is 10.4 × 0.093 × 0.113 = 0.11 N·m, an angular acceleration of ≈ 6 rad/s². Authority grows with thrust, so gains are **scheduled** against throttle (the firmware multiplies them by `0.36 / thr²`). The [sizing page](../../web/theory.html#sizing) shows the budget with your own numbers.
 
 ## 6. Structure
 

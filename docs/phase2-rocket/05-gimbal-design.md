@@ -1,6 +1,6 @@
 # Gimbal design, calibration and Gate A
 
-Interactive: [Gimbal lab](../../web/gimbal.html) and the live gimbal in [rocket.html](../../web/rocket.html).
+Interactive: [Gimbal lab](../../web/theory.html#gimbal) and the live gimbal in [rocket.html](../../web/rocket.html).
 
 ![Gimbal](../../assets/screenshots/rocket-gimbal.png)
 
@@ -24,7 +24,7 @@ Thrust `T` tilted by `δ` gives a side force `T sin δ` through the pivot. Resto
 | Resolution | servo ≈ 10 µs/° → 1 µs = 0.1° servo = **0.05° gimbal** |
 | Speed | servo 0.08 s/60° ≈ 750°/s → gimbal 375°/s (6.5 rad/s) |
 
-Why a reduction? It halves servo quantisation and slop at the thrust vector, doubles torque at the gimbal, and keeps the servo in the middle of its travel. Cost: half the angular speed, still ≈ 10× faster than the loop needs ([PID lab](../../web/pid.html): 6 rad/s rate limit, peak demand 2 to 3 rad/s).
+Why a reduction? It halves servo quantisation and slop at the thrust vector, doubles torque at the gimbal, and keeps the servo in the middle of its travel. Cost: half the angular speed, still ≈ 10× faster than the loop needs ([PID lab](../../web/theory.html#control): 6 rad/s rate limit, peak demand 2 to 3 rad/s).
 
 **Servo torque check.** The thrust line passes through the pivot, so the holding torque is small: `M = T · d · sin δ + friction + inertia`, where `d` is the offset between the assembly's own CG and the pivot. For the motor assembly (≈ 280 g) with its CG 30 mm below the pivot, the gravity torque at 7° is `0.28 × 9.81 × 0.03 × sin 7° = 0.01 N·m`. With friction (≈ 0.02 N·m) and the acceleration of the assembly's inertia (≈ 0.002 kg·m² at 50 rad/s² = 0.1 N·m peak) the servo needs about 0.06 N·m (0.6 kg·cm) after the 2:1 gear, well inside a 4.5 kg·cm servo. **Balance the assembly so its CG sits on the pivot** (move the ESCs up or down the tube): that removes most of the load.
 

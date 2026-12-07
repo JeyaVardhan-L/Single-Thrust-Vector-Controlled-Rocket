@@ -10,15 +10,12 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(2); }
 
 const pages = [
-  'index.html', 'web/rocket.html', 'web/rocket.html?select=tvc',
-  'web/assembly.html?model=rocket&step=4', 'web/pid.html',
-  'web/gimbal.html', 'web/sizing.html', 'web/parts.html',
-  'web/wiring.html', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
-  'web/doc.html?p=docs/safety.md',
-  'web/parts.html?v=rocket',
+  'index.html', 'web/versions.html', 'web/gimbals.html', 'web/theory.html', 'web/rocket.html', 'web/rocket.html?select=tvc',
+  'web/assembly.html?model=rocket&step=4', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
+  'web/doc.html?p=docs/safety.md', 'web/v1.html', 'web/v2.html', 'web/doc.html?p=docs/v1/README.md', 'web/doc.html?p=docs/v2/README.md', 'firmware/rocket-app/web/control.html',
 ];
-pages.push('web/doc.html?p=docs/v2/README.md', 'web/doc.html?p=docs/v1/README.md', 'web/v1.html', 'web/v2.html', 'web/cr1.html', 'web/doc.html?p=docs/cr1/README.md', 'firmware/rocket-app/web/control.html');
-for (const v of ['v3', 'v4', 'v5', 'v6', 'v7']) pages.push(`web/mech.html?m=${v}`, `web/doc.html?p=docs/${v}/README.md`);
+for (const v of [3, 4, 5, 6, 7]) pages.push(`web/model.html?m=v${v}`, `web/doc.html?p=docs/v${v}/README.md`);
+for (const n of [1, 2, 3, 4, 5]) pages.push(`web/model.html?m=g${n}`, `web/doc.html?p=docs/gimbals/g${n}/README.md`);
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

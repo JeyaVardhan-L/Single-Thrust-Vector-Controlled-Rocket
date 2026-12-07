@@ -1,4 +1,4 @@
-// Servo horn + rod geometry for the V3 to V7 mechanisms. Used by the CAD (scripts/cad/mech.mjs) and by web/mech.html.
+// Servo horn + rod geometry for the V3 to V7 mechanisms. Used by the CAD (scripts/cad/mech.mjs) and by web/model.html.
 const D2R = Math.PI / 180;
 
 /** A point on the motor carrier after tilting: about X (ax) on the carrier, then about Y (ay) with the ring. */

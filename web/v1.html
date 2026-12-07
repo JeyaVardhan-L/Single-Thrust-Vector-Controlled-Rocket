@@ -48,9 +48,10 @@
 </div>
 <script type="module">
 import { createStage } from '../src/common/stage.js';
+import { paint } from '../src/common/theme3d.js';
 const $ = (s) => document.querySelector(s);
 const info = await (await fetch('../hardware/v1/parts.json')).json();
-const stage = createStage($('#stage'), { gridSize: 1000, shadows: false });
+const stage = createStage($('#stage'), { gridSize: 1000, shadows: false, onDemand: true });
 const T = stage.THREE, P = info.pivot_z;
 stage.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); stage.resize();
 
@@ -83,6 +84,7 @@ const parts = info.parts.map((p, n) => {
   holder.add(inner); groups[p.group].add(holder);
   return { ...p, holder, inner, meshes, mat, fourfold, visible: true };
 });
+paint(T, parts);
 const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
 const discMat = new T.MeshBasicMaterial({ color: 0x4c8bf5, transparent: true, opacity: 0.1, side: T.DoubleSide, depthWrite: false });
 const discs = [64, -64].map((z) => { const d = new T.Mesh(new T.CircleGeometry(127, 64), discMat); d.position.z = z; d.visible = false; cupG.add(d); return d; });
@@ -105,7 +107,7 @@ let sweep = false, ph = 0;
 $('#sweep').onclick = (e) => { sweep = !sweep; e.target.classList.toggle('on', sweep); };
 $('#zero').onclick = () => { $('#ax').value = 0; $('#ay').value = 0; apply(); };
 $('#discs').onclick = (e) => { discs.forEach((d) => { d.visible = !d.visible; }); e.target.classList.toggle('on', discs[0].visible); };
-stage.onTick((dt) => { if (!sweep) return; ph += dt * 1.8; $('#ax').value = (7.5 * Math.cos(ph)).toFixed(1); $('#ay').value = (7.5 * Math.sin(ph)).toFixed(1); apply(); });
+stage.onTick((dt) => { if (!sweep) return; stage.invalidate(); ph += dt * 1.8; $('#ax').value = (7.5 * Math.cos(ph)).toFixed(1); $('#ay').value = (7.5 * Math.sin(ph)).toFixed(1); apply(); });
 
 // ---------- explode, select, camera
 let explode = 0;
@@ -139,8 +141,7 @@ function select(id) {
   show(p ? [p.id] : [], []);
   if (p) view(p.meshes, stage.camera.position.clone().sub(stage.controls.target).normalize().toArray(), 0.5);
 }
-const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-$('#plist').innerHTML = parts.map((p) => `<li data-id="${p.id}"><input type="checkbox" checked aria-label="show ${p.name}"><span class="dot" style="background:${hex(p.color)};border-color:${hex(p.color)}"></span><span>${p.name}</span></li>`).join('');
+$('#plist').innerHTML = parts.map((p) => `<li data-id="${p.id}"><input type="checkbox" checked aria-label="show ${p.name}"><span class="dot"></span><span>${p.name}</span></li>`).join('');
 $('#plist').onclick = (e) => {
   const li = e.target.closest('li'); if (!li) return;
   if (e.target.tagName === 'INPUT') { byId[li.dataset.id].holder.visible = e.target.checked; return; }

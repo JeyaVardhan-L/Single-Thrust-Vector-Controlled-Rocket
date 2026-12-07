@@ -27,8 +27,8 @@ function carrier(z0, z1, extra = [], cuts = []) {
   const vents = [0, 90].map((a) => boxM(-6, 6, -20, 20, z0 + 12, z0 + 24).rotate([0, 0, a + 45]));
   return diff(m, [...holes, cylA('z', 4.5, z0 - 1, z0 + 6, 0, 0), ...vents, ...cuts]);
 }
-const motorBelow = (z0) => union([cylA('z', 13.9, z0 - 27, z0, 0, 0), cylA('z', 3, z0 - 44, z0 - 26.8, 0, 0)]);
-const propBelow = (z0) => union([cylA('z', 6, z0 - 46, z0 - 40, 0, 0), boxM(-63.5, 63.5, -7, 7, z0 - 44, z0 - 42).rotate([0, 0, 20])]);
+export const motorBelow = (z0) => union([cylA('z', 13.9, z0 - 27, z0, 0, 0), cylA('z', 3, z0 - 44, z0 - 26.8, 0, 0)]);
+export const propBelow = (z0) => union([cylA('z', 6, z0 - 46, z0 - 40, 0, 0), boxM(-63.5, 63.5, -7, 7, z0 - 44, z0 - 42).rotate([0, 0, 20])]);
 
 // ---------------------------------------------------------------- servos
 /** MG90S-size servo. Shaft axis +x, horn mounting face at x = 0, long side of the case running downwards. */
@@ -237,7 +237,7 @@ export const horn = (L, s) => union([bar(L.at, tip(L, s), 2), cylA('z', 3, -1.2,
 
 /** Overlaps over the tilt range. Rods and horns are placed as the linkage solves. Also reports servo travel and linkage error. */
 export function check(id, step = LIMIT) {
-  const m = INFO[id].build(), joined = new Set(m.joined.flatMap(([a, b]) => [a + '/' + b, b + '/' + a]));
+  const m = typeof id === 'string' ? INFO[id].build() : id, joined = new Set(m.joined.flatMap(([a, b]) => [a + '/' + b, b + '/' + a]));
   const issues = {}, travel = [0, 0];
   let linkError = 0;
   const pose = (p, ax, ay) => {

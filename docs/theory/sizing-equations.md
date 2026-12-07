@@ -1,6 +1,6 @@
 # Sizing equations
 
-Calculators: [sizing page](../../web/sizing.html), [gimbal lab](../../web/gimbal.html). All SI units.
+Calculators: [sizing page](../../web/theory.html#sizing), [gimbal lab](../../web/theory.html#gimbal). All SI units.
 
 ## Mass, CG, inertia
 

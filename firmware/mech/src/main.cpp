@@ -1,4 +1,4 @@
-// V3 to V7 mechanism builds: one motor, one ESC, two servos, MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
+// V3 to V7 builds: contra-rotating pair on two ESCs, two gimbal servos (a bare gimbal uses only GPIO25), MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
 // The environment (v3..v7) selects the servo table. IMU: flat, face up, chip +X arrow toward the FRONT (+X of the CAD).
 // Control logic: lib/tvc_core/tvc1_mode.h. Do the bench checks in docs/<version> with the PROPELLER OFF first.
 #include <Arduino.h>
@@ -8,6 +8,7 @@
 
 #include "config.h"
 #include "mech_table.h"
+#include "mixers.h"
 #include "tvc1_mode.h"
 #include "../../rocket-app/web_ui.h"   // same phone page as TVC-1
 
@@ -22,7 +23,7 @@ static Tvc1Output out;
 static bool stabilise = false, anyCmd = false, imuOk = false;
 static uint8_t imuAddr = 0x68;
 static uint32_t lastCmdMs = 0, nextUs = 0, loops = 0;
-static float leanF = 0, leanR = 0, rateF = 0, rateR = 0, vbat = 0, biasX = 0, biasY = 0;
+static float leanF = 0, leanR = 0, rateF = 0, rateR = 0, vbat = 0, biasX = 0, biasY = 0, biasZ = 0, rateZ = 0;
 static int seq = 0;
 
 static void pwmUs(int ch, int hz, float us) { ledcWrite(ch, (uint32_t)(us * hz / 1e6f * 16383.f)); }
@@ -44,9 +45,9 @@ static bool imuBegin() {
   wr(0x1B, 0x08);          // gyro +-500 deg/s  (65.5 LSB per deg/s)
   wr(0x1C, 0x08);          // accel +-4 g
   int16_t a[3], g[3];
-  float sx = 0, sy = 0;
-  for (int i = 0; i < 500; ++i) { if (!rd(a, g)) return false; sx += g[0]; sy += g[1]; delay(2); }   // keep still: gyro bias
-  biasX = sx / 500; biasY = sy / 500;
+  float sx = 0, sy = 0, sz = 0;
+  for (int i = 0; i < 500; ++i) { if (!rd(a, g)) return false; sx += g[0]; sy += g[1]; sz += g[2]; delay(2); }   // keep still: gyro bias
+  biasX = sx / 500; biasY = sy / 500; biasZ = sz / 500;
   leanF = atan2f(-a[0], a[2]) * RAD_TO_DEG;
   leanR = atan2f(a[1], a[2]) * RAD_TO_DEG;
   return true;
@@ -58,6 +59,7 @@ static void imuUpdate(float dt) {
   misses = 0;
   rateF = (g[1] - biasY) / 65.5f;         // rotation about chip +Y (left) tips the top to the front
   rateR = (g[0] - biasX) / 65.5f;         // rotation about chip +X (front) tips the top to the right
+  rateZ = (g[2] - biasZ) / 65.5f;         // positive = counter-clockwise seen from above
   leanF += rateF * dt;
   leanR += rateR * dt;
   // correct drift from gravity only while the motor is quiet: in flight the accelerometer sees thrust, not "down"
@@ -91,6 +93,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED, OUTPUT);
   ledcSetup(0, 400, 14); ledcAttachPin(PIN_ESC, 0); pwmUs(0, 400, 1000);        // motors off first
+  ledcSetup(4, 400, 14); ledcAttachPin(PIN_ESC2, 4); pwmUs(4, 400, 1000);
   ledcSetup(2, 50, 14); ledcAttachPin(PIN_SERVO1, 2); pwmUs(2, 50, SERVO1_CENTRE_US);
   ledcSetup(3, 50, 14); ledcAttachPin(PIN_SERVO2, 3); pwmUs(3, 50, SERVO2_CENTRE_US);
   Wire.begin(PIN_SDA, PIN_SCL, 400000);
@@ -122,7 +125,11 @@ void loop() {
   in.msSinceCmd = anyCmd ? millis() - lastCmdMs : 1000000UL;
   out = flight.update(in, stabilise, imuOk, leanF, leanR, rateF, rateR);
 
-  pwmUs(0, 400, out.flight.armed ? 1000 + 1000 * out.flight.throttle : 1000);
+  float spin = 0, m[2] = {0, 0};
+  if (out.flight.armed && out.flight.throttle > 0.15f && imuOk) spin = constrain(YAW_SIGN * YAW_KD * rateZ, -0.08f, 0.08f);
+  mixCoax(out.flight.throttle, spin, m);
+  pwmUs(0, 400, out.flight.armed ? 1000 + 1000 * m[0] : 1000);    // upper motor
+  pwmUs(4, 400, out.flight.armed ? 1000 + 1000 * m[1] : 1000);    // lower motor
   // prop end right = tilt about X; prop end front = negative tilt about Y (CAD axes)
   float servo[2];
   mechServo(out.swingRight, -out.swingFront, servo);

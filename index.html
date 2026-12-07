@@ -5,190 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="web/theme.js"></script>
 <title>TVC Rocket · open build guide</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="web/style.css?v=4">
+<link rel="stylesheet" href="web/style.css?v=5">
 <link rel="icon" href="assets/clover.svg" type="image/svg+xml">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script src="web/site.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html">TVC Rocket / Open build guide</a>
-  <nav>
-    <a href="index.html" class="on">Home</a><a href="web/rocket.html">Rocket</a>
-    <a href="web/assembly.html?model=rocket">Build</a><a href="web/gimbal.html">Gimbal</a><a href="web/pid.html">PID</a>
-    <a href="web/sizing.html">Sizing</a><a href="web/parts.html">Parts</a><a href="web/doc.html?p=docs/README.md">Docs</a>
-  </nav>
-  <a class="cta" href="web/assembly.html?model=rocket">Start building</a>
-</header>
-
-<section class="band hero">
-  <div class="in hero-row">
-    <div class="hero-copy">
-      <h1 class="display">TVC<br>Rocket</h1>
-      <div class="mono">RK-1 · electric thrust-vector control</div>
-      <p class="lede">Two brushless motors, steered by servos through a geared two-axis gimbal. Build it from the printed parts to the first tethered hover, a design worked out through the experiments further down.</p>
-      <div class="actions">
-        <a class="cta" href="web/assembly.html?model=rocket">Start building</a>
-        <a class="btn" href="web/rocket.html">Open the 3D model</a>
-        <a class="btn" href="web/doc.html?p=docs/README.md">Read the docs</a>
-      </div>
+<header class="topbar"><a class="brand" href="index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="web/assembly.html?model=rocket">Start building</a></header>
+<main>
+<section class="hero2">
+  <div>
+    <h1>TVC<br><em>Rocket</em></h1>
+    <p>An electric rocket that stands on its own thrust, built in the open. Print it, wire it, flash it and follow how the design got here.</p>
+    <div class="actions">
+      <a class="cta" href="web/assembly.html?model=rocket">Start building</a>
+      <a class="btn" href="web/rocket.html">Open RK-1 in 3D</a>
     </div>
-    <div class="iso-hero" id="hero"></div>
   </div>
+  <div class="drawbox" data-art="rk1"></div>
 </section>
-
-<section class="band indigo statement">
-  <div class="in">
-    <h2>An electric rocket that stands on its own thrust.</h2>
-    <p>RK-1 carries a coaxial pair of brushless motors in a geared two-axis gimbal, under a stack of three plates on four rods and four splayed legs.</p>
-    <p>Open the model to take it apart, drive the gimbal and follow it step by step.</p>
-    <div class="facts">
-      <div><span class="mono">Take-off mass</span><b>1.06 kg</b></div>
-      <div><span class="mono">Thrust to weight</span><b>2.5</b></div>
-      <div><span class="mono">Gimbal range</span><b>±7°</b></div>
-      <div><span class="mono">Control loop</span><b>500 Hz</b></div>
-    </div>
-  </div>
+<div class="stats">
+  <div class="reveal"><span class="mono">Take-off mass</span><b>1.06 kg</b></div>
+  <div class="reveal"><span class="mono">Thrust to weight</span><b>2.5</b></div>
+  <div class="reveal"><span class="mono">Gimbal range</span><b>±7°</b></div>
+  <div class="reveal"><span class="mono">Control loop</span><b>500 Hz</b></div>
+</div>
+<section class="tiles">
+  <a class="tile reveal" href="web/versions.html"><div class="drawbox" data-art="v3"></div><h3>Version history</h3><p>Seven builds on the way: what each one tried, with its model, print files, wiring and code.</p><span class="go">See the versions →</span></a>
+  <a class="tile reveal" href="web/gimbals.html"><div class="drawbox" data-art="g1"></div><h3>Gimbal lab</h3><p>Five ways to steer a motor with two servos, compared side by side.</p><span class="go">Open the lab →</span></a>
+  <a class="tile reveal" href="web/theory.html"><div class="drawbox" data-art="rk1-x"></div><h3>Theory</h3><p>Thrust vectoring, gimbal geometry, PID control and sizing, with the formulas and live figures.</p><span class="go">Read →</span></a>
 </section>
-
-<section class="band">
-  <div class="in">
-    <div class="split"><h2>Build Models</h2></div>
-    <div class="caption">Every part is drawn from one parameter file. Open a model to explode it, inspect parts and drive the actuators.</div>
-    <div class="cols">
-      <a class="col" href="web/rocket.html" style="border-bottom:0">
-        <div class="iso" data-iso="rocket"></div>
-        <span class="tag">The rocket</span><h3>RK-1</h3><p>Three stack plates, geared gimbal, coaxial brushless pair, four legs.</p><span class="go">Open model →</span>
-      </a>
-      <a class="col" href="web/assembly.html?model=rocket" style="border-bottom:0">
-        <div class="iso" data-iso="exploded"></div>
-        <span class="tag">Build</span><h3>Build wizard</h3><p>Every step highlighted on the model, with checks before you move on.</p><span class="go">Start building →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="band" style="padding-top:0" id="experiments">
-  <div class="in">
-    <div class="split"><h2>Experiments</h2></div>
-    <div class="caption">The studies that got us here. Each has its own model, files and notes.</div>
-    <div class="cols" style="margin-bottom:0">
-      <a class="col" href="web/cr1.html" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-cr1.png" alt="CR-1 motor unit">
-        <span class="tag">Now testing</span><h3>CR-1</h3><p>A contra-rotating unit from two ordinary motors, with a thrust stand.</p><span class="go">Open →</span>
-      </a>
-    </div>
-    <div class="cols four">
-      <a class="col" href="web/v2.html" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v2.png" alt="V2 model">
-        <span class="tag">Experiment</span><h3>V2</h3><p>The RK-1 look on a geared gimbal, a triple-braced frame and a better controller.</p><span class="go">Open →</span>
-      </a>
-      <a class="col" href="web/v1.html" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v1.png" alt="V1 model">
-        <span class="tag">Experiment</span><h3>V1</h3><p>Geared gimbal, four one-piece legs, slot-together plates.</p><span class="go">Open →</span>
-      </a>
-    </div>
-    <div class="split"><h2>Gimbal mechanisms</h2></div>
-    <div class="caption">Five ways to steer one motor with two servos, each with print files, wiring and code.</div>
-    <div class="cols" style="margin-bottom:0">
-      <a class="col" href="web/mech.html?m=v3" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v3.png" alt="V3 Curved-gear gimbal" loading="lazy">
-        <span class="tag">V3</span><h3>Curved-gear gimbal</h3><p>Two curved gear racks and small pinions, 3 : 1.</p><span class="go">Open →</span>
-      </a>
-      <a class="col" href="web/mech.html?m=v4" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v4.png" alt="V4 Direct-drive yoke" loading="lazy">
-        <span class="tag">V4</span><h3>Direct-drive yoke</h3><p>A servo on each axis. No gears, no rods.</p><span class="go">Open →</span>
-      </a>
-      <a class="col" href="web/mech.html?m=v5" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v5.png" alt="V5 Side-servo pushrods" loading="lazy">
-        <span class="tag">V5</span><h3>Side-servo pushrods</h3><p>Low servos beside the motor pull short rods.</p><span class="go">Open →</span>
-      </a>
-      <a class="col" href="web/mech.html?m=v6" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v6.png" alt="V6 Top-lever pushrods" loading="lazy">
-        <span class="tag">V6</span><h3>Top-lever pushrods</h3><p>Two long levers on the motor carrier, flat rods.</p><span class="go">Open →</span>
-      </a>
-      <a class="col" href="web/mech.html?m=v7" style="border-bottom:0">
-        <img class="card3d" src="assets/screenshots/card-v7.png" alt="V7 Flexing-neck thruster" loading="lazy">
-        <span class="tag">V7</span><h3>Flexing-neck thruster</h3><p>The motor hangs on a bending neck, pulled by two rods.</p><span class="go">Open →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="band" style="padding-top:0">
-  <div class="in">
-    <div class="split"><h2>Labs &amp; Tools</h2></div>
-    <div class="acc" id="acc">
-      <div class="acc-item"><button><span>PID lab</span><i>+</i></button><div class="panel"><p>Gains, latency, actuator lag and noise on a single-axis attitude loop for RK-1.</p><a href="web/pid.html">Open lab →</a></div></div>
-      <div class="acc-item"><button><span>Gimbal lab</span><i>+</i></button><div class="panel"><p>Thrust, lever arm, gear ratio, servo torque and resolution in one interactive page.</p><a href="web/gimbal.html">Open lab →</a></div></div>
-      <div class="acc-item"><button><span>Sizing calculator</span><i>+</i></button><div class="panel"><p>Live mass budget from the parts list, thrust to weight, hover power and endurance.</p><a href="web/sizing.html">Open calculator →</a></div></div>
-      <div class="acc-item"><button><span>Wiring diagrams</span><i>+</i></button><div class="panel"><p>Block diagram and pin map for RK-1 (Teensy 4.1).</p><a href="web/wiring.html">Open diagrams →</a></div></div>
-      <div class="acc-item"><button><span>Printable parts (STL)</span><i>+</i></button><div class="panel"><p>Print-ready STL files for RK-1. Preview each part, download one file or the whole set as a zip.</p><a href="web/parts.html">Open parts →</a></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="band indigo">
-  <div class="in">
-    <h2 style="font-size:clamp(32px,4.4vw,46px);max-width:22ch;margin-bottom:36px">Documentation</h2>
-    <div class="docs">
-      <a href="web/doc.html?p=docs/safety.md">Safety <span>read first</span></a>
-      <a href="web/doc.html?p=docs/00-project-overview.md">Project overview <span>goals and gates</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/03-build-guide.md">Build guide <span>rocket</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/07-test-stand-procedure.md">Test stand <span>gates B to D</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/05-gimbal-design.md">Gimbal design <span>kinematics, gears</span></a>
-      <a href="web/doc.html?p=docs/phase2-rocket/06-firmware-and-gnc.md">Firmware and GNC <span>states, control law</span></a>
-      <a href="web/doc.html?p=docs/design-choices.md">Design choices <span>baseline values</span></a>
-      <a href="web/doc.html?p=docs/printing.md">3D printing <span>materials, settings</span></a>
-    </div>
-  </div>
-</section>
-
-<footer class="band footer">
-  <div class="in">
-    <div class="row2">
-      <a class="cta" href="web/assembly.html?model=rocket">Build the rocket</a>
-      <a class="btn" href="web/rocket.html">Open the model</a>
-    </div>
-    <small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a> · <a href="web/parts.html">Printable parts</a></small>
-  </div>
-</footer>
-
-<script type="module">
-import { createIsoStage } from './src/common/iso.js';
-import { setQuality } from './src/common/kit.js';
-import { buildRocket } from './src/models/rocket.js';
-
-document.querySelectorAll('.acc-item > button').forEach((b) => b.addEventListener('click', () => {
-  const it = b.parentElement; const open = it.classList.toggle('open'); b.querySelector('i').textContent = open ? '×' : '+';
-}));
-
-setQuality(0.4);
-const rocket = () => { const m = buildRocket(); m.setGimbal(4, -3); m.setThrottle(0.4); return m; };
-let ready = 0;
-const mark = () => { if (++ready === 3) window.__ready = true; };
-createIsoStage(document.getElementById('hero'), rocket(), { azimuth: 38, spin: 4, fps: 24, zoom: 1.6, outline: 0.9, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
-mark();
-const make = (el, kind) => {
-  if (kind === 'rocket') return createIsoStage(el, rocket(), { azimuth: 40, zoom: 1.6, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 275, 0] });
-  return createIsoStage(el, rocket(), { azimuth: 40, explode: 0.75, zoom: 1.5, isStatic: true, maxDpr: 1.5, hide: ['test-stand'], target: [0, 270, 0] });
-};
-const cards = [...document.querySelectorAll('[data-iso]')];
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      make(e.target, e.target.dataset.iso);
-      mark();
-    }
-  }, { rootMargin: '400px 0px' });
-  cards.forEach((el) => io.observe(el));
-} else {
-  cards.forEach((el) => { make(el, el.dataset.iso); mark(); });
-}
-</script>
+</main>
+<footer class="band footer"><div class="in"><small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
 </body>
 </html>

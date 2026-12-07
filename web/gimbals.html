@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../web/theme.js"></script>
+<title>Gimbal lab · TVC rocket</title>
+<link rel="stylesheet" href="../web/style.css?v=5">
+<link rel="icon" href="../assets/clover.svg" type="image/svg+xml">
+<script src="../web/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="../web/assembly.html?model=rocket">Start building</a></header>
+<main>
+<div class="lead-in"><h1>Gimbal lab</h1><p>Thrust vectoring comes down to tilting a motor precisely and quickly. Here are five mechanisms that do it with two small servos. The formulas behind them are on the <a href="theory.html#gimbal">theory page</a>.</p></div>
+<div class="rows">
+  <article class="row2col reveal">
+    <div class="drawbox" data-art="g1"></div>
+    <div><span class="tag">Gimbal 1</span><h2>Curved-gear gimbal</h2><p>Two curved gear racks above the gimbal, driven by small pinions.</p>
+      <ul><li><span>Ratio</span>3 : 1</li><li><span>Used in</span>V3</li></ul>
+      <div class="links"><a class="cta" href="model.html?m=g1">3D model</a><a class="btn" href="doc.html?p=docs/gimbals/g1/README.md">Build guide</a><a class="btn" href="../hardware/gimbals/g1/g1-files.zip" download>Print files</a></div></div>
+  </article>
+  <article class="row2col reveal">
+    <div class="drawbox" data-art="g2"></div>
+    <div><span class="tag">Gimbal 2</span><h2>Direct-drive yoke</h2><p>Each servo shaft sits on its own gimbal axis.</p>
+      <ul><li><span>Ratio</span>1 : 1</li><li><span>Used in</span>V4</li></ul>
+      <div class="links"><a class="cta" href="model.html?m=g2">3D model</a><a class="btn" href="doc.html?p=docs/gimbals/g2/README.md">Build guide</a><a class="btn" href="../hardware/gimbals/g2/g2-files.zip" download>Print files</a></div></div>
+  </article>
+  <article class="row2col reveal">
+    <div class="drawbox" data-art="g3"></div>
+    <div><span class="tag">Gimbal 3</span><h2>Side-servo pushrods</h2><p>Servos stand beside the motor and pull short upright rods.</p>
+      <ul><li><span>Ratio</span>about 5 : 1</li><li><span>Used in</span>V5</li></ul>
+      <div class="links"><a class="cta" href="model.html?m=g3">3D model</a><a class="btn" href="doc.html?p=docs/gimbals/g3/README.md">Build guide</a><a class="btn" href="../hardware/gimbals/g3/g3-files.zip" download>Print files</a></div></div>
+  </article>
+  <article class="row2col reveal">
+    <div class="drawbox" data-art="g4"></div>
+    <div><span class="tag">Gimbal 4</span><h2>Top-lever pushrods</h2><p>Long levers on the carrier, pulled by flat rods.</p>
+      <ul><li><span>Ratio</span>about 5 : 1</li><li><span>Used in</span>V6</li></ul>
+      <div class="links"><a class="cta" href="model.html?m=g4">3D model</a><a class="btn" href="doc.html?p=docs/gimbals/g4/README.md">Build guide</a><a class="btn" href="../hardware/gimbals/g4/g4-files.zip" download>Print files</a></div></div>
+  </article>
+  <article class="row2col reveal">
+    <div class="drawbox" data-art="g5"></div>
+    <div><span class="tag">Gimbal 5</span><h2>Flexing neck</h2><p>The motor hangs on a bending neck, pulled by two long rods.</p>
+      <ul><li><span>Ratio</span>about 4 : 1</li><li><span>Used in</span>V7</li></ul>
+      <div class="links"><a class="cta" href="model.html?m=g5">3D model</a><a class="btn" href="doc.html?p=docs/gimbals/g5/README.md">Build guide</a><a class="btn" href="../hardware/gimbals/g5/g5-files.zip" download>Print files</a></div></div>
+  </article>
+</div>
+<div class="wide reveal"><table><tr><th>Mechanism</th><th>Servo : gimbal</th><th>Servo travel for ±8°</th><th>Watch for</th></tr><tr><td>Curved-gear gimbal</td><td>3 : 1</td><td>±24°</td><td>Gear play</td></tr><tr><td>Direct-drive yoke</td><td>1 : 1</td><td>±8°</td><td>Servo takes the load</td></tr><tr><td>Side-servo pushrods</td><td>about 5 : 1</td><td>±39°</td><td>Axes couple a little</td></tr><tr><td>Top-lever pushrods</td><td>about 5 : 1</td><td>±38°</td><td>Tall levers can flex</td></tr><tr><td>Flexing neck</td><td>about 4 : 1</td><td>±29°</td><td>The neck wears</td></tr></table></div>
+</main>
+<footer class="band footer"><div class="in"><small>Open build guide · MIT licence · <a href="../web/doc.html?p=docs/safety.md">Safety</a> · <a href="../web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
+</body>
+</html>

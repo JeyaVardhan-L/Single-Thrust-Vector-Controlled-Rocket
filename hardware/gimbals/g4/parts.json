@@ -1,0 +1,335 @@
+{
+ "generated_by": "scripts/gen-mech.mjs",
+ "units": "mm",
+ "id": "g4",
+ "mechanism": "g4",
+ "name": "Top-lever pushrod gimbal",
+ "text": "Long levers on the motor carrier, pulled by flat rods from high servo seats.",
+ "gimbal_limit_deg": 8,
+ "servo_travel_deg": [
+  37.6,
+  37.3
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "name": "Mounting ring + two high servo seats",
+   "color": 7041664,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    5
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "color": 14277086,
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    -18
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two levers",
+   "color": 2060190,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -50
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A",
+   "color": 2837746,
+   "group": "fixed",
+   "explode": [
+    -45,
+    0,
+    30
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B",
+   "color": 1851312,
+   "group": "fixed",
+   "explode": [
+    0,
+    -45,
+    30
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "motor",
+   "name": "Motor (28 mm class)",
+   "color": 10134447,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -45
+   ],
+   "desc": "Bolts under the carrier with four M3.",
+   "printed": false
+  },
+  {
+   "id": "prop",
+   "name": "Propeller, 5 inch",
+   "color": 14702123,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -70
+   ],
+   "desc": "Pushes air down.",
+   "printed": false
+  }
+ ],
+ "printed": [
+  {
+   "id": "base",
+   "name": "Mounting ring + two high servo seats",
+   "qty": 1,
+   "size_mm": [
+    92.28,
+    92.28,
+    64
+   ]
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "qty": 1,
+   "size_mm": [
+    50,
+    50,
+    10
+   ]
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two levers",
+   "qty": 1,
+   "size_mm": [
+    39.2,
+    34,
+    99.35
+   ]
+  }
+ ],
+ "spins": [],
+ "links": [
+  {
+   "at": [
+    -40,
+    -7,
+    46
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "up": [
+    1,
+    0,
+    0
+   ],
+   "r": 16,
+   "ear": [
+    0,
+    -7,
+    62
+   ],
+   "rod": 40
+  },
+  {
+   "at": [
+    7,
+    -40,
+    46
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "r": 16,
+   "ear": [
+    7,
+    0,
+    62
+   ],
+   "rod": 40
+  }
+ ],
+ "table": {
+  "grid": [
+   -8,
+   -4,
+   0,
+   4,
+   8
+  ],
+  "servo": [
+   [
+    [
+     -28.71,
+     37.25
+    ],
+    [
+     -12.23,
+     33.96
+    ],
+    [
+     3.44,
+     32.84
+    ],
+    [
+     19.44,
+     33.73
+    ],
+    [
+     37.59,
+     36.65
+    ]
+   ],
+   [
+    [
+     -31.6,
+     19.32
+    ],
+    [
+     -14.87,
+     16.59
+    ],
+    [
+     0.85,
+     15.69
+    ],
+    [
+     16.69,
+     16.55
+    ],
+    [
+     34.19,
+     19.18
+    ]
+   ],
+   [
+    [
+     -32.45,
+     3.44
+    ],
+    [
+     -15.67,
+     0.85
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     15.69,
+     0.85
+    ],
+    [
+     32.84,
+     3.43
+    ]
+   ],
+   [
+    [
+     -31.22,
+     -12.15
+    ],
+    [
+     -14.65,
+     -14.79
+    ],
+    [
+     0.85,
+     -15.67
+    ],
+    [
+     16.38,
+     -14.82
+    ],
+    [
+     33.35,
+     -12.19
+    ]
+   ],
+   [
+    [
+     -27.88,
+     -28.57
+    ],
+    [
+     -11.77,
+     -31.43
+    ],
+    [
+     3.43,
+     -32.45
+    ],
+    [
+     18.78,
+     -31.6
+    ],
+    [
+     35.74,
+     -28.85
+    ]
+   ]
+  ]
+ },
+ "steps": [
+  [
+   "Print",
+   "Print the parts listed below."
+  ],
+  [
+   "Gimbal",
+   "Hang the carrier in the ring on two M3 screws, then the ring in the mounting ring on two M3 screws.",
+   "Tighten until there is no play but the gimbal still swings under its own weight."
+  ],
+  [
+   "Servos",
+   "Screw both servos to the high seats.",
+   "Power the ESP32 and both servos, leave the wheel centred, and fit the horns so the gimbal sits straight."
+  ],
+  [
+   "Rods",
+   "Bend two pushrods from 1.5 mm steel wire with a Z-bend at each end, to the length in the guide.",
+   "Hook each rod from the outer hole of a servo horn to the top of a lever."
+  ],
+  [
+   "Motor",
+   "Fit the motor under the carrier with four M3 × 6. Propeller off."
+  ]
+ ]
+}

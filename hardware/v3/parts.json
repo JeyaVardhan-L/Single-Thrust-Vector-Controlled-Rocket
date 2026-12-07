@@ -2,6 +2,7 @@
  "generated_by": "scripts/gen-mech.mjs",
  "units": "mm",
  "id": "v3",
+ "mechanism": "g1",
  "name": "Curved-gear gimbal",
  "text": "Two curved gear racks above the gimbal, driven by small pinions (3 : 1).",
  "gimbal_limit_deg": 8,
@@ -9,6 +10,7 @@
   24,
   24
  ],
+ "mass_g": 690,
  "parts": [
   {
    "id": "base",
@@ -128,29 +130,237 @@
    "printed": false
   },
   {
-   "id": "motor",
-   "name": "Motor (28 mm class)",
-   "color": 10134447,
+   "id": "deck",
+   "name": "Deck frame",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -25
+   ],
+   "desc": "Carries the gimbal, the four legs and the four stack rods.",
+   "printed": true
+  },
+  {
+   "id": "legs",
+   "name": "Legs, 8 mm carbon tube (4)",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -60
+   ],
+   "desc": "Glue into the deck sockets and the feet.",
+   "printed": false
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4)",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -110
+   ],
+   "desc": "Print in TPU.",
+   "printed": true
+  },
+  {
+   "id": "guard",
+   "name": "Guard ring, four arcs",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -150
+   ],
+   "desc": "Clamps all four legs at one height and keeps things out of the lower prop.",
+   "printed": true
+  },
+  {
+   "id": "rods",
+   "name": "Stack rods, 6 mm carbon (4)",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    40
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "plate-esc",
+   "name": "Plate 1: two ESCs and BEC",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    100
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 2: battery",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    160
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "plate-brain",
+   "name": "Plate 3: ESP32 and IMU",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    220
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "escs",
+   "name": "ESCs and BEC",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    125
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "battery",
+   "name": "Battery, 3S 1300 mAh",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    190
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "electronics",
+   "name": "ESP32 DevKit and IMU",
+   "color": 0,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    250
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "cage-top",
+   "name": "Cage plate, upper",
+   "color": 0,
    "group": "tube",
    "explode": [
     0,
     0,
-    -45
+    -80
    ],
-   "desc": "Bolts under the carrier with four M3.",
+   "desc": "Bolts under the motor carrier together with the upper motor.",
+   "printed": true
+  },
+  {
+   "id": "cage-struts",
+   "name": "Cage tubes, 5 mm carbon (3)",
+   "color": 0,
+   "group": "tube",
+   "explode": [
+    90,
+    0,
+    -110
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "motor",
+   "name": "Upper motor, 2212 class",
+   "color": 0,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -115
+   ],
+   "desc": "",
    "printed": false
   },
   {
    "id": "prop",
-   "name": "Propeller, 5 inch",
-   "color": 14702123,
+   "name": "Upper propeller, 5 inch",
+   "color": 0,
    "group": "tube",
    "explode": [
     0,
     0,
-    -70
+    -150
    ],
-   "desc": "Pushes air down.",
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "cage-bottom",
+   "name": "Cage plate, lower",
+   "color": 0,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -185
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "motor-lower",
+   "name": "Lower motor, opposite rotation",
+   "color": 0,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -220
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "prop-lower",
+   "name": "Lower propeller, opposite pitch",
+   "color": 0,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -255
+   ],
+   "desc": "",
    "printed": false
   }
  ],
@@ -158,6 +368,7 @@
   {
    "id": "base",
    "name": "Mounting ring + outer servo post",
+   "qty": 1,
    "size_mm": [
     68.57,
     76.78,
@@ -167,6 +378,7 @@
   {
    "id": "ring",
    "name": "Gimbal ring + inner servo post",
+   "qty": 1,
    "size_mm": [
     51,
     50,
@@ -176,6 +388,7 @@
   {
    "id": "carrier",
    "name": "Motor carrier",
+   "qty": 1,
    "size_mm": [
     39.2,
     34,
@@ -185,6 +398,7 @@
   {
    "id": "sector-outer",
    "name": "Outer curved gear, 48 teeth",
+   "qty": 1,
    "size_mm": [
     29.51,
     35.5,
@@ -194,6 +408,7 @@
   {
    "id": "sector-inner",
    "name": "Inner curved gear, 48 teeth",
+   "qty": 1,
    "size_mm": [
     17.63,
     29.51,
@@ -203,6 +418,7 @@
   {
    "id": "pinion-a",
    "name": "Outer pinion, 16 teeth",
+   "qty": 1,
    "size_mm": [
     26.6,
     26.6,
@@ -212,10 +428,91 @@
   {
    "id": "pinion-b",
    "name": "Inner pinion, 16 teeth",
+   "qty": 1,
    "size_mm": [
     26.6,
     26.6,
     5
+   ]
+  },
+  {
+   "id": "deck",
+   "name": "Deck frame",
+   "qty": 1,
+   "size_mm": [
+    126.07,
+    126.07,
+    11
+   ]
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4)",
+   "qty": 4,
+   "size_mm": [
+    22,
+    22,
+    22
+   ]
+  },
+  {
+   "id": "guard",
+   "name": "Guard ring, four arcs",
+   "qty": 4,
+   "size_mm": [
+    53.08,
+    223.79,
+    12
+   ]
+  },
+  {
+   "id": "plate-esc",
+   "name": "Plate 1: two ESCs and BEC",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ]
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 2: battery",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ]
+  },
+  {
+   "id": "plate-brain",
+   "name": "Plate 3: ESP32 and IMU",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ]
+  },
+  {
+   "id": "cage-top",
+   "name": "Cage plate, upper",
+   "qty": 1,
+   "size_mm": [
+    129,
+    147.1,
+    4
+   ]
+  },
+  {
+   "id": "cage-bottom",
+   "name": "Cage plate, lower",
+   "qty": 1,
+   "size_mm": [
+    129,
+    147.1,
+    4
    ]
   }
  ],
@@ -367,8 +664,8 @@
  },
  "steps": [
   [
-   "Print",
-   "Print all seven parts. Print the sectors and pinions flat with solid infill."
+   "Print and cut",
+   "Print the parts listed below. Cut four 8 mm legs, four 6 mm stack rods and three 5 mm cage tubes to the lengths in the drawing."
   ],
   [
    "Gimbal",
@@ -386,8 +683,23 @@
    "Move both axes by hand: no tight spot."
   ],
   [
-   "Motor",
-   "Fit the motor under the carrier with four M3 × 6. Propeller off."
+   "Motor unit",
+   "Bolt the upper cage plate and upper motor to the carrier with the same four M3 screws, shaft down.",
+   "Glue the three cage tubes into both cage plates, then bolt the lower motor under the lower plate. The two motors must turn in opposite directions."
+  ],
+  [
+   "Deck and legs",
+   "Bolt the gimbal to the deck frame with four M3.",
+   "Glue the legs into the deck sockets and the feet. Slide on the four guard ring arcs and glue them at one height."
+  ],
+  [
+   "Stack",
+   "Glue the stack rods into the deck, then add plate 1 (ESCs), plate 2 (battery) and plate 3 (ESP32 and IMU, arrow to the front)."
+  ],
+  [
+   "Wire and check",
+   "Wire as in the circuit diagram, leaving a loose loop to each motor so the gimbal can swing.",
+   "Run the bench checks in the guide with both propellers off, then fit the propellers."
   ]
  ]
 }

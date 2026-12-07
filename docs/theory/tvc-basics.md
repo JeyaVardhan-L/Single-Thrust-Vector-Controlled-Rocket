@@ -17,7 +17,7 @@ A rocket normally flies straight because fins keep the centre of pressure behind
 - Torque about the CG: `M = T L sin δ`
 - Angular acceleration: `α = M / I`
 
-With small angles: `α ≈ (T L / I) δ = G δ`. `G` is the **plant gain**. Everything about tuning follows from it: [PID lab](../../web/pid.html), [gimbal lab](../../web/gimbal.html).
+With small angles: `α ≈ (T L / I) δ = G δ`. `G` is the **plant gain**. Everything about tuning follows from it: [PID lab](../../web/theory.html#control), [gimbal lab](../../web/theory.html#gimbal).
 
 ## Why a rocket with TVC is "unstable"
 

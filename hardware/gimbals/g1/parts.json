@@ -1,0 +1,401 @@
+{
+ "generated_by": "scripts/gen-mech.mjs",
+ "units": "mm",
+ "id": "g1",
+ "mechanism": "g1",
+ "name": "Curved-gear gimbal",
+ "text": "Two curved gear racks above the gimbal, driven by small pinions (3 : 1).",
+ "gimbal_limit_deg": 8,
+ "servo_travel_deg": [
+  24,
+  24
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "name": "Mounting ring + outer servo post",
+   "color": 7041664,
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "desc": "Four M3 holes on an 80 mm circle.",
+   "printed": true
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring + inner servo post",
+   "color": 14277086,
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "desc": "Turns on two M3 screws.",
+   "printed": true
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier",
+   "color": 2060190,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -30
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "sector-outer",
+   "name": "Outer curved gear, 48 teeth",
+   "color": 13183530,
+   "group": "ring",
+   "explode": [
+    0,
+    -40,
+    25
+   ],
+   "desc": "Supported at both ends by two spokes.",
+   "printed": true
+  },
+  {
+   "id": "sector-inner",
+   "name": "Inner curved gear, 48 teeth",
+   "color": 10886733,
+   "group": "tube",
+   "explode": [
+    35,
+    0,
+    35
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "pinion-a",
+   "name": "Outer pinion, 16 teeth",
+   "color": 3650125,
+   "group": "fixed",
+   "explode": [
+    0,
+    -30,
+    45
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "pinion-b",
+   "name": "Inner pinion, 16 teeth",
+   "color": 8793756,
+   "group": "ring",
+   "explode": [
+    20,
+    0,
+    55
+   ],
+   "desc": "",
+   "printed": true
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A (outer)",
+   "color": 2837746,
+   "group": "fixed",
+   "explode": [
+    0,
+    -60,
+    20
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B (inner)",
+   "color": 1851312,
+   "group": "ring",
+   "explode": [
+    60,
+    0,
+    30
+   ],
+   "desc": "",
+   "printed": false
+  },
+  {
+   "id": "motor",
+   "name": "Motor (28 mm class)",
+   "color": 10134447,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -45
+   ],
+   "desc": "Bolts under the carrier with four M3.",
+   "printed": false
+  },
+  {
+   "id": "prop",
+   "name": "Propeller, 5 inch",
+   "color": 14702123,
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -70
+   ],
+   "desc": "Pushes air down.",
+   "printed": false
+  }
+ ],
+ "printed": [
+  {
+   "id": "base",
+   "name": "Mounting ring + outer servo post",
+   "qty": 1,
+   "size_mm": [
+    68.57,
+    76.78,
+    66
+   ]
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring + inner servo post",
+   "qty": 1,
+   "size_mm": [
+    51,
+    50,
+    66
+   ]
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier",
+   "qty": 1,
+   "size_mm": [
+    39.2,
+    34,
+    52
+   ]
+  },
+  {
+   "id": "sector-outer",
+   "name": "Outer curved gear, 48 teeth",
+   "qty": 1,
+   "size_mm": [
+    29.51,
+    35.5,
+    5
+   ]
+  },
+  {
+   "id": "sector-inner",
+   "name": "Inner curved gear, 48 teeth",
+   "qty": 1,
+   "size_mm": [
+    17.63,
+    29.51,
+    5
+   ]
+  },
+  {
+   "id": "pinion-a",
+   "name": "Outer pinion, 16 teeth",
+   "qty": 1,
+   "size_mm": [
+    26.6,
+    26.6,
+    5
+   ]
+  },
+  {
+   "id": "pinion-b",
+   "name": "Inner pinion, 16 teeth",
+   "qty": 1,
+   "size_mm": [
+    26.6,
+    26.6,
+    5
+   ]
+  }
+ ],
+ "spins": [
+  {
+   "id": "pinion-a",
+   "at": [
+    0,
+    0,
+    48
+   ],
+   "axis": "y",
+   "of": "ay",
+   "ratio": -3
+  },
+  {
+   "id": "pinion-b",
+   "at": [
+    0,
+    0,
+    48
+   ],
+   "axis": "x",
+   "of": "ax",
+   "ratio": -3
+  }
+ ],
+ "links": [],
+ "table": {
+  "grid": [
+   -8,
+   -4,
+   0,
+   4,
+   8
+  ],
+  "servo": [
+   [
+    [
+     -24,
+     -24
+    ],
+    [
+     -12,
+     -24
+    ],
+    [
+     0,
+     -24
+    ],
+    [
+     12,
+     -24
+    ],
+    [
+     24,
+     -24
+    ]
+   ],
+   [
+    [
+     -24,
+     -12
+    ],
+    [
+     -12,
+     -12
+    ],
+    [
+     0,
+     -12
+    ],
+    [
+     12,
+     -12
+    ],
+    [
+     24,
+     -12
+    ]
+   ],
+   [
+    [
+     -24,
+     0
+    ],
+    [
+     -12,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     24,
+     0
+    ]
+   ],
+   [
+    [
+     -24,
+     12
+    ],
+    [
+     -12,
+     12
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     24,
+     12
+    ]
+   ],
+   [
+    [
+     -24,
+     24
+    ],
+    [
+     -12,
+     24
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     24,
+     24
+    ]
+   ]
+  ]
+ },
+ "steps": [
+  [
+   "Print",
+   "Print the parts listed below."
+  ],
+  [
+   "Gimbal",
+   "Hang the carrier in the ring on two M3 screws, then the ring in the mounting ring on two M3 screws.",
+   "Tighten until there is no play but the gimbal still swings under its own weight."
+  ],
+  [
+   "Servos",
+   "Screw servo B into the ring post and servo A into the mounting ring post.",
+   "Press a pinion on each spline and fit the centre screw."
+  ],
+  [
+   "Mesh",
+   "Slide each servo until a strip of paper just passes between the teeth, then tighten.",
+   "Move both axes by hand: no tight spot."
+  ],
+  [
+   "Motor",
+   "Fit the motor under the carrier with four M3 × 6. Propeller off."
+  ]
+ ]
+}

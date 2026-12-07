@@ -5,7 +5,7 @@ The numbers in this repository come from one CAD screenshot (browser tree and vi
 | ID | Topic | Baseline | Why | Alternative |
 |---|---|---|---|---|
 | D-01 | **Propulsion** | A coaxial pair of 3110-class brushless motors (≈ 900 KV) with contra-rotating 9″ props on 6S, in the gimbal | Reaction torques cancel and differential throttle gives control about the vertical axis; the CAD has a central gimbal assembly | Single motor plus straightening vanes, or a ducted fan |
-| D-02 | Gimbal gear ratio | 18T pinion → 36T sector (2:1), module 1 | The "36t" in the CAD names `gear36t1/2` | Other ratios change servo travel, resolution, speed and torque ([gimbal lab](../web/gimbal.html)) |
+| D-02 | Gimbal gear ratio | 18T pinion → 36T sector (2:1), module 1 | The "36t" in the CAD names `gear36t1/2` | Other ratios change servo travel, resolution, speed and torque ([gimbal lab](../web/theory.html#gimbal)) |
 | D-03 | **Recovery** | Pilot-controlled throttle and landing on the four legs; tether for the first flights | The legs are for landing; the thrust is throttleable | A parachute for free flights over rough ground |
 | D-04 | Stack | Three 110 mm plates (battery, flight computer, telemetry) on four Ø6 mm carbon rods, plus a diamond landing frame | Three modules are enough for the electronics and keep the CG low | More plates raise the CG and add mass |
 | D-05 | Power | 6S 1500 mAh main pack (ESCs, servo BEC) and a separate 2S 450 mAh avionics pack, side by side on one plate | ESC and servo noise never reaches the flight computer | One pack with a clean regulator |
