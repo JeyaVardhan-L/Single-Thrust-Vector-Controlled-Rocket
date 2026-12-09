@@ -48,7 +48,7 @@ code, kbd { font-family: var(--mono); font-size: .84em; background: var(--paper)
 /* ---------- header ---------- */
 .topbar { display: flex; align-items: center; gap: 24px; flex: none; padding: 14px 24px; position: relative; z-index: 5; flex-wrap: wrap; border-bottom: 1px solid var(--hair); }
 .topbar .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; color: var(--deep); border: 0; margin-right: auto; }
-.topbar .brand::before { content: ""; width: 18px; height: 18px; background: var(--deep); -webkit-mask: url('../assets/clover.svg') center/contain no-repeat; mask: url('../assets/clover.svg') center/contain no-repeat; display: inline-block; flex: none; }
+.topbar .brand::before { content: ""; width: 18px; height: 18px; background: var(--deep); -webkit-mask: url('../assets/logo.svg') center/contain no-repeat; mask: url('../assets/logo.svg') center/contain no-repeat; display: inline-block; flex: none; }
 .topbar nav { display: flex; gap: 18px; flex-wrap: wrap; }
 .topbar nav a { font-family: var(--mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); border: 0; padding: 4px 0; border-bottom: 1px solid transparent; }
 .topbar nav a:hover { border-bottom-color: var(--indigo); color: var(--indigo); }
