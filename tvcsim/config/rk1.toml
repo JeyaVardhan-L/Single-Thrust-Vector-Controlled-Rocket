@@ -1,0 +1,141 @@
+# RK-1 vehicle parameters for the simulator.
+#
+# Every entry has a value in SI units, a label and a source. Labels:
+#   measured  - weighed or timed on the real vehicle (none yet: RK-1 is not built)
+#   from CAD  - computed from the parts list masses and the CAD geometry in this repo
+#   datasheet - a manufacturer's figure for the named part
+#   assumed   - an engineering estimate; the source says why the number is reasonable
+#
+# Replace values with measured ones as the vehicle is built (docs/phase2-rocket gates A to C).
+
+[mass]
+value = 1.0615
+unit = "kg"
+label = "from CAD"
+source = "Sum of on-board items in hardware/bom/rocket.json (catalogue masses); tvcsim/mass_properties.py"
+
+[com_height]
+value = 0.2378
+unit = "m"
+label = "from CAD"
+source = "tvcsim/mass_properties.py: BOM masses at spec.js heights; loose items (wiring, fasteners, ESCs) placed by assumption. docs/phase2-rocket/01-design.md quotes 0.243 m"
+
+[gimbal_pivot_height]
+value = 0.150
+unit = "m"
+label = "from CAD"
+source = "src/data/spec.js gimbalY"
+
+[inertia_lateral]
+value = 0.02082
+unit = "kg m^2"
+label = "from CAD"
+source = "tvcsim/mass_properties.py, about a horizontal axis through the CoM (pitch and yaw). docs quote 0.019"
+
+[inertia_axial]
+value = 0.00438
+unit = "kg m^2"
+label = "from CAD"
+source = "tvcsim/mass_properties.py, about the vehicle axis (roll); dominated by the splayed legs"
+
+[thrust_max]
+value = 26.0
+unit = "N"
+label = "assumed"
+source = "Design estimate for two 3110 ~900 KV motors, 9x4.5 props, 6S, after coaxial loss (docs/phase2-rocket/01-design.md section 5, BOM M-01 note: ~1.5 kgf each before loss). Not yet measured (Gate B)"
+
+[thrust_time_constant]
+value = 0.05
+unit = "s"
+label = "assumed"
+source = "First-order lag of thrust to ESC command. Brushless motors with 9 in props spin up in tens of ms; 50 ms is a middle value. Measure on the thrust stand"
+
+[roll_torque_per_thrust]
+value = 0.015
+unit = "m"
+label = "assumed"
+source = "Reaction torque per newton of thrust for one 9x4.5 prop (Q/T = Cq D / (2 pi Ct) with Cq/Ct ~ 0.4 at D = 0.229 m). Used only for the roll channel"
+
+[gimbal_limit]
+value = 0.1134
+unit = "rad"
+label = "from CAD"
+source = "6.5 deg software limit (firmware GAINS_TILT outMax); mechanical stop 7 deg in spec.js gimbalRangeDeg"
+
+[gimbal_rate_limit]
+value = 6.54
+unit = "rad/s"
+label = "datasheet"
+source = "Servo 0.08 s/60 deg (BOM G-03 spec) through the 2:1 gear: 375 deg/s at the gimbal (docs/phase2-rocket/05-gimbal-design.md)"
+
+[gimbal_time_constant]
+value = 0.03
+unit = "s"
+label = "assumed"
+source = "First-order lag of the servo + gear. Consistent with requirement RK-05 (3 deg step to 90 % in <= 60 ms) and the PID lab preset (src/sim/attitude.js act.tau). Measure at Gate A"
+
+[control_rate]
+value = 100.0
+unit = "Hz"
+label = "assumed"
+source = "Benchmark control rate shared by every controller. Firmware runs 500 Hz; 100 Hz is still ~60x the closed-loop bandwidth and keeps RL episodes short"
+
+[imu_rate]
+value = 500.0
+unit = "Hz"
+label = "from CAD"
+source = "Firmware loop rate (firmware/rocket/src/main.cpp LOOP_HZ)"
+
+[gyro_noise_density]
+value = 4.9e-5
+unit = "rad/s/sqrt(Hz)"
+label = "datasheet"
+source = "ICM-42688-P gyro rate noise 0.0028 dps/sqrt(Hz)"
+
+[accel_noise_density]
+value = 6.9e-4
+unit = "m/s^2/sqrt(Hz)"
+label = "datasheet"
+source = "ICM-42688-P accelerometer noise 70 ug/sqrt(Hz)"
+
+[gyro_bias_max]
+value = 0.0087
+unit = "rad/s"
+label = "datasheet"
+source = "ICM-42688-P zero-rate offset +-0.5 dps after board-level calibration"
+
+[sensor_delay]
+value = 0.002
+unit = "s"
+label = "assumed"
+source = "SPI read + filter group delay at 500 Hz; one IMU sample"
+
+[drag_area_lateral]
+value = 0.050
+unit = "m^2"
+label = "assumed"
+source = "Cd*A for side-on flow: ~0.11 m x 0.45 m stack and legs, Cd ~ 1.0"
+
+[drag_area_axial]
+value = 0.030
+unit = "m^2"
+label = "assumed"
+source = "Cd*A for vertical flow: plates and the prop guard (0.246 m dia) seen end-on, partly shielded"
+
+[air_density]
+value = 1.225
+unit = "kg/m^3"
+label = "assumed"
+source = "ISA sea level"
+
+[center_of_pressure_offset]
+value = 0.06
+unit = "m"
+label = "assumed"
+source = "Side-on area centre of the stack (135 to 535 mm) and legs sits ~60 mm above the CoM (0.238 m). Drag acts here"
+
+[foot_radius]
+value = 0.255
+unit = "m"
+label = "from CAD"
+source = "src/data/spec.js footRadius; feet on the ground plane (z = 0)"

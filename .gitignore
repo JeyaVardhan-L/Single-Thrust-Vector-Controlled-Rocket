@@ -9,3 +9,8 @@ Thumbs.db
 logs/
 firmware/**/flight*.csv
 *.swp
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
