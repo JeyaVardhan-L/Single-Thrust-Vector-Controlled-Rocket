@@ -26,6 +26,24 @@ RK-1 carries coaxial brushless motors in a 2-axis gear-driven gimbal steered by 
 
 > The 3D models are procedural three.js code (`src/models/`), driven by one parameter file (`src/data/spec.js`). They mirror the CAD browser tree of the Fusion project (`tvc`, `gear36t1`, `gear36t2`, `rods`, `landing-frame`, `battery-frame`, `pcb-frame`, `telemetry-frame`, `landing-gear`, `test-stand`). They are visualisation and teaching models. The printable parts are separate, generated files: [18 STL files for the rocket](hardware/cad/stl/rocket/), listed in [docs/cad-parts.md](docs/cad-parts.md) and downloadable from [web/rocket.html](web/rocket.html). See also [docs/cad-mapping.md](docs/cad-mapping.md).
 
+## Simulation (Python)
+
+`tvcsim/` is a MuJoCo model of RK-1 for testing controllers: thrust at the gimbal pivot, servo and motor lag, gimbal
+limits, drag and wind. Every vehicle number is in [`tvcsim/config/rk1.toml`](tvcsim/config/rk1.toml) with a label
+(`from CAD`, `datasheet`, `assumed`) and its source; frames and signs are in [docs/conventions.md](docs/conventions.md).
+
+```bash
+uv sync                                  # Python 3.12, MuJoCo, NumPy, SciPy
+uv run pytest                            # physics checks against hand-derived answers
+uv run python -m tvcsim.feasibility      # thrust-to-weight and the task it allows
+MUJOCO_GL=egl uv run python -m tvcsim.demo   # renders media/uncontrolled.gif
+```
+
+![Uncontrolled RK-1 with a 0.5 degree gimbal trim error lifting off and tipping over](media/uncontrolled.gif)
+
+Without a controller the vehicle lifts off, the small torque from a 0.5° trim error turns into a growing tilt,
+and it comes down on its side. Background: [docs/learn/phase-1.md](docs/learn/phase-1.md).
+
 ## Quick start
 
 Requires Node 18+ (nothing else; three.js is vendored).
