@@ -48,10 +48,28 @@ METRICS = (
 TUNED = REPO / "results" / "tuning"
 
 
+PPO_DIR = REPO / "results" / "ppo"
+
+
 def make_controller(name: str, vehicle):
-    """Controller with the parameters chosen by tvcsim.tune (results/tuning/<name>.json)."""
+    """Controller with the parameters chosen by tvcsim.tune (results/tuning/<name>.json).
+
+    PPO-<condition>-s<seed> is one trained policy (results/ppo/<condition>/seed<seed>/policy.npz);
+    PPO is the policy picked on the tuning seeds (results/ppo/selected.json).
+    """
     from tvcsim.control.lqr import Lqr, LqrWeights
     from tvcsim.control.pid import CascadedPid, PidGains
+
+    if name.startswith("PPO"):
+        from tvcsim.rl.policy import NumpyPolicy, PpoController
+
+        if name == "PPO":
+            sel = json.loads((PPO_DIR / "selected.json").read_text())
+            condition, seed = sel["condition"], sel["seed"]
+        else:
+            _, condition, s = name.split("-")
+            seed = int(s.removeprefix("s"))
+        return PpoController(vehicle, NumpyPolicy.load(PPO_DIR / condition / f"seed{seed}" / "policy.npz"), name)
 
     path = TUNED / f"{name}.json"
     params = json.loads(path.read_text())["best_params"] if path.exists() else {}
