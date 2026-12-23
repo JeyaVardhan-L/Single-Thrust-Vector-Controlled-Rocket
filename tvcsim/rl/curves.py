@@ -37,7 +37,7 @@ def plot(root: Path = RESULTS) -> Path:
 
     curves = load_curves(root)
     conditions = [c for c in ("nominal", "dr") if c in curves]
-    titles = {"nominal": "trained on nominal only", "dr": "trained with domain randomisation"}
+    titles = {"nominal": "nominal only, from scratch", "dr": "domain randomisation, from the nominal policy"}
     fig, axes = plt.subplots(2, len(conditions), figsize=(5 * len(conditions), 6), sharex=True, squeeze=False)
     for j, c in enumerate(conditions):
         for seed, d in sorted(curves[c].items()):

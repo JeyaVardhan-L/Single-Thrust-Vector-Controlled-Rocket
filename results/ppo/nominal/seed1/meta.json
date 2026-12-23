@@ -1,0 +1,33 @@
+{
+ "condition": "nominal",
+ "seed": 1,
+ "scenarios": [
+  "nominal"
+ ],
+ "init_from": null,
+ "timesteps": 6000640,
+ "requested_timesteps": 6000000,
+ "stopped_by_time_limit": false,
+ "wall_seconds": 3050.0,
+ "steps_per_second": 1967.4,
+ "training_episodes": 11928,
+ "final_training_success": 0.9595,
+ "config": {
+  "n_envs": 10,
+  "n_steps": 1024,
+  "batch_size": 1024,
+  "n_epochs": 10,
+  "learning_rate": 0.0003,
+  "gamma": 0.995,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.0,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "net_arch": [
+   64,
+   64
+  ],
+  "log_std_init": -1.0
+ }
+}

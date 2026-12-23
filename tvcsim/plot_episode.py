@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from tvcsim.episode import HOLD_END, run_episode
-from tvcsim.evaluate import make_controller
+from tvcsim.evaluate import color_of, make_controller
 from tvcsim.scenarios import sample
 from tvcsim.vehicle import load_vehicle
 
@@ -30,10 +30,12 @@ def plot(scenario: str, seed: int, controllers: list[str], out: Path) -> list[st
         a = r.trace.arrays()
         t = a["t"]
         err = np.linalg.norm(a["pos"][:, :2] - a["ref"][:, :2], axis=1)
-        axes[0].plot(t, np.degrees(a["tilt"]), label=f"{name}: {'success' if r.success else r.failure}")
-        axes[1].plot(t, err)
-        axes[2].plot(t, a["pos"][:, 2])
-        axes[3].plot(t, np.degrees(np.abs(a["gimbal_cmd"]).max(axis=1)))
+        col = color_of(name)
+        label = f"{name}: {'success' if r.success else r.failure}"
+        axes[0].plot(t, np.degrees(a["tilt"]), label=label, color=col)
+        axes[1].plot(t, err, color=col)
+        axes[2].plot(t, a["pos"][:, 2], color=col)
+        axes[3].plot(t, np.degrees(np.abs(a["gimbal_cmd"]).max(axis=1)), color=col, lw=0.8)
         lines.append(f"{name}: success={r.success} {r.failure} max tilt {r.max_tilt_deg:.1f} deg")
     axes[0].axhline(30, color="k", lw=0.6, ls="--")
     axes[0].set_ylabel("tilt (deg)")

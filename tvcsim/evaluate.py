@@ -46,6 +46,13 @@ METRICS = (
 
 
 TUNED = REPO / "results" / "tuning"
+# Same colours as the website (web/results.css), checked for colour-blind separation.
+CONTROLLER_COLORS = {"PID": "#257de0", "LQR": "#f47230", "PPO": "#00b894"}
+
+
+def color_of(name: str) -> str | None:
+    """Colour for a controller; PPO-<condition>-s<seed> runs share the PPO colour."""
+    return CONTROLLER_COLORS.get(name.split("-")[0])
 
 
 PPO_DIR = REPO / "results" / "ppo"
@@ -159,14 +166,17 @@ def plot(summary: list[dict], rows: list[dict], out: Path) -> None:
     import matplotlib.pyplot as plt
 
     controllers = sorted({s["controller"] for s in summary})
+    # PID, LQR and PPO keep their colours; individual training runs get others that do not clash with them.
+    extra = iter(["#007f66", "#00b894", "#6a4ce2", "#9887ef", "#8c564b", "#7f7f7f", "#e377c2", "#bcbd22"])
+    colors = {c: CONTROLLER_COLORS.get(c) or next(extra) for c in controllers}
     scen = [s for s in SCENARIOS if any(x["scenario"] == s for x in summary)]
-    colors = {"PID": "#1f77b4", "LQR": "#d62728", "PPO": "#2ca02c"}
-    fig, ax = plt.subplots(figsize=(9, 3.6))
+    fig, ax = plt.subplots(figsize=(9, 4.2 if len(controllers) > 4 else 3.8))
     w = 0.8 / len(controllers)
     for i, c in enumerate(controllers):
         ss = [next(x for x in summary if x["scenario"] == s and x["controller"] == c) for s in scen]
         y = np.array([x["success"] for x in ss]) * 100
-        err = np.array([[x["success"] - x["ci_lo"], x["ci_hi"] - x["success"]] for x in ss]).T * 100
+        # Clipped at 0: at 100 % the Wilson upper bound can sit a rounding error below the estimate.
+        err = np.clip(np.array([[x["success"] - x["ci_lo"], x["ci_hi"] - x["success"]] for x in ss]).T * 100, 0, None)
         ax.bar(
             np.arange(len(scen)) + (i - (len(controllers) - 1) / 2) * w,
             y,
@@ -174,12 +184,12 @@ def plot(summary: list[dict], rows: list[dict], out: Path) -> None:
             yerr=err,
             capsize=3,
             label=c,
-            color=colors.get(c),
+            color=colors[c],
         )
     ax.set_xticks(np.arange(len(scen)), [s.replace("_", "\n") for s in scen])
     ax.set_ylabel("success rate (%)")
     ax.set_ylim(0, 105)
-    ax.legend(frameon=False, ncol=len(controllers), loc="lower left")
+    ax.legend(frameon=False, ncol=min(len(controllers), 4), fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     ax.set_title("Success rate per scenario, 95 % Wilson interval")
     fig.tight_layout()
     fig.savefig(out / "success.png", dpi=120)
@@ -196,7 +206,7 @@ def plot(summary: list[dict], rows: list[dict], out: Path) -> None:
                 vals = np.array([r[m] for r in rows if r["scenario"] == s and r["controller"] == c], float)
                 data.append(vals[np.isfinite(vals)])
                 pos.append(j + (i - (len(controllers) - 1) / 2) * w)
-                cols.append(colors.get(c))
+                cols.append(colors[c])
         bp = ax.boxplot(data, positions=pos, widths=w * 0.9, patch_artist=True, showfliers=False)
         for patch, col in zip(bp["boxes"], cols, strict=True):
             patch.set_facecolor(col)
@@ -210,6 +220,29 @@ def plot(summary: list[dict], rows: list[dict], out: Path) -> None:
     plt.close(fig)
 
 
+def load_rows(path: Path) -> list[dict]:
+    """Rows of an episodes.csv with their types restored."""
+    with open(path) as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["seed"] = int(r["seed"])
+        r["success"] = r["success"] == "True"
+        for k in ("duration", *METRICS):
+            r[k] = float(r[k]) if r[k] not in ("", "nan") else float("nan")
+    return rows
+
+
+def write_outputs(rows: list[dict], out: Path, config: dict) -> list[dict]:
+    summary = summarise(rows)
+    (out / "summary.json").write_text(json.dumps({"config": config, "cells": summary}, indent=1))
+    (out / "table.md").write_text(table_md(summary))
+    plot(summary, rows, out)
+    from tvcsim.breakdown import HEADER, breakdown
+
+    (out / "breakdown.md").write_text(HEADER + breakdown(rows))
+    return summary
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--split", choices=["tune", "test"], required=True)
@@ -218,6 +251,7 @@ def main() -> None:
     ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 4) - 2))
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--from-csv", action="store_true", help="rebuild table and plots from <out>/episodes.csv")
     args = ap.parse_args()
     seeds = list(TUNE_SEEDS if args.split == "tune" else TEST_SEEDS)
     if args.episodes:
@@ -225,12 +259,17 @@ def main() -> None:
     out = args.out or REPO / "results" / args.split
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+    if args.from_csv:
+        rows = load_rows(out / "episodes.csv")
+        config = json.loads((out / "summary.json").read_text())["config"]
+        summary = write_outputs(rows, out, config)
+        print(table_md(summary))
+        return
     rows = run_all(args.controllers, args.scenarios, seeds, args.workers)
     with open(out / "episodes.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    summary = summarise(rows)
     config = {
         "split": args.split,
         "seeds": [seeds[0], seeds[-1]],
@@ -238,12 +277,7 @@ def main() -> None:
         "controllers": args.controllers,
         "scenarios": args.scenarios,
     }
-    (out / "summary.json").write_text(json.dumps({"config": config, "cells": summary}, indent=1))
-    (out / "table.md").write_text(table_md(summary))
-    plot(summary, rows, out)
-    from tvcsim.breakdown import HEADER, breakdown
-
-    (out / "breakdown.md").write_text(HEADER + breakdown(rows))
+    summary = write_outputs(rows, out, config)
     print(table_md(summary))
     print(f"{len(rows)} episodes in {time.time() - t0:.0f} s -> {out}")
 

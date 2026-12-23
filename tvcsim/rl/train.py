@@ -32,6 +32,7 @@ CONFIG = REPO / "tvcsim" / "config" / "ppo.toml"
 RESULTS = REPO / "results" / "ppo"
 RUNS = REPO / "runs"
 CURVE_BIN = 100_000
+MIN_BIN_EPISODES = 20  # a bin with fewer (the last, partial one) is too noisy to plot
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -75,7 +76,7 @@ def write_curve(episodes: np.ndarray, path: Path) -> None:
         edges = np.arange(0, episodes[-1, 0] + CURVE_BIN, CURVE_BIN)
         for lo, hi in zip(edges[:-1], edges[1:], strict=True):
             m = (episodes[:, 0] > lo) & (episodes[:, 0] <= hi)
-            if m.any():
+            if m.sum() >= MIN_BIN_EPISODES:
                 e = episodes[m]
                 w.writerow(
                     [
