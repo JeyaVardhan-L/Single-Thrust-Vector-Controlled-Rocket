@@ -87,13 +87,19 @@ class TvcEnv(gym.Env):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, scenarios: Sequence[str] = ("nominal",), train_tilt_limit: float = rw.TRAIN_TILT_LIMIT):
+    def __init__(
+        self,
+        scenarios: Sequence[str] = ("nominal",),
+        train_tilt_limit: float = rw.TRAIN_TILT_LIMIT,
+        train_pos_limit: float = rw.TRAIN_POS_LIMIT,
+    ):
         self.vehicle = load_vehicle()
         self.scenarios = tuple(scenarios)
         for s in self.scenarios:
             if s not in SCENARIOS:
                 raise ValueError(s)
         self.train_tilt_limit = train_tilt_limit
+        self.train_pos_limit = train_pos_limit
         self.obs_builder = ObsBuilder(self.vehicle)
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (OBS_DIM,), np.float32)
         self.action_space = gym.spaces.Box(-1.0, 1.0, (ACT_DIM,), np.float32)
@@ -139,6 +145,10 @@ class TvcEnv(gym.Env):
             terminated = True
         elif (f.done and f.failure == "tipped over in flight") or tilt > self.train_tilt_limit:
             outcome = "crash"
+            r += rw.terminal_reward(outcome)
+            terminated = True
+        elif np.linalg.norm(ref.pos - sim.pos) > self.train_pos_limit:
+            outcome = "out_of_bounds"
             r += rw.terminal_reward(outcome)
             terminated = True
         elif f.done:

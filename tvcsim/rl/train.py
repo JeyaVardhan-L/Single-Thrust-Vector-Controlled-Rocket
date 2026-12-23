@@ -99,7 +99,7 @@ def train(condition: str, seed: int, timesteps: int | None = None, out: Path | N
     cfg = load_config()
     hp, budget = cfg["ppo"], cfg["budget"]
     scenarios = cfg["conditions"][condition]["scenarios"]
-    total = int(timesteps or budget["total_timesteps"])
+    total = int(timesteps or cfg["conditions"][condition].get("total_timesteps", budget["total_timesteps"]))
     out = out or RESULTS / condition / f"seed{seed}"
     log_dir = RUNS / condition / f"seed{seed}"
     out.mkdir(parents=True, exist_ok=True)
@@ -118,28 +118,35 @@ def train(condition: str, seed: int, timesteps: int | None = None, out: Path | N
 
     n_envs = hp["n_envs"]
     venv = SubprocVecEnv([_make_env(scenarios, i, seed, log_dir) for i in range(n_envs)])
-    model = PPO(
-        "MlpPolicy",
-        venv,
-        n_steps=hp["n_steps"],
-        batch_size=hp["batch_size"],
-        n_epochs=hp["n_epochs"],
-        learning_rate=hp["learning_rate"],
-        gamma=hp["gamma"],
-        gae_lambda=hp["gae_lambda"],
-        clip_range=hp["clip_range"],
-        ent_coef=hp["ent_coef"],
-        vf_coef=hp["vf_coef"],
-        max_grad_norm=hp["max_grad_norm"],
-        policy_kwargs=dict(
-            net_arch=dict(pi=hp["net_arch"], vf=hp["net_arch"]),
-            activation_fn=torch.nn.Tanh,
-            log_std_init=hp["log_std_init"],
-        ),
-        seed=seed,
-        device="cpu",
-        verbose=0,
-    )
+    init_from = cfg["conditions"][condition].get("init_from")
+    init_path = RESULTS / init_from / f"seed{seed}" / "model.zip" if init_from else None
+    if init_path is not None:
+        # Curriculum: continue training the same-seed policy of another condition.
+        model = PPO.load(init_path, env=venv, device="cpu")
+        model.set_random_seed(seed)
+    else:
+        model = PPO(
+            "MlpPolicy",
+            venv,
+            n_steps=hp["n_steps"],
+            batch_size=hp["batch_size"],
+            n_epochs=hp["n_epochs"],
+            learning_rate=hp["learning_rate"],
+            gamma=hp["gamma"],
+            gae_lambda=hp["gae_lambda"],
+            clip_range=hp["clip_range"],
+            ent_coef=hp["ent_coef"],
+            vf_coef=hp["vf_coef"],
+            max_grad_norm=hp["max_grad_norm"],
+            policy_kwargs=dict(
+                net_arch=dict(pi=hp["net_arch"], vf=hp["net_arch"]),
+                activation_fn=torch.nn.Tanh,
+                log_std_init=hp["log_std_init"],
+            ),
+            seed=seed,
+            device="cpu",
+            verbose=0,
+        )
     callbacks = [
         TimeLimit(60 * budget["time_limit_minutes"]),
         CheckpointCallback(max(budget["checkpoint_every"] // n_envs, 1), str(log_dir / "checkpoints")),
@@ -157,6 +164,7 @@ def train(condition: str, seed: int, timesteps: int | None = None, out: Path | N
         "condition": condition,
         "seed": seed,
         "scenarios": scenarios,
+        "init_from": str(init_path.relative_to(REPO)) if init_path else None,
         "timesteps": int(model.num_timesteps),
         "requested_timesteps": total,
         "stopped_by_time_limit": int(model.num_timesteps) < total,

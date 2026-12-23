@@ -38,7 +38,7 @@ def test_action_limits_match_the_classical_controllers():
 def test_env_rollout_equals_benchmark_episode(scenario):
     """Same case, same policy: the env and run_episode produce the same flight."""
     policy = _small_policy(3)
-    env = TvcEnv((scenario,), train_tilt_limit=np.pi)
+    env = TvcEnv((scenario,), train_tilt_limit=np.pi, train_pos_limit=np.inf)
     obs, _ = env.reset(seed=0, options={"scenario": scenario, "case_seed": 11})
     steps, done = 0, False
     while not done:

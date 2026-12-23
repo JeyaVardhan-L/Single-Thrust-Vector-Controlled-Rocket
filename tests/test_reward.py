@@ -39,18 +39,20 @@ def _lagged(lag: float):
     return z
 
 
-def test_surviving_step_is_never_negative():
+def test_step_cost_is_bounded():
     rng = np.random.default_rng(0)
     for _ in range(1000):
-        r = rw.step_reward(
-            rng.normal(0, 5, 3),
-            rng.normal(0, 5, 3),
-            rng.uniform(0, 1.5),
-            rng.normal(0, 5, 2),
-            rng.uniform(-2, 2, 3),
-            DT,
+        c = rw.step_cost(
+            rng.normal(0, 50, 3), rng.normal(0, 50, 3), rng.uniform(0, 3), rng.normal(0, 50, 2), rng.uniform(-2, 2, 3)
         )
-        assert r >= 0.0
+        assert 0.0 <= c <= rw.MAX_COST_RATE
+
+
+def test_far_away_still_pays_to_come_back():
+    # The failure of the first reward: beyond ~1 m every step was worth zero. Now 1.5 m beats 1.8 m.
+    near = rw.step_reward(np.array([1.5, 0, 0]), Z0, 0.0, np.zeros(2), np.zeros(3), DT)
+    far = rw.step_reward(np.array([1.8, 0, 0]), Z0, 0.0, np.zeros(2), np.zeros(3), DT)
+    assert near > far
 
 
 def test_cheat_hover_forever_loses_to_landing():
@@ -60,16 +62,14 @@ def test_cheat_hover_forever_loses_to_landing():
 
 
 def test_cheat_crash_never_pays():
-    # Whatever was collected so far is kept, and every later surviving step adds >= 0, so ending the
-    # episode by crashing must cost more than every other way of ending it after a long flight.
-    assert rw.terminal_reward("crash") <= rw.terminal_reward("timeout")
-    assert rw.terminal_reward("crash") < rw.terminal_reward("bad_landing", 0.7, 0.0, 0.0)
-    assert rw.terminal_reward("crash") < 0.0
+    # Crashing now must be worse than the worst way to carry on without crashing: maximum cost for the
+    # rest of the longest possible episode, then the timeout penalty.
+    worst_rest = -(rw.MAX_COST_RATE - 1.0) * T_MAX
+    assert rw.terminal_reward("crash") < worst_rest + rw.terminal_reward("timeout")
+    assert rw.terminal_reward("hold_contact") == rw.terminal_reward("crash")
 
 
 def test_cheat_dropping_to_the_ground_loses():
-    # Touching down during the hold is as bad as a crash.
-    assert rw.terminal_reward("hold_contact") == rw.terminal_reward("crash")
     # A hard touchdown halfway down loses to finishing the descent and landing softly.
     t_half = HOLD_END + 0.5 * (1.0 - V.com_height) / DESCENT_RATE
     drop = _track(_lagged(0.0), t_half) + rw.terminal_reward("bad_landing", 2.0, 0.0, 0.0)
@@ -91,3 +91,13 @@ def test_cheat_lagging_the_descent_gains_little():
         gains.append(r - base)
     # Bounded at a few percent of the landing bonus: not worth giving up tracking for.
     assert max(gains) < 0.05 * rw.LANDING_BONUS, gains
+
+
+def test_leaving_the_area_is_as_bad_as_crashing():
+    assert rw.terminal_reward("out_of_bounds") == rw.terminal_reward("crash")
+
+
+def test_cheat_never_landing_loses_to_any_plausible_landing():
+    # A policy that cannot land softly must still prefer touching down to hovering until 14 s.
+    for vz, vh, err in [(0.6, 0.4, 0.5), (1.5, 1.0, 1.0), (2.0, 1.0, 0.5)]:
+        assert rw.terminal_reward("bad_landing", vz, vh, err) > rw.terminal_reward("timeout")

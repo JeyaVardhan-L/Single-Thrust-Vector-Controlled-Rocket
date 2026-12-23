@@ -23,12 +23,16 @@ time_limit_minutes = 60
 checkpoint_every = 1_000_000
 
 # Without domain randomisation: only the nominal scenario (which still has the small random
-# imperfect-hover start of every case). With it: all seven scenarios, picked uniformly.
+# imperfect-hover start of every case). With it: all seven scenarios, picked uniformly, starting
+# from the same-seed nominal policy (a curriculum: trained from scratch on all seven, a pilot run
+# landed in under 1 % of training episodes after 6 M steps; docs/learn/phase-3.md).
 [conditions.nominal]
 scenarios = ["nominal"]
 
 [conditions.dr]
 scenarios = ["nominal", "initial_tilt", "push", "wind", "sensor_noise", "slow_servo", "mass_error"]
+init_from = "nominal"
+total_timesteps = 4_000_000
 
 [seeds]
 train = [0, 1, 2, 3, 4]
