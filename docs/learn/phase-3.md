@@ -135,8 +135,8 @@ distribution, not to new kinds of disturbance. Phase 4's stress sweeps test the 
 subprocess environments at 3284 steps/s; training with PPO updates at about 2030 steps/s.
 
 Plan from those numbers: about 2000 steps/s means 6 M steps in about 50 minutes on 10 cores. Six runs (three seeds
-× two conditions, the randomised ones 4 M steps each) is about 4.5 hours, which fits; five seeds per condition
-would not have. Every run has a 60-minute time limit and a checkpoint every 1 M steps. The measured run times are
+× two conditions, the randomised ones 4 M steps each) is about 4.5 hours, which fits; five seeds per condition (about 7.5 hours)
+was more than the time available. Every run has a 60-minute time limit and a checkpoint every 1 M steps. The measured run times are
 in each run's `meta.json`. Nominal seed 2 ran slower (1559 steps/s, the laptop was also rendering) and was stopped
 by the time limit at 5.6 M steps.
 
