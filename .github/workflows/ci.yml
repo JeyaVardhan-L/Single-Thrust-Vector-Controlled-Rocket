@@ -30,3 +30,19 @@ jobs:
         run: |
           npm run audit
         continue-on-error: true
+
+  python:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: egl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install (Python 3.12, CPU-only PyTorch)
+        run: uv sync
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Fast tests (physics, estimator, controllers, reward, env, statistics)
+        run: uv run pytest -m "not slow"

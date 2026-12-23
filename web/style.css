@@ -325,7 +325,7 @@ html:has(body:has(.app)), html:has(body:has(.wizard)) { scroll-behavior: auto; }
 .links { display: flex; gap: 10px; flex-wrap: wrap; }
 .links a { height: 40px; display: inline-flex; align-items: center; padding: 0 16px; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1240px; margin: 0 auto; padding: 96px 24px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 1240px; margin: 0 auto; padding: 96px 24px; }
 .tile { border: 1px solid var(--hair); background: var(--paper); padding: 24px; display: flex; flex-direction: column; color: var(--ink); transition: border-color .25s, transform .35s cubic-bezier(.2,.7,.2,1); }
 a.tile:hover { border-color: var(--indigo); transform: translateY(-4px); color: var(--ink); }
 .tile .drawbox { height: 250px; margin-bottom: 20px; }

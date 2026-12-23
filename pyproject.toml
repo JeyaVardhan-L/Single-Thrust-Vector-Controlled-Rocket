@@ -41,6 +41,7 @@ packages = ["tvcsim"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["slow: takes more than about 10 s; skipped in CI's fast run"]
 
 [tool.ruff]
 line-length = 120
