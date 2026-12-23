@@ -61,6 +61,9 @@ SCENARIOS = {
     "radio_connects_late_with_switch_on": 0,
     "launch_while_tipped_over": 0,
     "accelerometer_clips": 0,
+    "tilted_while_armed": 0,
+    "pitch_stick_drives_pitch_axis": 0,
+    "moved_during_calibration": 3,
 }
 
 

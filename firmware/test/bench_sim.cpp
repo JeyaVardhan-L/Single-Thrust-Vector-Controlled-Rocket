@@ -219,6 +219,24 @@ int main(int argc, char** argv) {
     run(0.3f);
     EXPECT(mode == TVC_ABORT && motorsOff() && (safety.faults & TVC_FAULT_LINK));
     EXPECT(g_servoUs[0] == 1500 && g_servoUs[1] == 1500);
+  } else if (is("tilted_while_armed")) {
+    boot();
+    arm();
+    sim.gyroDps = 0.2f;  // sit a fifth of a degree off level for 30 s, as on a stand, then level it
+    sim.tiltDeg = 0.2f;
+    run(1.f);
+    sim.gyroDps = 0.f;
+    run(30.f);
+    sim.gyroDps = -0.2f;
+    sim.tiltDeg = 0.f;
+    run(1.f);
+    sim.gyroDps = 0.f;
+    run(0.2f);
+    sim.throttle = 0.5f;
+    for (int i = 0; i < 200 && mode != TVC_FLIGHT; ++i) run(0.002f);
+    EXPECT(mode == TVC_FLIGHT);
+    // level and at rest: the first command in flight must be close to centre (+-6.5 deg is 130 us)
+    EXPECT(std::abs(g_servoUs[0] - 1500) < 25);
   } else if (is("launch_while_tipped_over")) {
     boot();
     arm();
@@ -240,6 +258,16 @@ int main(int argc, char** argv) {
     sim.clipAccel = true;
     run(0.05f);
     EXPECT(mode == TVC_ABORT && motorsOff() && (safety.faults & TVC_FAULT_IMU_RANGE));
+  } else if (is("moved_during_calibration")) {
+    sim.moving = true;
+    boot();  // must keep waiting with the motors off (exit code 3 from delay)
+    EXPECT(!"calibration accepted a moving vehicle");
+  } else if (is("pitch_stick_drives_pitch_axis")) {
+    boot();
+    launch();
+    sim.pitch = 1.f;
+    run(0.05f);
+    EXPECT(std::abs(g_servoUs[0] - 1500) > 50 && std::abs(g_servoUs[1] - 1500) < 25);
   } else {
     std::printf("unknown scenario '%s'\n", s);
     return 2;
