@@ -1,0 +1,47 @@
+{
+ "seed": 100000,
+ "flights": [
+  {
+   "push_n": 1.0,
+   "controller": "PID",
+   "outcome": "landed",
+   "max_tilt_deg": 14.1,
+   "seconds": 8.0
+  },
+  {
+   "push_n": 1.0,
+   "controller": "LQR",
+   "outcome": "landed",
+   "max_tilt_deg": 24.6,
+   "seconds": 8.0
+  },
+  {
+   "push_n": 1.0,
+   "controller": "PPO",
+   "outcome": "sideways touchdown",
+   "max_tilt_deg": 29.5,
+   "seconds": 7.8
+  },
+  {
+   "push_n": 2.0,
+   "controller": "PID",
+   "outcome": "tilt over 30 deg in flight",
+   "max_tilt_deg": 42.5,
+   "seconds": 8.1
+  },
+  {
+   "push_n": 2.0,
+   "controller": "LQR",
+   "outcome": "tipped over in flight",
+   "max_tilt_deg": 60.3,
+   "seconds": 2.7
+  },
+  {
+   "push_n": 2.0,
+   "controller": "PPO",
+   "outcome": "tipped over in flight",
+   "max_tilt_deg": 60.1,
+   "seconds": 1.9
+  }
+ ]
+}
