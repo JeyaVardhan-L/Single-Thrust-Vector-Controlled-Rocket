@@ -1,12 +1,14 @@
-"""Check the C flight controller against the Python one, in two steps.
+"""Check the C flight controller against the Python one, in three steps.
 
 1. Recorded inputs. A Python PID episode is run and every sensor sample the estimator receives is
    recorded. The C code is fed the same samples and asked for a command at the same instants.
-   The commands must agree within TOLERANCE. These bounds were set from the actuator resolution
-   before the comparison was run: one microsecond of servo pulse moves the gimbal 0.05 deg
-   (8.7e-4 rad; 10 us per servo degree through the 2:1 gear, firmware/lib/tvc_core/mixers.h), and
-   one count of the 12-bit ESC output is about 0.016 N near hover. A difference ten times smaller
-   than that cannot change what the hardware does.
+   The commands must agree within TOLERANCE. The bounds come from the actuator resolution, not
+   from the differences measured. (A first trial, recorded_check on seed 0 of each scenario, ran
+   before they were written down; its worst gimbal difference was 1.2e-5 rad.) One microsecond of
+   servo pulse moves the gimbal 0.05 deg (8.7e-4 rad: 10 us per servo degree through the 2:1 gear,
+   firmware/lib/tvc_core/mixers.h). One count of the 12-bit ESC output (0.61 us) is about 0.010 N
+   per motor near hover, on the assumed thrust curve in firmware/lib/tvc_c/tvc_board.c. A
+   difference ten times smaller than either cannot change what the hardware does.
 2. Software in the loop. The C code runs as the estimator and controller of complete simulated
    episodes on the frozen held-out seeds (docs/evaluation.md), and its outcomes are compared with
    the Python PID rows already in results/test/episodes.csv. Float rounding differs, so an
