@@ -10,7 +10,8 @@
  *  - arm tilt 10 deg, abort tilt 35 deg, link timeout 250 ms: the existing firmware
  *    (firmware/lib/tvc_core/flight_state.h FlightConfig, firmware/rocket/src/main.cpp RC_TIMEOUT_MS).
  *  - gyro 2000 deg/s and accel 16 g: ICM-42688-P full-scale ranges (datasheet). A reading at full
- *    scale is clipped, so the true value is unknown.
+ *    scale is clipped, so the true value is unknown. The thresholds sit 1 % inside, because the
+ *    largest raw count scales to just under full scale and the gyro offset shifts it further.
  *  - IMU 10 ms (5 samples at 500 Hz), fix 100 ms (5 fixes at 50 Hz), loop 20 ms (2 control periods),
  *    stuck 50 identical samples (0.1 s), arm hold 0.5 s: assumed. Each one tolerates a single
  *    late sample and trips well before the vehicle can drift far: at the 2 rad/s tilt-rate limit,
@@ -19,8 +20,8 @@ void tvc_safety_default_config(tvc_safety_config *c, float gimbal_limit, float t
   memset(c, 0, sizeof *c);
   c->arm_max_tilt = 10.f * DEG;
   c->abort_tilt = 35.f * DEG;
-  c->gyro_max = 2000.f * DEG;
-  c->accel_max = 16.f * 9.80665f;
+  c->gyro_max = 0.99f * 2000.f * DEG;
+  c->accel_max = 0.99f * 16.f * 9.80665f;
   c->gimbal_limit = gimbal_limit;
   c->thrust_max = thrust_max;
   c->imu_timeout_us = 10000u;
@@ -81,6 +82,9 @@ tvc_mode tvc_safety_step(tvc_safety *s, const tvc_safety_inputs *in, const tvc_c
                          uint32_t now_us) {
   const tvc_safety_config *c = &s->c;
   const int pin_out = !in->rbf_inserted;
+  const int link_up = in->have_link && (uint32_t)(now_us - in->link_us) <= c->link_timeout_us;
+  const int cmd_finite =
+      isfinite(ctrl->gimbal[0]) && isfinite(ctrl->gimbal[1]) && isfinite(ctrl->thrust) && isfinite(ctrl->diff);
 
   /* Health checks that run every period, in every mode. */
   if (s->have_tick && (uint32_t)(now_us - s->tick_us) > c->loop_timeout_us) s->faults |= TVC_FAULT_LOOP;
@@ -88,18 +92,17 @@ tvc_mode tvc_safety_step(tvc_safety *s, const tvc_safety_inputs *in, const tvc_c
   s->have_tick = 1;
   if (!fresh(s->have_imu, s->imu_us, now_us, c->imu_timeout_us)) s->faults |= TVC_FAULT_IMU_STALE;
   if (c->require_fix && !fresh(s->have_fix, s->fix_us, now_us, c->fix_timeout_us)) s->faults |= TVC_FAULT_FIX_STALE;
-  if ((uint32_t)(now_us - in->link_us) > c->link_timeout_us) s->faults |= TVC_FAULT_LINK;
+  if (!link_up) s->faults |= TVC_FAULT_LINK;
   if (s->mode == TVC_FLIGHT) {
     if (!(in->tilt <= c->abort_tilt)) s->faults |= TVC_FAULT_TILT; /* NaN counts as over */
-    if (!(isfinite(ctrl->gimbal[0]) && isfinite(ctrl->gimbal[1]) && isfinite(ctrl->thrust) && isfinite(ctrl->diff)))
-      s->faults |= TVC_FAULT_CMD;
+    if (!cmd_finite) s->faults |= TVC_FAULT_CMD;
   }
 
   if (!in->arm_switch) {
     /* The kill switch: off from any mode, and the only way to clear latched faults. */
     s->mode = TVC_SAFE;
     s->faults = 0;
-    s->seen_switch_off = 1;
+    if (link_up) s->seen_switch_off = 1;
     s->arm_timing = 0;
     /* Stale data is a fault again on the next period if it is still stale. */
   } else {
@@ -122,7 +125,12 @@ tvc_mode tvc_safety_step(tvc_safety *s, const tvc_safety_inputs *in, const tvc_c
       case TVC_ARMED:
         if (in->rbf_inserted) s->mode = TVC_SAFE;
         else if (s->faults) s->mode = TVC_ABORT;
-        else if (in->launch) s->mode = TVC_FLIGHT;
+        else if (in->launch) {
+          /* The checks FLIGHT makes apply on the way in too, so that no period drives a tipped vehicle. */
+          if (!(in->tilt <= c->abort_tilt)) s->faults |= TVC_FAULT_TILT;
+          if (!cmd_finite) s->faults |= TVC_FAULT_CMD;
+          s->mode = s->faults ? TVC_ABORT : TVC_FLIGHT;
+        }
         break;
       case TVC_FLIGHT:
         if (s->faults) s->mode = TVC_ABORT;

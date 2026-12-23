@@ -58,7 +58,10 @@ static tvc_mode period(bench *b, const tvc_cmd *ctrl) {
     }
     if (++b->slot % 10u == 0u && b->fix_on) tvc_safety_fix(&b->s, b->t);
   }
-  if (b->link_on) b->in.link_us = b->t;
+  if (b->link_on) {
+    b->in.link_us = b->t;
+    b->in.have_link = 1;
+  }
   b->mode = tvc_safety_step(&b->s, &b->in, ctrl, &b->out, b->t);
   return b->mode;
 }
@@ -280,6 +283,49 @@ static void test_sensor_faults(void) {
   CHECK(b.mode == TVC_ABORT && (b.s.faults & TVC_FAULT_LINK), "link loss over 250 ms aborts");
 }
 
+static void test_arming_needs_the_radio(void) {
+  bench b;
+  printf("safety: arming before and after the first radio frame\n");
+  bench_init(&b, 0u);
+  b.link_on = 0; /* no frame yet: the radio switch reads off whatever its position is */
+  b.in.rbf_inserted = 0;
+  run_for(&b, 1.f);
+  b.link_on = 1;
+  b.in.arm_switch = 1; /* the first frames say the switch was on all along */
+  run_for(&b, 1.f);
+  CHECK(b.mode == TVC_SAFE, "a switch not seen off over the link does not arm");
+  b.in.arm_switch = 0;
+  run_for(&b, 0.1f);
+  b.in.arm_switch = 1;
+  run_for(&b, 1.f);
+  CHECK(b.mode == TVC_ARMED, "cycling the switch with the link up arms");
+
+  bench_init(&b, 0u);
+  b.in.rbf_inserted = 0;
+  run_for(&b, 0.1f);
+  b.in.arm_switch = 1;
+  run_for(&b, 1.f);
+  b.in.tilt = 50.f * DEG;
+  b.in.launch = 1;
+  period(&b, &HOVER);
+  CHECK(b.mode == TVC_ABORT && motors_off(&b.out), "launch while tipped over never starts the motors");
+}
+
+static void test_clipped_readings(void) {
+  bench b;
+  const float zero[3] = {0.f, 0.f, 0.f}, up[3] = {0.f, 0.f, 9.81f};
+  /* The largest count the ICM-42688-P can report, scaled as firmware/lib/tvc_hal/icm42688.h does. */
+  const float accel_top[3] = {0.f, 0.f, 32767.f / 2048.f * 9.80665f};
+  const float gyro_top[3] = {32767.f / 16.4f * DEG, 0.f, 0.f};
+  printf("safety: clipped readings\n");
+  bench_init(&b, 0u);
+  tvc_safety_imu(&b.s, zero, accel_top, 0u);
+  CHECK(b.s.faults & TVC_FAULT_IMU_RANGE, "the accelerometer's largest count is a range fault");
+  bench_init(&b, 0u);
+  tvc_safety_imu(&b.s, gyro_top, up, 0u);
+  CHECK(b.s.faults & TVC_FAULT_IMU_RANGE, "the gyro's largest count is a range fault");
+}
+
 static void test_command_checks(void) {
   bench b;
   tvc_cmd wild = {{0.5f, -0.5f}, 40.f, 30.f}, nan_cmd = {{0.f, 0.f}, NAN, 0.f};
@@ -301,6 +347,8 @@ int main(void) {
   test_tilt_cutoff();
   test_watchdog();
   test_sensor_faults();
+  test_arming_needs_the_radio();
+  test_clipped_readings();
   test_command_checks();
   printf("%d checks, %d failed\n", g_run, g_fail);
   return g_fail ? 1 : 0;

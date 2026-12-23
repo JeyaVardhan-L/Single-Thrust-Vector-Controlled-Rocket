@@ -43,6 +43,7 @@ static tvc_ctrl ctrl;
 static tvc_safety safety;
 static tvc_board_config board;
 static float gyroOffset[3] = {0.f, 0.f, 0.f};
+static bool haveLink = false;
 static uint32_t lastImuUs = 0, lastLinkUs = 0, nImu = 0, lastControlUs = 0, worstGapUs = 0;
 static tvc_mode mode = TVC_SAFE;
 
@@ -120,7 +121,10 @@ void loop() {
 
   // Stamp frames with `now`: a later micros() would be ahead of the supervisor's clock and, unsigned,
   // would read as a link lost 71 minutes ago.
-  while (Serial1.available()) if (crsf.feed(Serial1.read())) lastLinkUs = now;
+  while (Serial1.available())
+    if (crsf.feed(Serial1.read())) { lastLinkUs = now; haveLink = true; }
+  // Forget a dead link, so that it cannot look fresh again when the 32-bit timer wraps.
+  if (haveLink && (uint32_t)(now - lastLinkUs) > safety.c.link_timeout_us) haveLink = false;
 
   float gyro[3], accel[3];
   readImu(gyro, accel);
@@ -140,6 +144,7 @@ void loop() {
   in.arm_switch = digitalRead(PIN_ARM_SWITCH) == LOW && crsf.us(CH_ARM) > 1700.f;  // both switches on
   in.rbf_inserted = digitalRead(PIN_RBF) == LOW;
   in.launch = throttle > LAUNCH_THROTTLE;
+  in.have_link = haveLink;
   in.link_us = lastLinkUs;
   in.tilt = tvc_tilt_angle(&ctrl);
   const tvc_mode prev = mode;

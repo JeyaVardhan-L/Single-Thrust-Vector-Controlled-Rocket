@@ -196,6 +196,22 @@ int main(int argc, char** argv) {
     sim.radioArm = false;
     run(0.05f);
     EXPECT(mode == TVC_SAFE && motorsOff());
+  } else if (is("radio_switch_on_at_boot")) {
+    sim.radioArm = true;
+    boot();
+    run(3.f);
+    EXPECT(mode == TVC_SAFE);
+    sim.throttle = 0.5f;
+    run(1.f);
+    EXPECT(motorsOff());
+  } else if (is("radio_connects_late_with_switch_on")) {
+    sim.radioOn = false;
+    sim.radioArm = true;
+    boot();
+    run(2.f);
+    sim.radioOn = true;
+    run(3.f);
+    EXPECT(mode == TVC_SAFE && motorsOff());
   } else if (is("radio_lost_in_flight")) {
     boot();
     launch();
@@ -203,6 +219,27 @@ int main(int argc, char** argv) {
     run(0.3f);
     EXPECT(mode == TVC_ABORT && motorsOff() && (safety.faults & TVC_FAULT_LINK));
     EXPECT(g_servoUs[0] == 1500 && g_servoUs[1] == 1500);
+  } else if (is("launch_while_tipped_over")) {
+    boot();
+    arm();
+    sim.gyroDps = 50.f;
+    run(1.f);
+    sim.gyroDps = 0.f;
+    sim.tiltDeg = 50.f;
+    run(0.2f);
+    sim.throttle = 0.5f;
+    for (int i = 0; i < 200; ++i) {
+      run(0.002f);
+      if (!motorsOff()) break;
+    }
+    EXPECT(motorsOff());
+    EXPECT(mode == TVC_ABORT);
+  } else if (is("accelerometer_clips")) {
+    boot();
+    launch();
+    sim.clipAccel = true;
+    run(0.05f);
+    EXPECT(mode == TVC_ABORT && motorsOff() && (safety.faults & TVC_FAULT_IMU_RANGE));
   } else {
     std::printf("unknown scenario '%s'\n", s);
     return 2;

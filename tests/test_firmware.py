@@ -42,7 +42,9 @@ def bench_sim(tmp_path_factory):
     objs = []
     for src in sorted(cport.C_DIR.glob("*.c")):
         objs.append(out / f"{src.stem}.o")
-        subprocess.run([cport.compiler(), *cport.CFLAGS, "-I", str(cport.C_DIR), "-c", str(src), "-o", str(objs[-1])], check=True)
+        subprocess.run(
+            [cport.compiler(), *cport.CFLAGS, "-I", str(cport.C_DIR), "-c", str(src), "-o", str(objs[-1])], check=True
+        )
     inc = ["test/stubs", "lib/tvc_core", "lib/tvc_hal", "lib/tvc_c", "rocket/include"]
     cmd = [CXX, "-std=gnu++17", "-O1", "-Wall", "-Wextra", "-Werror"]
     cmd += [a for d in inc for a in ("-I", str(FW / d))]
@@ -55,6 +57,10 @@ def bench_sim(tmp_path_factory):
 SCENARIOS = {
     "fly_and_disarm": 0,
     "radio_lost_in_flight": 0,
+    "radio_switch_on_at_boot": 0,
+    "radio_connects_late_with_switch_on": 0,
+    "launch_while_tipped_over": 0,
+    "accelerometer_clips": 0,
 }
 
 

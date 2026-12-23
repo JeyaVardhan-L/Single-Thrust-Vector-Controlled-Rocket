@@ -69,6 +69,7 @@ class SafetyInputs(ct.Structure):
         ("arm_switch", ct.c_uint8),
         ("rbf_inserted", ct.c_uint8),
         ("launch", ct.c_uint8),
+        ("have_link", ct.c_uint8),
         ("link_us", ct.c_uint32),
         ("tilt", ct.c_float),
     ]
@@ -208,7 +209,7 @@ class Supervisor:
         lib_.tvc_safety_default_config(ct.byref(cfg), gimbal_limit, thrust_max)
         lib_.tvc_safety_init(self.buf, ct.byref(cfg))
         self.imu_us, self.ctrl_us = round(imu_dt * 1e6), round(control_dt * 1e6)
-        self.inputs = SafetyInputs(arm_switch=0, rbf_inserted=1, launch=0, link_us=0, tilt=0.0)
+        self.inputs = SafetyInputs(arm_switch=0, rbf_inserted=1, launch=0, have_link=1, link_us=0, tilt=0.0)
         self.mode, self.events = "SAFE", []
         self._preroll()
         self.n_imu = self.n_ctrl = 0
