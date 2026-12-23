@@ -1,4 +1,4 @@
-# Phase 2 results: PID and LQR on the held-out seeds
+# Results on the held-out seeds: PID, LQR and PPO
 
 Protocol: [docs/evaluation.md](../../docs/evaluation.md). 200 held-out episodes (seeds 100000 to 100199) per
 controller per scenario, 2800 in all. Gains and weights were tuned only on tuning seeds 0 to 39
@@ -13,19 +13,55 @@ uv run python -m tvcsim.plot_episode sensor_noise 100004 --out results/test/exam
 uv run python -m tvcsim.stability                 # linear servo-lag limit of the PID cascade
 ```
 
+Phase 4 added the learned controller (PPO-dr-s1, picked on tuning seeds by `tvcsim/rl/select.py`, see
+[results/ppo](../ppo/summary.md)) and reran all three on the same frozen protocol. The PID and LQR rows of
+`episodes.csv` are byte-identical to the Phase 2 run.
+
+```bash
+uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO   # ≈ 9 min on 10 cores
+uv run python -m tvcsim.stats                                              # paired.md, paired.json
+uv run python -m tvcsim.plot_episode wind 100001 --controllers PID LQR PPO --out results/test/example_ppo_wind_100001.png
+uv run python -m tvcsim.plot_episode mass_error 100000 --controllers PID LQR PPO --out results/test/example_ppo_mass_error_100000.png
+uv run python -m tvcsim.plot_episode push 100000 --controllers PID LQR PPO --out results/test/example_ppo_push_100000.png
+```
+
 ## Success rate
 
-| Scenario | PID | LQR |
-|---|---|---|
-| nominal | 100.0 % [98.1, 100] | 100.0 % [98.1, 100] |
-| initial_tilt | 99.5 % [97.2, 99.9] | 87.5 % [82.2, 91.4] |
-| push | 48.5 % [41.7, 55.4] | 26.5 % [20.9, 33.0] |
-| wind | 83.5 % [77.7, 88.0] | 79.0 % [72.8, 84.1] |
-| sensor_noise | 97.5 % [94.3, 98.9] | 86.5 % [81.1, 90.6] |
-| slow_servo | 91.5 % [86.8, 94.6] | 100.0 % [98.1, 100] |
-| mass_error | 100.0 % [98.1, 100] | 100.0 % [98.1, 100] |
+| Scenario | PID | LQR | PPO |
+|---|---|---|---|
+| nominal | 100.0 % [98.1, 100] | 100.0 % [98.1, 100] | 100.0 % [98.1, 100] |
+| initial_tilt | 99.5 % [97.2, 99.9] | 87.5 % [82.2, 91.4] | 79.0 % [72.8, 84.1] |
+| push | 48.5 % [41.7, 55.4] | 26.5 % [20.9, 33.0] | 24.5 % [19.1, 30.9] |
+| wind | 83.5 % [77.7, 88.0] | 79.0 % [72.8, 84.1] | 23.0 % [17.7, 29.3] |
+| sensor_noise | 97.5 % [94.3, 98.9] | 86.5 % [81.1, 90.6] | 75.0 % [68.6, 80.5] |
+| slow_servo | 91.5 % [86.8, 94.6] | 100.0 % [98.1, 100] | 93.5 % [89.2, 96.2] |
+| mass_error | 100.0 % [98.1, 100] | 100.0 % [98.1, 100] | 79.0 % [72.8, 84.1] |
+| **all 1400** | **88.6 % [86.9, 90.2]** | **82.8 % [80.7, 84.7]** | **67.7 % [65.2, 70.1]** |
 
-95 % Wilson intervals in brackets. Full metrics: [table.md](table.md). Success against disturbance size:
+95 % Wilson intervals in brackets. Paired differences on the same cases, with exact McNemar tests and Holm
+correction: [paired.md](paired.md). PPO is worse than PID in every disturbed scenario except slow servo
+(+2.0 points, interval −2.5 to +6.5, p = 0.5), and worse than LQR except on pushes (−2.0, −6.0 to +2.0) where the
+two are not distinguishable.
+
+## Where PPO fails
+
+PPO lands all 200 nominal cases, but its median hold position error is 0.37 m RMS (PID 0.03 m,
+[table.md](table.md)) and its median landing error is 0.40 m, close to the 0.5 m limit. Any disturbance that
+adds an offset pushes it over: "landed off target" is its main failure for initial tilt (36), sensor noise (34),
+mass error (42) and wind (66).
+
+![PPO stays offset with a mass error](example_ppo_mass_error_100000.png)
+
+In wind it also hovers: in [this case](example_ppo_wind_100001.png) it stops descending at about 0.4 m and holds
+there until the 14 s limit, while PID and LQR land at 8 s. The pilot runs showed the same habit (hover rather than
+risk a bad landing, `tvcsim/rl/reward.py`); the final reward reduced it but did not remove it under wind.
+
+On pushes it is no worse than LQR; in [push seed 100000](example_ppo_push_100000.png) it recovers where LQR tips
+over.
+
+## Phase 2: PID and LQR
+
+Full metrics: [table.md](table.md). Success against disturbance size:
 [breakdown.md](breakdown.md).
 
 ![success rate per scenario](success.png)

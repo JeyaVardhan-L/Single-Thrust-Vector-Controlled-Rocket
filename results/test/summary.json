@@ -8,7 +8,8 @@
   "episodes_per_cell": 200,
   "controllers": [
    "PID",
-   "LQR"
+   "LQR",
+   "PPO"
   ],
   "scenarios": [
    "nominal",
@@ -64,6 +65,27 @@
    "failures": {}
   },
   {
+   "scenario": "nominal",
+   "controller": "PPO",
+   "n": 200,
+   "success": 1.0,
+   "ci_lo": 0.9811539940816791,
+   "ci_hi": 1.0,
+   "max_tilt_deg": 4.188060370001738,
+   "hold_tilt_rms_deg": 2.2765122080543088,
+   "hold_pos_rms": 0.3662012573703881,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.3360954492665176,
+   "touchdown_vh": 0.10171082039537024,
+   "touchdown_tilt_deg": 0.579962988639594,
+   "landing_error": 0.3962808459509745,
+   "gimbal_rms_deg": 0.988654449465786,
+   "thrust_rms": 0.5846352870197069,
+   "saturation_frac": 0.0,
+   "recovered_frac": 0.0,
+   "failures": {}
+  },
+  {
    "scenario": "initial_tilt",
    "controller": "LQR",
    "n": 200,
@@ -108,6 +130,31 @@
    "recovered_frac": 0.88,
    "failures": {
     "tilt over 30 deg in flight": 1
+   }
+  },
+  {
+   "scenario": "initial_tilt",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.79,
+   "ci_lo": 0.7283526118460081,
+   "ci_hi": 0.8407167047213658,
+   "max_tilt_deg": 20.128052619065627,
+   "hold_tilt_rms_deg": 6.905181532389875,
+   "hold_pos_rms": 0.5152300520266552,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.32546615274701074,
+   "touchdown_vh": 0.09305068026560268,
+   "touchdown_tilt_deg": 0.6833085344756282,
+   "landing_error": 0.4061031973634134,
+   "gimbal_rms_deg": 1.57204255015197,
+   "thrust_rms": 1.0105853063244,
+   "saturation_frac": 0.03423127566855817,
+   "recovered_frac": 0.0,
+   "failures": {
+    "landed off target": 36,
+    "ground contact during hold": 2,
+    "tilt over 30 deg in flight": 4
    }
   },
   {
@@ -156,6 +203,32 @@
    "failures": {
     "tilt over 30 deg in flight": 81,
     "tipped over in flight": 22
+   }
+  },
+  {
+   "scenario": "push",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.245,
+   "ci_lo": 0.19056777914685893,
+   "ci_hi": 0.3090436838714848,
+   "max_tilt_deg": 49.06071192104086,
+   "hold_tilt_rms_deg": 15.624368301493398,
+   "hold_pos_rms": 0.5610752611241719,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.35668480447972023,
+   "touchdown_vh": 0.27491079858454,
+   "touchdown_tilt_deg": 2.045186773532428,
+   "landing_error": 0.47038652521737667,
+   "gimbal_rms_deg": 2.8416714868866872,
+   "thrust_rms": 1.8899544456826476,
+   "saturation_frac": 0.20418848167539266,
+   "recovered_frac": 0.0,
+   "failures": {
+    "tipped over in flight": 71,
+    "tilt over 30 deg in flight": 18,
+    "ground contact during hold": 48,
+    "landed off target": 14
    }
   },
   {
@@ -210,6 +283,35 @@
    }
   },
   {
+   "scenario": "wind",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.23,
+   "ci_lo": 0.1770925624139232,
+   "ci_hi": 0.2930842807819702,
+   "max_tilt_deg": 8.623455500758547,
+   "hold_tilt_rms_deg": 4.826206597972982,
+   "hold_pos_rms": 0.6392633753982984,
+   "recovery_time": 4.65,
+   "touchdown_vz": 0.2913334745086458,
+   "touchdown_vh": 0.2480511246046715,
+   "touchdown_tilt_deg": 3.0762765605220057,
+   "landing_error": 0.8538283180598312,
+   "gimbal_rms_deg": 1.5724264326911401,
+   "thrust_rms": 0.5716999705184576,
+   "saturation_frac": 0.0,
+   "recovered_frac": 0.005,
+   "failures": {
+    "no touchdown before time limit": 37,
+    "ground contact during hold": 6,
+    "landed off target": 66,
+    "sideways touchdown": 36,
+    "tipped over in flight": 5,
+    "hard touchdown": 2,
+    "tilted touchdown": 2
+   }
+  },
+  {
    "scenario": "sensor_noise",
    "controller": "LQR",
    "n": 200,
@@ -254,6 +356,31 @@
    "recovered_frac": 0.565,
    "failures": {
     "sideways touchdown": 5
+   }
+  },
+  {
+   "scenario": "sensor_noise",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.75,
+   "ci_lo": 0.6856577652038048,
+   "ci_hi": 0.8049192318370347,
+   "max_tilt_deg": 4.985077201643893,
+   "hold_tilt_rms_deg": 2.68429408667804,
+   "hold_pos_rms": 0.37955913239856887,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.36763143725729985,
+   "touchdown_vh": 0.17205725242868503,
+   "touchdown_tilt_deg": 1.57204767241708,
+   "landing_error": 0.4204509816558264,
+   "gimbal_rms_deg": 1.5462331666196354,
+   "thrust_rms": 1.188118304519279,
+   "saturation_frac": 0.0,
+   "recovered_frac": 0.0,
+   "failures": {
+    "sideways touchdown": 13,
+    "hard touchdown": 3,
+    "landed off target": 34
    }
   },
   {
@@ -303,6 +430,30 @@
    }
   },
   {
+   "scenario": "slow_servo",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.935,
+   "ci_lo": 0.8919799625008207,
+   "ci_hi": 0.9616240123502404,
+   "max_tilt_deg": 4.997339617999904,
+   "hold_tilt_rms_deg": 2.7875988008426784,
+   "hold_pos_rms": 0.35908619993546925,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.34459963142517425,
+   "touchdown_vh": 0.09329031424123893,
+   "touchdown_tilt_deg": 1.1297353002147408,
+   "landing_error": 0.39820906804564693,
+   "gimbal_rms_deg": 3.6772728990493366,
+   "thrust_rms": 1.108375819704195,
+   "saturation_frac": 0.05682104800127524,
+   "recovered_frac": 0.0,
+   "failures": {
+    "hard touchdown": 11,
+    "sideways touchdown": 2
+   }
+  },
+  {
    "scenario": "mass_error",
    "controller": "LQR",
    "n": 200,
@@ -343,6 +494,29 @@
    "saturation_frac": 0.0037783435247091294,
    "recovered_frac": 0.905,
    "failures": {}
+  },
+  {
+   "scenario": "mass_error",
+   "controller": "PPO",
+   "n": 200,
+   "success": 0.79,
+   "ci_lo": 0.7283526118460081,
+   "ci_hi": 0.8407167047213658,
+   "max_tilt_deg": 4.324652890390091,
+   "hold_tilt_rms_deg": 2.3860733425153504,
+   "hold_pos_rms": 0.38149880401259495,
+   "recovery_time": NaN,
+   "touchdown_vz": 0.33352945677026635,
+   "touchdown_vh": 0.1027621014777185,
+   "touchdown_tilt_deg": 0.5813442273029126,
+   "landing_error": 0.4158417230718208,
+   "gimbal_rms_deg": 1.017842618272736,
+   "thrust_rms": 1.1792936964020433,
+   "saturation_frac": 0.0,
+   "recovered_frac": 0.0,
+   "failures": {
+    "landed off target": 42
+   }
   }
  ]
 }
