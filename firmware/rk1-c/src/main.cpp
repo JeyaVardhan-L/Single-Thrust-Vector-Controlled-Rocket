@@ -118,7 +118,9 @@ void loop() {
   if ((uint32_t)(now - lastImuUs) < IMU_PERIOD_US) return;
   lastImuUs += IMU_PERIOD_US;
 
-  while (Serial1.available()) if (crsf.feed(Serial1.read())) lastLinkUs = micros();
+  // Stamp frames with `now`: a later micros() would be ahead of the supervisor's clock and, unsigned,
+  // would read as a link lost 71 minutes ago.
+  while (Serial1.available()) if (crsf.feed(Serial1.read())) lastLinkUs = now;
 
   float gyro[3], accel[3];
   readImu(gyro, accel);
