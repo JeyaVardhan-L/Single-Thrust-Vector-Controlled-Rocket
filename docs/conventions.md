@@ -18,6 +18,12 @@ The free joint's linear velocity is the CoM velocity in the **world** frame; its
 **Mapping to the firmware.** The firmware (`firmware/lib/tvc_core/ahrs.h`) uses aerospace FRD with body X along the nose and world NED (z down).
 The simulator's body z is the firmware's body X. Any controller ported back to the firmware has to be rotated accordingly; this is done once, in Phase 5.
 
+**Phase 5 mapping.** The C flight code (`firmware/lib/tvc_c`) works in the simulator's frames.
+`tvc_imu_frd_to_sim` turns an IMU sample in FRD axes into simulator axes with the cyclic permutation `sim = (frd_y, frd_z, frd_x)`.
+A cyclic permutation is a proper rotation, so handedness is kept; `firmware/test/tvc_board_tests.c` checks this.
+It also converts acceleration from g to m/s².
+The gimbal servo order and signs are not derived from this mapping: they are measured in the Gate A sign test and set in `tvc_servo_map`.
+
 ## Gimbal angles
 
 `δ = (δx, δy)`: rotation of the thrust direction about body x, then about body y.

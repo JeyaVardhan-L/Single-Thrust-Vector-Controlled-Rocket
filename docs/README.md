@@ -34,6 +34,8 @@ Read in this order the first time. Afterwards use it as a lookup.
 | 7 | [Test stand procedure](phase2-rocket/07-test-stand-procedure.md): static thrust, gimbal sweeps, closed loop on a rig, abort criteria |
 | 8 | [Flight test plan](phase2-rocket/08-flight-test-plan.md): from tethered hop to free flight |
 | + | [Printable parts](phase2-rocket/printable-parts.md): the rocket STL set and hardware counts |
+| + | [Bench test plan for the C flight code](bench-test.md): electronics only, servos only, then restrained low thrust |
+| + | [Controller choice](controller-choice.md): why the PID is the one ported to the flight computer |
 
 ## 3. Theory (short, practical)
 

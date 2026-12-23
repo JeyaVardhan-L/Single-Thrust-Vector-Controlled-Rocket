@@ -108,6 +108,23 @@ def _examples() -> list[dict]:
     return out
 
 
+def _flight_code() -> dict | None:
+    """The C port's agreement with Python and the supervisor's record (results/sil/summary.json)."""
+    sil = _json(REPO / "results" / "sil" / "summary.json")
+    if sil is None:
+        return None
+    rec, cl = sil["recorded"], sil["closed_loop"]
+    return {
+        "tolerance": sil["tolerance"],
+        "worst": {k: max(r[k] for r in rec) for k in sil["tolerance"]},
+        "recorded_episodes": len(rec),
+        "episodes": cl["episodes"],
+        "same_outcome": cl["same_outcome"],
+        "supervisor": cl["supervisor"],
+        "state_bytes": sil.get("state_bytes"),
+    }
+
+
 def build() -> dict:
     r = REPO / "results"
     data = {
@@ -121,6 +138,7 @@ def build() -> dict:
             "validation": "results/validation.json (uv run python -m tvcsim.validation)",
             "totals": "results/test/paired.json (uv run python -m tvcsim.stats)",
             "video": "media/push_side_by_side.json (MUJOCO_GL=egl uv run python -m tvcsim.video)",
+            "flight_code": "results/sil/summary.json (uv run python -m tvcsim.sil)",
         },
         "held_out": _cells(_json(r / "test" / "summary.json")),
         "tuning": _cells(_json(r / "ppo" / "tune" / "summary.json")),
@@ -134,6 +152,7 @@ def build() -> dict:
         "validation": _json(r / "validation.json"),
         "totals": (_json(r / "test" / "paired.json") or {}).get("totals"),
         "video": _json(REPO / "media" / "push_side_by_side.json"),
+        "flight_code": _flight_code(),
     }
     return _round(data)
 
