@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html web src vendor hardware assets docs media results _site/
-          rm -f _site/results/*/episodes.csv _site/results/ppo/*/seed*/model.zip
+          rm -f _site/results/*/episodes*.csv _site/results/ppo/*/seed*/model.zip
           mkdir -p _site/firmware/rocket-app
           cp -r firmware/rocket-app/web _site/firmware/rocket-app/
       - uses: actions/configure-pages@v5

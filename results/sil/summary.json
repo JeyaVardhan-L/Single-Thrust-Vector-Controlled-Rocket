@@ -817,5 +817,9 @@
    "landed_without": 1241,
    "landed_with": 1241
   }
+ },
+ "state_bytes": {
+  "tvc_ctrl": 336,
+  "tvc_safety": 104
  }
 }

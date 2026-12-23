@@ -366,6 +366,40 @@ function validation() {
   }
 }
 
+function flightCode() {
+  const f = data.flight_code;
+  const node = $('flight-code');
+  if (!f || !node) return;
+  const exp = (x) => x.toExponential(1);
+  const tiles = [
+    ['Gimbal', `${exp(f.worst.gimbal_rad)} rad`, `worst step over ${f.recorded_episodes} episodes; tolerance ${exp(f.tolerance.gimbal_rad)} rad, a ninth of one servo microsecond`],
+    ['Thrust', `${exp(f.worst.thrust_n)} N`, `worst step; tolerance ${exp(f.tolerance.thrust_n)} N`],
+    ['Closed loop', `${f.same_outcome} / ${f.episodes}`, 'held-out episodes with the same outcome as the Python PID'],
+  ];
+  if (f.state_bytes) tiles.push(['State', `${f.state_bytes.tvc_ctrl} + ${f.state_bytes.tvc_safety} bytes`, 'controller and supervisor, allocated statically']);
+  for (const [label, value, note] of tiles) {
+    const div = html('div', null, node);
+    html('span', label, div, 'mono');
+    html('b', value, div);
+    html('span', note, div, 'small');
+  }
+  const s = f.supervisor;
+  $('supervisor-caption').textContent = `Every command of the same ${s.episodes} episodes passed through the C supervisor. ` +
+    `It cut the motors in ${s.trips}. ` +
+    (s.false_trips.length ? `${s.false_trips.length} of those would have landed without it. ` : 'None of those would have landed without it. ') +
+    `Landed: ${s.landed_without} without the supervisor, ${s.landed_with} with it. ` +
+    `Cause of each cut: ${Object.entries(s.by_fault).map(([k, n]) => `${k} (${n})`).join(', ') || 'none'}.`;
+  const t = html('table', null, $('supervisor-table'));
+  const hr = html('tr', null, html('thead', null, t));
+  ['Scenario', 'Episodes where the motors were cut'].forEach((x) => html('th', x, hr));
+  const tb = html('tbody', null, t);
+  for (const [sc, n] of Object.entries(s.by_scenario)) {
+    const r = html('tr', null, tb);
+    html('td', SCEN_LABEL[sc] || sc, r);
+    html('td', String(n), r);
+  }
+}
+
 validation();
 totals();
 videoOutcomes();
@@ -375,4 +409,5 @@ stressCharts();
 curveCharts();
 inference();
 failures();
+flightCode();
 $('sources').textContent = 'Sources: ' + Object.values(data.sources).join('; ') + '.';

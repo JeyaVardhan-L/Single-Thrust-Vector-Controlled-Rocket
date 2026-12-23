@@ -6,7 +6,7 @@
 <script src="../web/theme.js"></script>
 <title>Simulation results · TVC rocket</title>
 <link rel="stylesheet" href="../web/style.css?v=5">
-<link rel="stylesheet" href="../web/results.css?v=2">
+<link rel="stylesheet" href="../web/results.css?v=3">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <script src="../web/site.js"></script>
 </head>
@@ -53,6 +53,12 @@
         <p>All three on the frozen held-out seeds, then pushed past their training ranges to see where each breaks. Inference cost measured on CPU.</p>
         <div class="links"><a class="btn" href="doc.html?p=docs/learn/phase-4.md">Phase 4 notes</a></div>
       </article>
+      <article class="phase reveal">
+        <span class="tag">Phase 5</span><h3>Towards hardware</h3>
+        <p>The PID, chosen on the Phase 4 evidence, rewritten in plain C for the Teensy: no dynamic memory, single precision, fixed periods. A safety supervisor keeps the motors off unless every check passes. A staged bench plan for the first powered tests.</p>
+        <p>Nothing has been flashed or powered: every check below ran on a PC.</p>
+        <div class="links"><a class="btn" href="doc.html?p=docs/controller-choice.md">Why PID</a><a class="btn" href="doc.html?p=docs/bench-test.md">Bench plan</a><a class="btn" href="doc.html?p=docs/learn/phase-5.md">Phase 5 notes</a></div>
+      </article>
     </div>
   </section>
 
@@ -93,6 +99,16 @@
   </section>
 
   <section>
+    <h2>The C flight code does what the Python did</h2>
+    <p class="lead">Left: the C port fed the sensor samples recorded from Python episodes, compared at every control step. The red lines are tolerances set from what the servo and ESC can resolve. Right: the C code flying whole held-out episodes in the simulator.</p>
+    <div class="tiles-row" id="flight-code"></div>
+    <figure class="media wide"><img src="../results/sil/agreement.png" alt="Left: worst per-step difference between the C and Python controllers for each of 70 episodes, all below the tolerance lines. Right: success per scenario for the Python and C versions, identical bars" loading="lazy"></figure>
+    <h3>Safety supervisor in the loop</h3>
+    <p class="lead" id="supervisor-caption"></p>
+    <div id="supervisor-table" class="tablewrap"></div>
+  </section>
+
+  <section>
     <h2>Failure cases</h2>
     <p class="lead">Traces of single held-out episodes, picked to show each failure mode. The analysis is in <a href="doc.html?p=results/test/README.md">results/test/README.md</a>.</p>
     <div class="gallery" id="failures"></div>
@@ -105,12 +121,13 @@ uv run pytest                                   # physics, estimator, controller
 uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO
 uv run python -m tvcsim.stress                  # breaking points
 MUJOCO_GL=egl uv run python -m tvcsim.video     # the side-by-side video
+uv run python -m tvcsim.sil                     # C port against Python, supervisor in the loop
 uv run python -m tvcsim.site_data               # the numbers on this page</code></pre>
     <p class="muted small" id="sources"></p>
   </section>
 </main>
 <div class="viz-tip" id="tip" role="status" hidden></div>
 <footer class="band footer"><div class="in"><small>Open build guide · MIT licence · <a href="../web/doc.html?p=docs/safety.md">Safety</a> · <a href="../web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
-<script type="module" src="../web/results.js?v=2"></script>
+<script type="module" src="../web/results.js?v=3"></script>
 </body>
 </html>

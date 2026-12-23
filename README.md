@@ -74,6 +74,7 @@ uv run python -m tvcsim.stats                                   # paired tests a
 uv run python -m tvcsim.stress                                  # breaking points, about 13 min
 uv run python -m tvcsim.inference                               # time and memory per control step
 MUJOCO_GL=egl uv run python -m tvcsim.video                     # the video (needs ffmpeg)
+uv run python -m tvcsim.sil                                     # C port against Python, about 5 min on 10 cores
 uv run python -m tvcsim.site_data                               # data for web/results.html
 ```
 
@@ -110,7 +111,25 @@ them.
 
 Background, written for a CS student, with derivations: [docs/learn/](docs/learn/).
 
-## What did not work
+## Towards the flight computer
+
+The PID is the controller chosen for RK-1's Teensy 4.1 ([why](docs/controller-choice.md)).
+It is ported to plain C in [`firmware/lib/tvc_c`](firmware/lib/tvc_c): the estimator, the cascaded PID, the roll damper, a safety supervisor and the board glue.
+There is no dynamic memory, and the state is 336 bytes for the controller plus 104 for the supervisor.
+`uv run python -m tvcsim.sil` checks it against the Python version ([results](results/sil/README.md)):
+
+- **Recorded inputs, 70 held-out episodes, every control step.**
+  - The worst gimbal difference was 9.7e-5 rad. The tolerance is 1e-4 rad, about a ninth of one servo microsecond.
+  - The worst thrust difference was 8.1e-5 N. The tolerance is 1e-3 N.
+- **In the loop with the simulator, 1400 held-out episodes.** All 1400 had the same outcome as the Python PID.
+- **With the safety supervisor in the loop.**
+  - It cut the motors in 96 episodes, all for tilt.
+  - None of those 96 would have landed without it.
+
+The bench program ([`firmware/rk1-c`](firmware/rk1-c)) has **not been built for the board or flashed**.
+It is type-checked on a PC against stub headers.
+The first powered tests follow [docs/bench-test.md](docs/bench-test.md): electronics only, then servos only, then restrained with thrust capped below the vehicle's weight.
+
 
 - **The first three reward functions.** Each pilot run found a loophole: drifting metres away where the reward was
   flat, and hovering until the time limit because that scored better than a bad landing. The final reward
@@ -133,6 +152,8 @@ Background, written for a CS student, with derivations: [docs/learn/](docs/learn
 - The benchmark ranges were chosen before any controller was tested. Different ranges would give different
   numbers. The stress sweeps show how each controller degrades past them.
 - Timings are Python on one laptop core. They rank the controllers but are not flight-computer numbers.
+- The C flight code has only run on a PC. It has not been built for the Teensy, which needs PlatformIO, and has no hardware watchdog yet.
+  Its thrust curve and servo directions are placeholders until the bench tests measure them.
 
 ## The rocket, and the experiments
 

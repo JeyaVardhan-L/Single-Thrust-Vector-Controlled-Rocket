@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tvcsim.cport import CLoop, run_episode_c
+from tvcsim.cport import CLoop, lib, run_episode_c
 from tvcsim.episode import ROLL_DAMPING, Flight
 from tvcsim.estimator import Estimator
 from tvcsim.evaluate import make_controller
@@ -325,6 +325,7 @@ def main() -> None:
                 "recorded_within_tolerance": passed,
                 "recorded": recorded,
                 "closed_loop": summary,
+                "state_bytes": {"tvc_ctrl": int(lib().tvc_ctrl_size()), "tvc_safety": int(lib().tvc_safety_size())},
             },
             indent=1,
         )
