@@ -111,7 +111,8 @@ class Flight:
         result = f.result(name)
     """
 
-    def __init__(self, case: Case, nominal: Vehicle, record: bool = False) -> None:
+    def __init__(self, case: Case, nominal: Vehicle, record: bool = False, make_estimator=Estimator) -> None:
+        # make_estimator(imu_dt, pos_noise_std, accel_noise_std) lets the C port (tvcsim.cport) stand in.
         self.case, self.nominal = case, nominal
         v_true = case.vehicle
         rng = np.random.default_rng([case.seed, 7])
@@ -125,7 +126,7 @@ class Flight:
 
         scfg = SensorConfig.from_vehicle(v_true, rng, case.noise_scale, case.bias_scale)
         self.imu, self.fix = Imu(scfg, rng), PositionFix(scfg, rng)
-        self.est = Estimator(1.0 / scfg.imu_rate, scfg.pos_noise_std[0], scfg.accel_noise_std)
+        self.est = make_estimator(1.0 / scfg.imu_rate, scfg.pos_noise_std[0], scfg.accel_noise_std)
         self.est.reset(pos=pos0, quat=q0, vel=case.vel0)
 
         self.imu_every = int(round(1.0 / (scfg.imu_rate * PHYSICS_DT)))

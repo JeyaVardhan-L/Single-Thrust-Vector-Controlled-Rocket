@@ -3,6 +3,7 @@
 ```
 lib/tvc_core/     portable C++17 (no Arduino): PID, AHRS, mixers, CRSF, flight state, phone flight modes
 lib/tvc_hal/      Teensy drivers: icm42688.h
+lib/tvc_c/        plain C99 port of the simulator's estimator + cascaded PID (docs/controller-choice.md)
 rocket/           PlatformIO project, RK-1 (Teensy 4.1)
 v1/  v2/          PlatformIO projects for those builds (ESP32)
 mech/             V3 to V7 mechanisms, one environment each (ESP32)
