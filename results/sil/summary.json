@@ -797,6 +797,25 @@
     "p99": 6.700060449182918e-05,
     "max": 0.0034166721749659956
    }
+  },
+  "supervisor": {
+   "episodes": 1400,
+   "trips": 96,
+   "by_fault": {
+    "tilt": 96
+   },
+   "by_scenario": {
+    "nominal": 0,
+    "initial_tilt": 0,
+    "push": 89,
+    "wind": 0,
+    "sensor_noise": 0,
+    "slow_servo": 7,
+    "mass_error": 0
+   },
+   "false_trips": [],
+   "landed_without": 1241,
+   "landed_with": 1241
   }
  }
 }

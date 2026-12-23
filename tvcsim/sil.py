@@ -11,6 +11,9 @@
    episodes on the frozen held-out seeds (docs/evaluation.md), and its outcomes are compared with
    the Python PID rows already in results/test/episodes.csv. Float rounding differs, so an
    episode close to a failure limit may land on the other side; each such episode is listed.
+3. Supervisor in the loop. The same episodes again, with every command passing through the C
+   safety supervisor (firmware/lib/tvc_c/tvc_safety.c). Counts how often it cuts the motors, why,
+   and whether it ever does so in an episode the controller would have landed (a false trip).
 
     python -m tvcsim.sil            # writes results/sil/
 """
@@ -106,12 +109,39 @@ def recorded_check(scenario: str, seed: int, vehicle=None) -> dict[str, float]:
     return {"scenario": scenario, "seed": seed, "steps": len(steps), **worst}
 
 
-def _sil_row(job: tuple[str, int]) -> dict:
-    scenario, seed = job
+def _sil_row(job: tuple[str, int, bool]) -> dict:
+    scenario, seed, safety = job
     v = load_vehicle()
-    row = asdict(run_episode_c(sample(scenario, seed, v), v))
+    loop = CLoop(v, safety=safety)
+    row = asdict(run_episode_c(sample(scenario, seed, v), v, loop))
     row.pop("trace")
+    if safety:
+        aborts = [e for e in loop.supervisor.events if e["mode"] == "ABORT"]
+        row["abort_t"] = aborts[0]["t"] if aborts else float("nan")
+        row["abort_faults"] = "+".join(aborts[0]["faults"]) if aborts else ""
     return row
+
+
+def supervisor_summary(sup_rows: list[dict], c_rows: list[dict]) -> dict:
+    landed = {(r["scenario"], r["seed"]): r["success"] for r in c_rows}
+    trips = [r for r in sup_rows if r["abort_faults"]]
+    by_fault: dict[str, int] = {}
+    for r in trips:
+        by_fault[r["abort_faults"]] = by_fault.get(r["abort_faults"], 0) + 1
+    false_trips = [
+        {"scenario": r["scenario"], "seed": r["seed"], "faults": r["abort_faults"], "t": r["abort_t"]}
+        for r in trips
+        if landed[(r["scenario"], r["seed"])]
+    ]
+    return {
+        "episodes": len(sup_rows),
+        "trips": len(trips),
+        "by_fault": by_fault,
+        "by_scenario": {sc: sum(r["scenario"] == sc for r in trips) for sc in SCENARIOS},
+        "false_trips": false_trips,
+        "landed_without": sum(landed.values()),
+        "landed_with": sum(r["success"] for r in sup_rows),
+    }
 
 
 def _python_rows() -> dict[tuple[str, int], dict]:
@@ -253,6 +283,22 @@ def write_readme(recorded: list[dict], summary: dict) -> str:
                 f"| {f['scenario']} | {f['seed']} | {f['python']} | {f['c']} | "
                 f"{f['max_tilt_python']:.2f} | {f['max_tilt_c']:.2f} |"
             )
+    sup = summary["supervisor"]
+    lines += [
+        "",
+        f"## Safety supervisor in the loop ({sup['episodes']} held-out episodes)",
+        "",
+        f"The supervisor cut the motors in {sup['trips']} episodes. In {len(sup['false_trips'])} of them the "
+        "controller "
+        "would have landed without it (false trips).",
+        f"Landed: {sup['landed_without']} without the supervisor, {sup['landed_with']} with it.",
+        "",
+        "| Cause of the cut | Episodes |",
+        "|---|---|",
+    ]
+    lines += [f"| {k} | {n} |" for k, n in sorted(sup["by_fault"].items())]
+    lines += ["", "| Scenario | Cuts |", "|---|---|"]
+    lines += [f"| {sc} | {n} |" for sc, n in sup["by_scenario"].items()]
     return "\n".join(lines) + "\n"
 
 
@@ -261,10 +307,12 @@ def main() -> None:
     v = load_vehicle()
     recorded = [recorded_check(sc, s, v) for sc in SCENARIOS for s in RECORDED_SEEDS]
     workers = max(1, (os.cpu_count() or 4) - 2)
-    jobs = [(sc, s) for sc in SCENARIOS for s in HELD_OUT]
+    jobs = [(sc, s, False) for sc in SCENARIOS for s in HELD_OUT]
     with ProcessPoolExecutor(workers) as ex:
         c_rows = list(ex.map(_sil_row, jobs, chunksize=8))
+        sup_rows = list(ex.map(_sil_row, [(sc, s, True) for sc, s, _ in jobs], chunksize=8))
     summary = compare(c_rows, _python_rows())
+    summary["supervisor"] = supervisor_summary(sup_rows, c_rows)
     passed = all(r[k] <= TOLERANCE[k] for r in recorded for k in TOLERANCE)
     (OUT / "summary.json").write_text(
         json.dumps(
@@ -283,6 +331,10 @@ def main() -> None:
         w = csv.DictWriter(fh, fieldnames=list(c_rows[0]))
         w.writeheader()
         w.writerows(c_rows)
+    with open(OUT / "episodes_c_supervised.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(sup_rows[0]))
+        w.writeheader()
+        w.writerows(sup_rows)
     (OUT / "README.md").write_text(write_readme(recorded, summary))
     plot(recorded, summary, OUT / "agreement.png")
     print((OUT / "README.md").read_text())

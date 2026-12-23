@@ -32,7 +32,6 @@ REPO = Path(__file__).resolve().parents[1]
 C_DIR = REPO / "firmware" / "lib" / "tvc_c"
 HEADER = C_DIR / "tvc_params.h"
 BUILD = REPO / "build" / "cport"
-SOURCES = ("tvc_ctrl.c",)
 CFLAGS = ["-std=c99", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-Wdouble-promotion", "-Wshadow"]
 
 FIELDS = (
@@ -51,6 +50,32 @@ class Config(ct.Structure):
 
 class Cmd(ct.Structure):
     _fields_ = [("gimbal", ct.c_float * 2), ("thrust", ct.c_float), ("diff", ct.c_float)]
+
+
+class SafetyConfig(ct.Structure):
+    _fields_ = [
+        *[(f, ct.c_float) for f in "arm_max_tilt abort_tilt gyro_max accel_max gimbal_limit thrust_max".split()],
+        *[
+            (f, ct.c_uint32)
+            for f in "imu_timeout_us fix_timeout_us link_timeout_us loop_timeout_us arm_hold_us".split()
+        ],
+        ("stuck_samples", ct.c_uint16),
+        ("require_fix", ct.c_uint8),
+    ]
+
+
+class SafetyInputs(ct.Structure):
+    _fields_ = [
+        ("arm_switch", ct.c_uint8),
+        ("rbf_inserted", ct.c_uint8),
+        ("launch", ct.c_uint8),
+        ("link_us", ct.c_uint32),
+        ("tilt", ct.c_float),
+    ]
+
+
+MODES = ("SAFE", "ARMED", "FLIGHT", "ABORT")
+FAULTS = ("imu_stale", "imu_range", "imu_stuck", "fix_stale", "link", "loop", "tilt", "cmd")
 
 
 def _estimator_defaults() -> dict[str, float]:
@@ -121,8 +146,8 @@ def compiler() -> str:
 @cache
 def build() -> Path:
     """Compile the C sources into a shared library, reusing it while the sources are unchanged."""
-    srcs = [C_DIR / s for s in SOURCES]
-    digest = hashlib.sha256(b"".join(p.read_bytes() for p in [*srcs, C_DIR / "tvc_ctrl.h"]) + str(CFLAGS).encode())
+    srcs = sorted(C_DIR.glob("*.c"))
+    digest = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(C_DIR.glob("*.[ch]"))) + str(CFLAGS).encode())
     out = BUILD / f"libtvc_{digest.hexdigest()[:12]}.so"
     if not out.exists():
         BUILD.mkdir(parents=True, exist_ok=True)
@@ -144,6 +169,15 @@ def lib() -> ct.CDLL:
     so.tvc_tilt_angle.argtypes = [ct.c_void_p]
     so.tvc_tilt_angle.restype = ct.c_float
     so.tvc_ctrl_size.restype = ct.c_size_t
+    so.tvc_reset_pid.argtypes = [ct.c_void_p]
+    so.tvc_control_attitude.argtypes = [ct.c_void_p, f3, ct.c_float, ct.POINTER(Cmd)]
+    so.tvc_safety_size.restype = ct.c_size_t
+    so.tvc_safety_default_config.argtypes = [ct.POINTER(SafetyConfig), ct.c_float, ct.c_float]
+    so.tvc_safety_init.argtypes = [ct.c_void_p, ct.POINTER(SafetyConfig)]
+    so.tvc_safety_imu.argtypes = [ct.c_void_p, f3, f3, ct.c_uint32]
+    so.tvc_safety_fix.argtypes = [ct.c_void_p, ct.c_uint32]
+    so.tvc_safety_step.argtypes = [ct.c_void_p, ct.POINTER(SafetyInputs), ct.POINTER(Cmd), ct.POINTER(Cmd), ct.c_uint32]
+    so.tvc_safety_step.restype = ct.c_int
     return so
 
 
@@ -156,21 +190,96 @@ def _f32(x) -> ct.Array:
 STATE_BYTES = 1024
 
 
+class Supervisor:
+    """The C safety supervisor on the simulator's clock, fed the same samples as the estimator.
+
+    An episode starts in hover, so before it starts the supervisor goes through the operator's
+    arming sequence on synthetic still-on-the-pad samples (PREROLL_US), and is put in FLIGHT by
+    the launch request on the last pre-roll period. The episode then runs from t = PREROLL_US.
+    """
+
+    PREROLL_US = 1_000_000
+
+    def __init__(self, lib_: ct.CDLL, gimbal_limit: float, thrust_max: float, imu_dt: float, control_dt: float):
+        self.lib = lib_
+        assert lib_.tvc_safety_size() <= STATE_BYTES
+        self.buf = ct.create_string_buffer(STATE_BYTES)
+        cfg = SafetyConfig()
+        lib_.tvc_safety_default_config(ct.byref(cfg), gimbal_limit, thrust_max)
+        lib_.tvc_safety_init(self.buf, ct.byref(cfg))
+        self.imu_us, self.ctrl_us = round(imu_dt * 1e6), round(control_dt * 1e6)
+        self.inputs = SafetyInputs(arm_switch=0, rbf_inserted=1, launch=0, link_us=0, tilt=0.0)
+        self.mode, self.events = "SAFE", []
+        self._preroll()
+        self.n_imu = self.n_ctrl = 0
+
+    def _preroll(self) -> None:
+        t, n, out = 0, 0, Cmd()
+        while t < self.PREROLL_US:
+            for _ in range(self.ctrl_us // self.imu_us):
+                t += self.imu_us
+                n += 1
+                g = 1e-3 * np.array([np.sin(n), np.cos(1.3 * n), np.sin(0.7 * n)])
+                a = np.array([1e-2 * np.cos(n), 1e-2 * np.sin(1.1 * n), 9.81])
+                self.lib.tvc_safety_imu(self.buf, _f32(g), _f32(a), t)
+                if n % 10 == 0:
+                    self.lib.tvc_safety_fix(self.buf, t)
+            self.inputs.link_us = t
+            if t > 100_000:
+                self.inputs.arm_switch, self.inputs.rbf_inserted = 1, 0
+            self.inputs.launch = int(t >= self.PREROLL_US)
+            mode = MODES[self.lib.tvc_safety_step(self.buf, ct.byref(self.inputs), ct.byref(Cmd()), ct.byref(out), t)]
+        assert mode == "FLIGHT", mode
+        self.mode = mode
+
+    def imu(self, gyro, accel) -> None:
+        self.lib.tvc_safety_imu(self.buf, _f32(gyro), _f32(accel), self.PREROLL_US + self.n_imu * self.imu_us)
+        self.n_imu += 1
+
+    def fix(self) -> None:
+        # Flight takes a fix every 20 ms, on an IMU instant; the IMU sample at that instant came first.
+        self.lib.tvc_safety_fix(self.buf, self.PREROLL_US + (self.n_imu - 1) * self.imu_us)
+
+    def step(self, ctrl: Cmd, tilt: float) -> Cmd:
+        t = self.PREROLL_US + self.n_ctrl * self.ctrl_us
+        self.n_ctrl += 1
+        self.inputs.link_us, self.inputs.tilt = t, tilt
+        out = Cmd()
+        mode = MODES[self.lib.tvc_safety_step(self.buf, ct.byref(self.inputs), ct.byref(ctrl), ct.byref(out), t)]
+        if mode != self.mode:
+            self.events.append({"t": (t - self.PREROLL_US) * 1e-6, "mode": mode, "faults": self.faults()})
+            self.mode = mode
+        return out
+
+    def faults(self) -> list[str]:
+        bits = ct.c_uint32.from_buffer_copy(self.buf.raw, ct.sizeof(SafetyConfig) + 4).value
+        return [name for i, name in enumerate(FAULTS) if bits >> i & 1]
+
+
 class CLoop:
-    """One C controller instance, usable as a Flight estimator and a run_episode controller."""
+    """One C controller instance, usable as a Flight estimator and a run_episode controller.
+
+    With safety=True every command also passes through the C safety supervisor, as on the board.
+    """
 
     name = "PID-C"
 
-    def __init__(self, vehicle: Vehicle | None = None, **cfg_overrides: float):
+    def __init__(self, vehicle: Vehicle | None = None, safety: bool = False, **cfg_overrides: float):
         self.vehicle = vehicle or load_vehicle()
         self.cfg = {**config(self.vehicle), **cfg_overrides}
         self.buf = ct.create_string_buffer(STATE_BYTES)
         self.lib = lib()
         assert self.lib.tvc_ctrl_size() <= STATE_BYTES
+        self.safety = safety
+        self.supervisor: Supervisor | None = None
         self._init()
 
     def _init(self) -> None:
         self.lib.tvc_init(self.buf, ct.byref(Config(**self.cfg)))
+        if self.safety:
+            c = self.cfg
+            self.supervisor = Supervisor(self.lib, c["gimbal_limit"], c["thrust_max"], c["imu_dt"], c["control_dt"])
+            self.lib.tvc_reset_pid(self.buf)  # entry to FLIGHT, as the flight loop does
 
     def make_estimator(self, imu_dt: float, pos_noise_std: float, accel_noise_std: float) -> CLoop:
         """Flight's estimator factory: same noise figures as the Python estimator would get."""
@@ -184,9 +293,13 @@ class CLoop:
         self.lib.tvc_reset(self.buf, _f32(pos), _f32(quat), _f32(vel))
 
     def update_imu(self, gyro: np.ndarray, accel: np.ndarray) -> None:
+        if self.supervisor:
+            self.supervisor.imu(gyro, accel)
         self.lib.tvc_imu(self.buf, _f32(gyro), _f32(accel))
 
     def update_position(self, pos: np.ndarray) -> None:
+        if self.supervisor:
+            self.supervisor.fix()
         self.lib.tvc_fix(self.buf, _f32(pos))
 
     def state(self) -> np.ndarray:
@@ -203,6 +316,26 @@ class CLoop:
     def act(self, est: Estimate, ref: Reference) -> Command:
         out = Cmd()
         self.lib.tvc_control(self.buf, _f32(ref.pos), _f32(ref.vel), ct.byref(out))
+        if self.supervisor:
+            out = self.supervisor.step(out, float(self.lib.tvc_tilt_angle(self.buf)))
+        self.last_diff = float(out.diff)
+        return Command(gimbal=np.array(out.gimbal[:], dtype=float), thrust=float(out.thrust))
+
+
+class Tethered(CLoop):
+    """The tethered mode (tvc_control_attitude): hold the vehicle level at a fixed thrust."""
+
+    name = "PID-C-tethered"
+
+    def __init__(self, vehicle: Vehicle | None = None, thrust: float | None = None, **kw):
+        super().__init__(vehicle, **kw)
+        self.thrust = self.vehicle.hover_thrust if thrust is None else thrust
+
+    def act(self, est: Estimate, ref: Reference) -> Command:
+        out = Cmd()
+        self.lib.tvc_control_attitude(self.buf, _f32([0.0, 0.0]), self.thrust, ct.byref(out))
+        if self.supervisor:
+            out = self.supervisor.step(out, float(self.lib.tvc_tilt_angle(self.buf)))
         self.last_diff = float(out.diff)
         return Command(gimbal=np.array(out.gimbal[:], dtype=float), thrust=float(out.thrust))
 
@@ -216,7 +349,7 @@ def run_episode_c(case, nominal: Vehicle, loop: CLoop | None = None, record: boo
     while not f.done:
         est, ref = f.observe()
         cmd = loop.act(est, ref)
-        f.apply(cmd.gimbal, cmd.thrust, est)
+        f.apply(cmd.gimbal, cmd.thrust, est, diff=loop.last_diff)
     return f.result(loop.name)
 
 

@@ -4,10 +4,11 @@ import re
 import shutil
 import subprocess
 
+import numpy as np
 import pytest
 
 from tvcsim import cport
-from tvcsim.cport import CLoop, run_episode_c
+from tvcsim.cport import CLoop, Tethered, run_episode_c
 from tvcsim.episode import run_episode
 from tvcsim.evaluate import make_controller
 from tvcsim.scenarios import sample
@@ -55,3 +56,23 @@ def test_c_in_the_loop_reproduces_the_python_episode():
 
 def test_state_struct_fits_the_binding_buffer():
     assert CLoop().lib.tvc_ctrl_size() <= cport.STATE_BYTES
+
+
+def test_tethered_mode_levels_the_vehicle():
+    # No position or altitude loop: at constant hover thrust the vehicle drifts and slowly sinks
+    # (it touches down after about 4 s from 1 m), but the attitude loops level it from 19 deg.
+    v = load_vehicle()
+    from tvcsim.episode import Flight
+
+    loop = Tethered(v, safety=True)
+    f = Flight(sample("initial_tilt", 100_003, v), v, make_estimator=loop.make_estimator)
+    assert f.sim.tilt > np.radians(15.0)
+    tilts = []
+    while not f.done:
+        est, ref = f.observe()
+        cmd = loop.act(est, ref)
+        f.apply(cmd.gimbal, cmd.thrust, est, diff=loop.last_diff)
+        tilts.append((f.t, f.sim.tilt))
+    late = [tilt for t, tilt in tilts if t >= 2.0]
+    assert f.t >= 3.0 and loop.supervisor.mode == "FLIGHT"
+    assert max(late) < np.radians(1.0), np.degrees(max(late))

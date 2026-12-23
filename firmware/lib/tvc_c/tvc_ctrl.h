@@ -66,11 +66,17 @@ typedef struct {
 /* Copy the config, then reset (same as tvc_reset at the origin, level, at rest). */
 void tvc_init(tvc_ctrl *s, const tvc_config *c);
 void tvc_reset(tvc_ctrl *s, const float pos[3], const float quat[4], const float vel[3]);
+/* Clear the PID integrators and thrust model only, keeping the estimate (on entry to flight). */
+void tvc_reset_pid(tvc_ctrl *s);
 
 void tvc_imu(tvc_ctrl *s, const float gyro[3], const float accel[3]);
 void tvc_fix(tvc_ctrl *s, const float pos[3]);
 /* Reference position and velocity (world). Writes the command and returns nothing: it cannot fail. */
 void tvc_control(tvc_ctrl *s, const float ref_pos[3], const float ref_vel[3], tvc_cmd *out);
+/* Tethered mode, for the bench and for flights with no position fix: the tilt and rate loops only,
+ * holding tilt_cmd (rad, about body x and y, clamped to max_tilt) at an operator-set thrust (N).
+ * The position, velocity and altitude estimates are not used. */
+void tvc_control_attitude(tvc_ctrl *s, const float tilt_cmd[2], float thrust, tvc_cmd *out);
 
 /* Estimator outputs, for logging and for the safety supervisor. */
 void tvc_tilt(const tvc_ctrl *s, float tilt[2]); /* about body x and y, rad */

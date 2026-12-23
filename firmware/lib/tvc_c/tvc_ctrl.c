@@ -54,6 +54,10 @@ void tvc_reset(tvc_ctrl *s, const float pos[3], const float quat[4], const float
     e->p[i][1][1] = 1e-4f;
     e->p[i][2][2] = 1e-2f;
   }
+  tvc_reset_pid(s);
+}
+
+void tvc_reset_pid(tvc_ctrl *s) {
   s->pid.pos_i[0] = s->pid.pos_i[1] = 0.f;
   s->pid.rate_i[0] = s->pid.rate_i[1] = 0.f;
   s->pid.alt_i = 0.f;
@@ -151,18 +155,47 @@ float tvc_tilt_angle(const tvc_ctrl *s) {
   return acosf(clampf(r[2][2], -1.f, 1.f));
 }
 
+/* Tilt loop, then rate loop to angular acceleration to gimbal angle (gain scheduled on thrust).
+ * The inner two loops of CascadedPid.act; shared by the full cascade and the tethered mode. */
+static void attitude_loops(tvc_ctrl *s, const float tilt_cmd[2], tvc_cmd *out) {
+  const tvc_config *c = &s->c;
+  const tvc_est *e = &s->est;
+  tvc_pid *p = &s->pid;
+  const float hover = c->mass * TVC_G;
+  const float t_gain = p->thrust_model > 0.3f * hover ? p->thrust_model : 0.3f * hover;
+  float tilt[2];
+  int i;
+  tvc_tilt(s, tilt);
+  for (i = 0; i < 2; ++i) {
+    const float rate_cmd = clampf(c->att_kp * (tilt_cmd[i] - tilt[i]), -c->max_rate, c->max_rate);
+    const float e_rate = rate_cmd - e->rate[i];
+    const float alpha = c->rate_kp * e_rate + p->rate_i[i];
+    const float unsat = -alpha * c->inertia_lateral / (t_gain * c->lever_arm);
+    const float gim = clampf(unsat, -c->gimbal_limit, c->gimbal_limit);
+    /* Conditional integration: hold the integrator while saturated in the direction it would grow. */
+    if (!(gim != unsat && signf(-e_rate) == signf(unsat)))
+      p->rate_i[i] = clampf(p->rate_i[i] + c->rate_ki * e_rate * c->control_dt, -c->rate_i_max, c->rate_i_max);
+    out->gimbal[i] = gim;
+  }
+  out->diff = -c->roll_damping * e->rate[2];
+}
+
+/* The controller's own model of the motor lag, used only to schedule the gimbal gain. */
+static void thrust_model(tvc_ctrl *s, float thrust) {
+  s->pid.thrust_model += s->pid.thrust_alpha * (thrust - s->pid.thrust_model);
+}
+
 /* CascadedPid.act, then the roll damper of tvcsim.episode.Flight.apply */
 void tvc_control(tvc_ctrl *s, const float ref_pos[3], const float ref_vel[3], tvc_cmd *out) {
   const tvc_config *c = &s->c;
   const tvc_est *e = &s->est;
   tvc_pid *p = &s->pid;
-  const float dt = c->control_dt, hover = c->mass * TVC_G;
-  float r[3][3], tilt[2], aw[2], ah[2], tc[2], rate_cmd[2], e_rate[2];
-  float yaw, cy, sy, norm, t_gain, e_z, a_z, cos_tilt, thrust_unsat, thrust;
-  int i, tilt_sat;
+  const float dt = c->control_dt;
+  float r[3][3], aw[2], ah[2], tc[2];
+  float yaw, cy, sy, norm, e_z, a_z, cos_tilt, thrust_unsat, thrust;
+  int i;
 
   quat_to_rot(e->q, r);
-  tvc_tilt(s, tilt);
   yaw = atan2f(r[1][0], r[0][0]);
 
   /* Position loop (world), rotated into the heading frame, to a tilt command. */
@@ -175,8 +208,7 @@ void tvc_control(tvc_ctrl *s, const float ref_pos[3], const float ref_vel[3], tv
   tc[0] = -ah[1] / TVC_G;
   tc[1] = ah[0] / TVC_G;
   norm = sqrtf(tc[0] * tc[0] + tc[1] * tc[1]);
-  tilt_sat = norm > c->max_tilt;
-  if (tilt_sat) {
+  if (norm > c->max_tilt) {
     tc[0] *= c->max_tilt / norm;
     tc[1] *= c->max_tilt / norm;
   } else {
@@ -184,20 +216,7 @@ void tvc_control(tvc_ctrl *s, const float ref_pos[3], const float ref_vel[3], tv
       p->pos_i[i] = clampf(p->pos_i[i] + c->pos_ki * (ref_pos[i] - e->x[i][0]) * dt, -c->pos_i_max, c->pos_i_max);
   }
 
-  /* Tilt loop, then rate loop to angular acceleration to gimbal angle (gain scheduled on thrust). */
-  t_gain = p->thrust_model > 0.3f * hover ? p->thrust_model : 0.3f * hover;
-  for (i = 0; i < 2; ++i) {
-    float alpha, unsat, gim;
-    rate_cmd[i] = clampf(c->att_kp * (tc[i] - tilt[i]), -c->max_rate, c->max_rate);
-    e_rate[i] = rate_cmd[i] - e->rate[i];
-    alpha = c->rate_kp * e_rate[i] + p->rate_i[i];
-    unsat = -alpha * c->inertia_lateral / (t_gain * c->lever_arm);
-    gim = clampf(unsat, -c->gimbal_limit, c->gimbal_limit);
-    /* Conditional integration: hold the integrator while saturated in the direction it would grow. */
-    if (!(gim != unsat && signf(-e_rate[i]) == signf(unsat)))
-      p->rate_i[i] = clampf(p->rate_i[i] + c->rate_ki * e_rate[i] * dt, -c->rate_i_max, c->rate_i_max);
-    out->gimbal[i] = gim;
-  }
+  attitude_loops(s, tc, out);
 
   /* Altitude loop. */
   e_z = ref_pos[2] - e->x[2][0];
@@ -207,8 +226,16 @@ void tvc_control(tvc_ctrl *s, const float ref_pos[3], const float ref_vel[3], tv
   thrust = clampf(thrust_unsat, 0.f, c->thrust_max);
   if (thrust == thrust_unsat || signf(e_z) != signf(thrust_unsat - thrust))
     p->alt_i = clampf(p->alt_i + c->alt_ki * e_z * dt, -c->alt_i_max, c->alt_i_max);
-  p->thrust_model += p->thrust_alpha * (thrust - p->thrust_model);
-
+  thrust_model(s, thrust);
   out->thrust = thrust;
-  out->diff = -c->roll_damping * e->rate[2];
+}
+
+void tvc_control_attitude(tvc_ctrl *s, const float tilt_cmd[2], float thrust, tvc_cmd *out) {
+  const float t = clampf(thrust, 0.f, s->c.thrust_max);
+  float tc[2];
+  tc[0] = clampf(tilt_cmd[0], -s->c.max_tilt, s->c.max_tilt);
+  tc[1] = clampf(tilt_cmd[1], -s->c.max_tilt, s->c.max_tilt);
+  attitude_loops(s, tc, out);
+  thrust_model(s, t);
+  out->thrust = t;
 }

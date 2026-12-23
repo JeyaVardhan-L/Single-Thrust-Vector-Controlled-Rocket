@@ -38,3 +38,22 @@ Absolute difference per episode, over episodes where both values exist:
 | landing_error | 2.34e-07 | 1.15e-04 | 5.45e-03 |
 | touchdown_vz | 1.73e-06 | 3.63e-03 | 3.61e-02 |
 | gimbal_rms_deg | 4.90e-06 | 6.70e-05 | 3.42e-03 |
+
+## Safety supervisor in the loop (1400 held-out episodes)
+
+The supervisor cut the motors in 96 episodes. In 0 of them the controller would have landed without it (false trips).
+Landed: 1241 without the supervisor, 1241 with it.
+
+| Cause of the cut | Episodes |
+|---|---|
+| tilt | 96 |
+
+| Scenario | Cuts |
+|---|---|
+| nominal | 0 |
+| initial_tilt | 0 |
+| push | 89 |
+| wind | 0 |
+| sensor_noise | 0 |
+| slow_servo | 7 |
+| mass_error | 0 |
