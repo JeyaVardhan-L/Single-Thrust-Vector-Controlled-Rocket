@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../web/theme.js"></script>
+<title>Simulation results · TVC rocket</title>
+<link rel="stylesheet" href="../web/style.css?v=5">
+<link rel="stylesheet" href="../web/results.css?v=2">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<script src="../web/site.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="../web/assembly.html?model=rocket">Start building</a></header>
+<main class="page viz-root">
+  <h1>Simulation<br>results</h1>
+  <p class="lead">One question, answered in simulation with numbers you can rerun: <b>for this small electric TVC rocket, when does a learned controller (PPO) beat PID and LQR, and when does it not?</b></p>
+  <div id="totals" class="tiles totals"></div>
+  <div id="answer" class="answer" aria-live="polite"><p class="muted">Loading results…</p></div>
+
+  <section>
+    <h2>Same push, three controllers</h2>
+    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The 2.0 N push was chosen first; all three lost it, so the 1.0 N row was added to show a push they can recover from. One example only. The success rates below are the evidence.</p>
+    <figure class="media wide">
+      <video src="../media/push_side_by_side.mp4" controls muted loop playsinline preload="metadata" poster="../media/push_side_by_side_poster.png"></video>
+    </figure>
+    <div id="video-outcomes" class="tablewrap"></div>
+  </section>
+
+  <section>
+    <h2>What was built</h2>
+    <div class="phases">
+      <article class="phase reveal">
+        <span class="tag">Phase 1</span><h3>A simulator you can check</h3>
+        <p>RK-1 in MuJoCo: thrust at the gimbal pivot, servo lag and rate limit, motor lag, drag and wind. Every parameter is labelled measured, from CAD, datasheet or assumed.</p>
+        <p>Tests compare it with hand-derived answers: free fall, hover thrust, angular acceleration from a fixed gimbal angle, servo step and timestep convergence.</p>
+        <figure class="media"><img src="../media/uncontrolled.gif" alt="Uncontrolled RK-1 lifting off with a 0.5 degree trim error, tilting and falling over" loading="lazy"><figcaption>No controller: a 0.5° trim error is enough to tip it over.</figcaption></figure>
+        <div class="links"><a class="btn" href="doc.html?p=docs/learn/phase-1.md">Phase 1 notes</a><a class="btn" href="doc.html?p=docs/conventions.md">Frames and signs</a></div>
+      </article>
+      <article class="phase reveal">
+        <span class="tag">Phase 2</span><h3>PID, LQR and a fair test</h3>
+        <p>Noisy, biased, delayed IMU and a position fix feed one estimator. Every controller sees only its estimates. A cascaded PID and an LQR with integral action, both tuned by the same search on tuning seeds.</p>
+        <p>The test protocol was frozen before any learned controller existed: seven scenarios, success limits, and 200 held-out seeds per scenario.</p>
+        <div class="links"><a class="btn" href="doc.html?p=docs/evaluation.md">Frozen protocol</a><a class="btn" href="doc.html?p=docs/learn/phase-2.md">Phase 2 notes</a></div>
+      </article>
+      <article class="phase reveal">
+        <span class="tag">Phase 3</span><h3>A learned controller</h3>
+        <p>The same episode wrapped as a Gymnasium environment: same estimates, limits and 100 Hz rate. A small PPO policy (two 64-unit layers), trained with and without domain randomisation, several seeds each, every seed reported.</p>
+        <div class="links"><a class="btn" href="doc.html?p=docs/learn/phase-3.md">Phase 3 notes</a></div>
+      </article>
+      <article class="phase reveal">
+        <span class="tag">Phase 4</span><h3>Benchmark</h3>
+        <p>All three on the frozen held-out seeds, then pushed past their training ranges to see where each breaks. Inference cost measured on CPU.</p>
+        <div class="links"><a class="btn" href="doc.html?p=docs/learn/phase-4.md">Phase 4 notes</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Can the simulator be trusted?</h2>
+    <p class="lead">Before any controller, the simulator is checked against answers worked out by hand. Dots are the simulator, lines are the formulas.</p>
+    <figure class="media wide"><img src="../results/validation.png" alt="Four panels: free fall, angular rate from a fixed gimbal angle, servo step response and timestep convergence, each comparing the simulator with the hand-derived answer" loading="lazy"></figure>
+    <div class="tiles-row" id="validation"></div>
+  </section>
+
+  <section>
+    <h2>Held-out success rate</h2>
+    <p class="lead">200 held-out episodes per controller per scenario, the same cases for each. Whiskers are 95 % Wilson intervals. When two intervals overlap, the difference is not settled.</p>
+    <div class="legend" id="legend-success"></div>
+    <div class="chart" id="chart-success"></div>
+    <details class="tableview"><summary>Table view</summary><div id="table-success"></div></details>
+  </section>
+
+  <section>
+    <h2>Where each controller breaks</h2>
+    <p class="lead">One disturbance at a time, past the benchmark range (shaded). Each point is 50 held-out seeds. The dotted line is 50 % success.</p>
+    <div class="legend" id="legend-stress"></div>
+    <div class="multiples" id="chart-stress"></div>
+    <details class="tableview"><summary>Table view</summary><div id="table-stress"></div></details>
+  </section>
+
+  <section>
+    <h2>Learning curves, every seed</h2>
+    <p class="lead" id="curves-caption">Share of training episodes that landed, against environment steps (10 ms each). Every seed is shown, including those that failed to learn.</p>
+    <div class="multiples two" id="chart-curves"></div>
+    <div id="runs-table"></div>
+  </section>
+
+  <section>
+    <h2>Cost to run</h2>
+    <p class="lead">Time per control step in Python on a laptop CPU (one thread), replaying the same recorded inputs to each controller. The control period is 10 000 µs.</p>
+    <div class="tiles-row" id="inference"></div>
+  </section>
+
+  <section>
+    <h2>Failure cases</h2>
+    <p class="lead">Traces of single held-out episodes, picked to show each failure mode. The analysis is in <a href="doc.html?p=results/test/README.md">results/test/README.md</a>.</p>
+    <div class="gallery" id="failures"></div>
+  </section>
+
+  <section>
+    <h2>Reproduce it</h2>
+    <pre class="code"><code>uv sync
+uv run pytest                                   # physics, estimator, controllers, reward, env
+uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO
+uv run python -m tvcsim.stress                  # breaking points
+MUJOCO_GL=egl uv run python -m tvcsim.video     # the side-by-side video
+uv run python -m tvcsim.site_data               # the numbers on this page</code></pre>
+    <p class="muted small" id="sources"></p>
+  </section>
+</main>
+<div class="viz-tip" id="tip" role="status" hidden></div>
+<footer class="band footer"><div class="in"><small>Open build guide · MIT licence · <a href="../web/doc.html?p=docs/safety.md">Safety</a> · <a href="../web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
+<script type="module" src="../web/results.js?v=2"></script>
+</body>
+</html>

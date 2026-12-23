@@ -9,3 +9,11 @@ Thumbs.db
 logs/
 firmware/**/flight*.csv
 *.swp
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# RL training logs and intermediate checkpoints (final policies live in results/ppo/)
+runs/

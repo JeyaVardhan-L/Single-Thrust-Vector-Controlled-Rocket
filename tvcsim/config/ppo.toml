@@ -1,0 +1,38 @@
+# PPO training configuration. One file drives every run:
+#   uv run python -m tvcsim.rl.train --condition dr --seed 0
+# Steps are control steps (10 ms each). The budget comes from the measured throughput (docs/learn/phase-3.md).
+
+[ppo]
+n_envs = 10            # leaves two of the 12 cores free
+n_steps = 1024         # per env per update -> 10240 steps per update
+batch_size = 1024
+n_epochs = 10
+learning_rate = 3e-4
+gamma = 0.995          # 2 s horizon: long enough to see a crash coming, short enough to learn fast
+gae_lambda = 0.95
+clip_range = 0.2
+ent_coef = 0.0
+vf_coef = 0.5
+max_grad_norm = 0.5
+net_arch = [64, 64]    # tanh MLP, separate policy and value networks
+log_std_init = -1.0    # initial action std 0.37: full-range random gimbal flicks crash at once
+
+[budget]
+total_timesteps = 6_000_000
+time_limit_minutes = 60
+checkpoint_every = 1_000_000
+
+# Without domain randomisation: only the nominal scenario (which still has the small random
+# imperfect-hover start of every case). With it: all seven scenarios, picked uniformly, starting
+# from the same-seed nominal policy (a curriculum: trained from scratch on all seven, a pilot run
+# landed in under 1 % of training episodes after 6 M steps; docs/learn/phase-3.md).
+[conditions.nominal]
+scenarios = ["nominal"]
+
+[conditions.dr]
+scenarios = ["nominal", "initial_tilt", "push", "wind", "sensor_noise", "slow_servo", "mass_error"]
+init_from = "nominal"
+total_timesteps = 4_000_000
+
+[seeds]
+train = [0, 1, 2, 3, 4]

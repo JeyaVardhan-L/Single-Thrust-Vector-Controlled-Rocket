@@ -1,0 +1,31 @@
+{
+ "condition": "dr",
+ "seed": 1,
+ "rule": "most tuning-seed successes over all scenarios; ties to lower seed, then dr",
+ "tuning_totals": {
+  "PPO-dr-s0": {
+   "successes": 450,
+   "episodes": 700
+  },
+  "PPO-dr-s1": {
+   "successes": 457,
+   "episodes": 700
+  },
+  "PPO-dr-s2": {
+   "successes": 417,
+   "episodes": 700
+  },
+  "PPO-nominal-s0": {
+   "successes": 433,
+   "episodes": 700
+  },
+  "PPO-nominal-s1": {
+   "successes": 412,
+   "episodes": 700
+  },
+  "PPO-nominal-s2": {
+   "successes": 403,
+   "episodes": 700
+  }
+ }
+}
