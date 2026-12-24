@@ -7,23 +7,23 @@
  "text": "Two tall levers above the motor are pulled by flat rods. The longer levers give the least linkage play of the two coaxial builds.",
  "gimbal_limit_deg": 7,
  "numbers": {
-  "mass_kg": 0.74,
+  "mass_kg": 0.739,
   "com_mm": [
    -0.9,
    -1.1,
-   53.2
+   53.5
   ],
   "inertia_kgm2": [
-   0.0195,
-   0.01962,
-   0.00393
+   0.01943,
+   0.01956,
+   0.0039
   ],
   "thrust_to_weight": 1.63,
   "tip_over_deg": 27.5,
   "foot_width_mm": 346,
   "height_mm": 560,
   "pivot_height_mm": 279,
-  "lever_mm": 53.2,
+  "lever_mm": 53.5,
   "prop_clearance_mm": 12.4,
   "lowest_prop_mm": 115,
   "ground_over_diameter": 0.75,
@@ -33,12 +33,12 @@
   "gimbal_imbalance_mm": 80.2,
   "gimbal_torque_nm": 0.215,
   "servo_torque_margin": 4,
-  "authority_rad_s2": 2.2,
+  "authority_rad_s2": 2.3,
   "hover_power_w": 185,
   "hover_minutes": 3.7,
   "link_error_mm": 0
  },
- "mass_g": 740,
+ "mass_g": 739,
  "parts": [
   {
    "id": "base",
@@ -375,7 +375,7 @@
    ],
    "desc": "",
    "printed": false,
-   "g": 21.190435956473426,
+   "g": 20.30576346522254,
    "from": "computed"
   },
   {
@@ -810,7 +810,7 @@
   ],
   [
    "Motor cage",
-   "Glue the three cage tubes into the upper plate. Screw the upper motor through the upper plate into the motor carrier, shaft down. Glue the lower plate on and screw the lower motor under it.",
+   "Screw the lower motor under the lower plate first: the screws cannot be reached later. Screw the upper motor through the upper plate into the motor carrier, shaft down. Then glue the three cage tubes into both plates.",
    [
     "cage-top",
     "cage-bottom",
@@ -822,7 +822,7 @@
   ],
   [
    "Deck and legs",
-   "Screw the gimbal to the deck. Glue the legs into the deck sockets and the feet, then clamp the four straight ties between the legs at one height.",
+   "Screw the gimbal to the deck and glue the legs into the deck sockets. Thread a tie clamp up each leg and glue on the feet. Slide the clamps low, set the four ties between them, then push all four up together until the ties seat, and glue.",
    [
     "deck",
     "base",

@@ -15,12 +15,12 @@ The servos stand beside the motor and pull two short upright rods. The most comp
 | Quantity | Value |
 |---|---|
 | Take-off mass (estimate) | 0.736 kg |
-| Thrust to weight | 1.63 |
+| Thrust to weight | 1.64 |
 | Height, stance | 560 mm, 346 mm between neighbouring feet |
 | Tip-over angle | 27.5° |
 | Gimbal range | ±7° per axis, servo travel ±42° |
 | Play from the linkage joints | 0.26° |
-| Centre of mass above the gimbal pivot | 53.4 mm |
+| Centre of mass above the gimbal pivot | 53.7 mm |
 | Motor assembly centre of mass from the pivot | 81.2 mm |
 | Propeller clearance over the full tilt range | 12.4 mm |
 | Hover time (momentum theory) | about 4 min |
@@ -90,8 +90,8 @@ Join the network TVC-MECH and open http://192.168.4.1. The servo angles come fro
 1. **Print.** Print the parts below and cut the carbon tubes to the lengths in the drawing.
 2. **Gimbal.** Press the four bearings into the two rings. Hang the carrier in the inner ring, then the inner ring in the mounting ring, on M3 screws. Each axis must swing freely.
 3. **Servos and pushrods.** Screw both servos to their seats and centre them with power. Bend two rods from 1.5 mm steel wire with a Z-bend at each end and hook them from the servo arms (10 mm radius) to the levers.
-4. **Motor cage.** Glue the three cage tubes into the upper plate. Screw the upper motor through the upper plate into the motor carrier, shaft down. Glue the lower plate on and screw the lower motor under it.
-5. **Deck and legs.** Screw the gimbal to the deck. Glue the legs into the deck sockets and the feet, then clamp the four straight ties between the legs at one height.
+4. **Motor cage.** Screw the lower motor under the lower plate first: the screws cannot be reached later. Screw the upper motor through the upper plate into the motor carrier, shaft down. Then glue the three cage tubes into both plates.
+5. **Deck and legs.** Screw the gimbal to the deck and glue the legs into the deck sockets. Thread a tie clamp up each leg and glue on the feet. Slide the clamps low, set the four ties between them, then push all four up together until the ties seat, and glue.
 6. **Stack.** Glue the four rods into the deck. Add plate 1 with the ESCs, plate 2 with the ESP32 and IMU, and plate 3 with the battery strapped on top.
 7. **Wire and check.** Leave a slack loop to each motor. Move both axes by hand through 7 degrees: nothing may pull. Propellers stay off.
 8. **Propellers.** Fit them only for the thrust stand, after the bench checks.

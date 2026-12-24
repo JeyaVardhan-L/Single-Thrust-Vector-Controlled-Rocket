@@ -7,24 +7,24 @@
  "text": "One concentric-shaft motor with two contra-rotating propellers in a two-axis gimbal, pushrod driven, under a carbon stack with the battery, flight computer and two RTK GNSS antennas.",
  "gimbal_limit_deg": 7,
  "numbers": {
-  "mass_kg": 1.111,
+  "mass_kg": 1.113,
   "com_mm": [
-   -0.3,
+   -0.2,
    0.3,
-   77.7
+   77.6
   ],
   "inertia_kgm2": [
    0.01827,
    0.01896,
-   0.00669
+   0.00666
   ],
   "thrust_to_weight": 1.76,
   "tip_over_deg": 27.8,
   "foot_width_mm": 371,
   "height_mm": 648,
   "pivot_height_mm": 274,
-  "lever_mm": 77.7,
-  "prop_clearance_mm": 13,
+  "lever_mm": 77.6,
+  "prop_clearance_mm": 12.7,
   "lowest_prop_mm": 189,
   "ground_over_diameter": 0.74,
   "servo_travel_deg": 17.6,
@@ -34,12 +34,12 @@
   "gimbal_torque_nm": 0.056,
   "servo_torque_margin": 27,
   "authority_rad_s2": 5.2,
-  "hover_power_w": 204,
+  "hover_power_w": 205,
   "hover_minutes": 5.5,
   "link_error_mm": 0,
   "knee_radius_mm": 185
  },
- "mass_g": 1111,
+ "mass_g": 1113,
  "parts": [
   {
    "id": "frame",
@@ -54,7 +54,7 @@
    ],
    "desc": "Holds the gimbal, both servos, the four rods and the four outriggers. One print.",
    "printed": true,
-   "g": 93.6,
+   "g": 93.7,
    "from": "print"
   },
   {
@@ -184,6 +184,22 @@
    "printed": false,
    "g": 23,
    "from": "datasheet"
+  },
+  {
+   "id": "servo-clamps",
+   "name": "Servo clamps (2)",
+   "color": 14168606,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    45
+   ],
+   "desc": "Hold each servo in its seat with two M2 screws.",
+   "printed": true,
+   "g": 3,
+   "from": "print"
   },
   {
    "id": "motor",
@@ -440,7 +456,7 @@
    ],
    "desc": "Outrigger, leg and brace meet here.",
    "printed": true,
-   "g": 20.4,
+   "g": 19.1,
    "from": "print"
   },
   {
@@ -726,7 +742,7 @@
     146.82,
     21.5
    ],
-   "g": 93.6
+   "g": 93.7
   },
   {
    "id": "ring",
@@ -749,6 +765,17 @@
     52
    ],
    "g": 14.1
+  },
+  {
+   "id": "servo-clamps",
+   "name": "Servo clamps (2)",
+   "qty": 2,
+   "size_mm": [
+    9.5,
+    20,
+    32.2
+   ],
+   "g": 1.5
   },
   {
    "id": "plate-power",
@@ -814,7 +841,7 @@
     27.36,
     34.01
    ],
-   "g": 5.1
+   "g": 4.8
   },
   {
    "id": "feet",
@@ -908,6 +935,11 @@
    "M3 screws, nuts and heat-set inserts",
    "1 set",
    "clamps and motor mount"
+  ],
+  [
+   "M2 x 8 screws",
+   4,
+   "servo clamps"
   ]
  ],
  "measure": [
@@ -987,10 +1019,11 @@
   ],
   [
    "Servos and pushrods",
-   "Screw both servos to their seats. Centre them with power, fit the arms level, then set each pushrod length so the motor hangs straight.",
+   "Set each servo on its ledge and clamp it with two M2 screws. Centre them with power, fit the arms level, then set each pushrod length so the motor hangs straight.",
    [
     "servo-a",
     "servo-b",
+    "servo-clamps",
     "frame",
     "carrier"
    ]
@@ -1008,7 +1041,7 @@
   ],
   [
    "Stack",
-   "Slide the rods into the frame, then the five plates at the heights in the drawing, clamping each. Fit the four braces from the battery plate to the knees: they set the stance.",
+   "Slide the rods into the frame, then the five plates at the heights in the drawing, clamping each. Slide each brace in from the outside of its knee to the battery plate and glue it: they set the stance.",
    [
     "rods",
     "plate-power",

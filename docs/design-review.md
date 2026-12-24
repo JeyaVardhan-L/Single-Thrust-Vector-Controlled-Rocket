@@ -17,6 +17,15 @@ A desk review of the three builds. **Nothing has been built**, so every finding 
 | V4 direct drive: servos cannot hold the hanging motor pair | Dropped |
 | Interference checks skipped horns, floating parts and real envelopes | One checker for every build: overlaps over the tilt range, propeller clearance, floating parts, print size, balance, tip-over, thrust, servo torque, linkage play |
 
+A second pass asked of each part "can this actually be assembled?", which the checker cannot ask. It found four more:
+
+| Fault | Fix |
+|---|---|
+| RK-1: nothing held the servos in their seats | Printed clamp on each, two M2 screws |
+| RK-1: braces could not be inserted between two blind sockets | The knee socket is open to the outside |
+| RK-1: the frame-axis pins could not be pushed in from outside | The pin hole runs through the frame |
+| Side rod and top lever: the leg ties overlapped the legs | Shortened, with an assembly order that works |
+
 ## One requirement got lower
 
 Revision A asked for thrust at least 2.0 times the weight. RK-1 has **1.76** on the maker's thrust figure, and the check

@@ -47,17 +47,29 @@ function frame() {
   const sockets = CORNERS.map((a) => bar(at(52, a, 0), at(88, a, 0), 6.5));
   // servo cheek and ledge for the servo that hangs outside the +x side (mirrored for +y)
   const x0 = EAR_R + 3, y0 = -HORN_R - 5, y1 = -HORN_R + 5;               // the servo case
-  const seat = union([boxM(x0 + 9, x0 + 31, y1 + 0.2, y1 + 3.5, -15, 6), boxM(x0 + 9, x0 + 31, y0 - 3.5, y1 + 3.5, -15, -12.2),
+  const seat = union([boxM(x0 + 9, x0 + 31, y1 + 0.2, y1 + 3.5, -15, 6), boxM(x0 + 9, x0 + 31, y0 - 6.5, y1 + 3.5, -15, -12.2),
     boxM(x0 + 5, x0 + 11, y0 - 3.5, y1 + 3.5, -15, 6)]);
   let m = union([plate, ...sockets, seat, mirrorXY(seat)]);
   const window = union([boxM(x0 - 0.2, x0 + 30.2, y0 - 0.2, y1 + 0.2, -12.2, 30),                  // room for the servo case
     boxM(EAR_R - 3.5, x0, -HORN_R - 5, 5, 0, 30)]);                                                  // and for the horn
   const rodPath = cylA('z', 5, -20, 60, EAR_R, 0);                        // the pushrod passes here
-  return diff(m, [window, mirrorXY(window), rodPath, mirrorXY(rodPath),
+  const clampPilots = clampScrews(0.8, -16, -12);                           // M2 into the ledge
+  return diff(m, [window, mirrorXY(window), rodPath, mirrorXY(rodPath), clampPilots, mirrorXY(clampPilots),
     ...rodXY.map(([x, y]) => cylA('z', 4.05, -20, 20, x, y)),
     ...CORNERS.map((a) => bar(at(70, a, 0), at(96, a, 0), 4.05)),
     ...CORNERS.map((a) => cylA('z', 1.4, -8, 8, ...at(76, a, 0).slice(0, 2))),            // M3 clamp on each outrigger
-    ...[1, -1].map((s) => cylA('y', 3.5, s * 38, s * 41.2)), ...[1, -1].map((s) => cylA('y', 1.6, s * 36, s * 46))]);
+    ...[1, -1].map((s) => cylA('y', 3.5, s * 38, s * 41.2)), ...[1, -1].map((s) => cylA('y', 1.6, s * 36, s * 62))]);
+}
+
+/** Screw positions of a servo clamp, on the +x servo. */
+function clampScrews(r, z0, z1) {
+  return union([EAR_R + 15, EAR_R + 29].map((x) => cylA('z', r, z0, z1, x, -HORN_R - 9.2)));
+}
+/** Holds a servo against its seat wall: a foot screwed to the ledge, a face on the case and a lip over the top. */
+function servoClamp() {
+  const x0 = EAR_R + 3, y0 = -HORN_R - 5;
+  const m = union([boxM(x0 + 9, x0 + 29, y0 - 6.5, y0 - 0.2, -12.2, -9.8), boxM(x0 + 9, x0 + 29, y0 - 2.4, y0 - 0.2, -12.2, 20), boxM(x0 + 9, x0 + 29, y0 - 0.2, y0 + 3, 18.2, 20)]);
+  return diff(m, [clampScrews(1.1, -14, -8)]);
 }
 
 /** Gimbal ring: carries the motor carrier on X bearings and turns in the frame on two Y trunnions. */
@@ -98,7 +110,7 @@ function knee(a) {
   const k = at(KNEE_R, a, 0);
   const body = union([Manifold.sphere(10, 32).translate(k), bar(at(KNEE_R - 16, a, 0), k, 7), bar(k, at(KNEE_R + 6, a, -20), 7),
     bar(at(KNEE_R - 10, a, 8), at(KNEE_R - 2, a, 2), 5.5)]);
-  return diff(body, [bar(at(KNEE_R - 30, a, 0), at(KNEE_R - 3, a, 0), 4.05), legBar(a, 4.05), bar(braceA(a), braceB(a), 2.6)]);
+  return diff(body, [bar(at(KNEE_R - 30, a, 0), at(KNEE_R - 3, a, 0), 4.05), legBar(a, 4.05), bar(braceA(a), braceB(a).map((v, i) => v + 0.3 * (v - braceA(a)[i])), 2.6)]);
 }
 const legEnds = (a) => [at(KNEE_R + 1.5, a, -5), at(FOOT_R, a, FOOT_Z + 4)];
 const legBar = (a, r, ri = 0) => bar(...legEnds(a), r, ri);
@@ -137,6 +149,8 @@ export function build() {
   add('bearings-frame', 'Bearings 3 x 7 x 3, ring axis (2)', METAL, 'metal', 'fixed', union([1, -1].map((s) => diff(cylA('y', 3.45, s * 38.1, s * 41.1), [cylA('y', 1.55, s * 37, s * 42)]))), 1, 'catalogue', [0, 40, -20]);
   add('servo-a', `Servo, ${SERVO.name} (axis Y)`, BLUE, 'anodised', 'fixed', servoX(), SERVO.mass, 'datasheet', [90, 0, 10]);
   add('servo-b', `Servo, ${SERVO.name} (axis X)`, BLUE, 'anodised', 'fixed', mirrorXY(servoX()), SERVO.mass, 'datasheet', [0, 90, 10]);
+
+  print('servo-clamps', 'Servo clamps (2)', ACC, 'fixed', union([servoClamp(), mirrorXY(servoClamp())]), [0, 0, 45], 'Hold each servo in its seat with two M2 screws.', { qty: 2 });
 
   // ---- propulsion
   const mz = MOTOR.z0;
@@ -212,7 +226,7 @@ export function build() {
 export const JOINED = [['motor', 'carrier'], ['motor', 'shaft'], ['shaft', 'spinner'], ['spinner', 'prop-front'], ['shaft', 'prop-front'], ['motor', 'prop-rear'], ['motor-band', 'motor'],
   ['carrier', 'bearings-ring'], ['ring', 'bearings-ring'], ['ring', 'bearings-frame'], ['frame', 'bearings-frame'], ['frame', 'ring'],
   ['pins-ring', 'carrier'], ['pins-ring', 'bearings-ring'], ['pins-ring', 'ring'], ['pins-frame', 'ring'], ['pins-frame', 'bearings-frame'], ['pins-frame', 'frame'],
-  ['horn0', 'servo-a'], ['horn1', 'servo-b'], ['horn0', 'rod0'], ['horn1', 'rod1'], ['rod0', 'carrier'], ['rod1', 'carrier']];
+  ['servo-clamps', 'servo-a'], ['servo-clamps', 'servo-b'], ['servo-clamps', 'frame'], ['horn0', 'servo-a'], ['horn1', 'servo-b'], ['horn0', 'rod0'], ['horn1', 'rod1'], ['rod0', 'carrier'], ['rod1', 'carrier']];
 
 export const solveAll = (ax, ay) => LINKS.map((L) => solve(L, ax, ay));
 export const horn = (L, s) => union([bar(L.at, tip(L, s), 2.2), cylA('x', 4, -1.2, 1.2).rotate([0, 0, L.dir[0] ? 90 : 0]).translate(L.at), Manifold.sphere(2.8, 16).translate(tip(L, s))]);

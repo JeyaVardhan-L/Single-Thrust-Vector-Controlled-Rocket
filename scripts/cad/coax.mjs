@@ -185,10 +185,12 @@ export function build(kind) {
   const tieZ = Z_BOT - 62;
   const tieR = ROD_R + 2 + ((dz - 2 * legSlope(dz) - tieZ) / (dz - 2 * legSlope(dz) - FOOT_Z)) * (FOOT_R - ROD_R - 2);
   const ties = LEG_AZ.map((a) => [at(tieR, a, tieZ), at(tieR, a + 90, tieZ)]);
-  const tieBars = union(ties.map(([a, b]) => bar(a, b, 2.5, 1.5)));
+  const cut = 5.5;                                                          // each end stops short of the leg in its clamp
+  const tieEnds = ties.map(([a, b]) => { const u = sub(b, a).map((v) => v / len(sub(b, a))); return [add3(a, mul(u, cut)), sub(b, mul(u, cut))]; });
+  const tieBars = union(tieEnds.map(([a, b]) => bar(a, b, 2.5, 1.5)));
   const clamps = union(LEG_AZ.map((a) => diff(Manifold.sphere(8.5, 32).translate(at(tieR, a, tieZ)), [bar(...legEnds(a), 4.05), ...ties.map(([p, q]) => bar(p, q, 2.55))])));
   print('tie-clamps', 'Leg tie clamps (4)', ACC, 'fixed', clamps, [0, 0, -150], { qty: 4 });
-  addPart('ties', 'Leg ties, carbon tube 5/3 mm (4)', DARK, 'carbon', 'fixed', tieBars, 4 * tube(len(sub(...ties[0])), 2.5, 1.5), 'computed', [0, 0, -170]);
+  addPart('ties', 'Leg ties, carbon tube 5/3 mm (4)', DARK, 'carbon', 'fixed', tieBars, 4 * tube(len(sub(...tieEnds[0])), 2.5, 1.5), 'computed', [0, 0, -170]);
   const rods = union(LEG_AZ.map((a) => cylA('z', 3, dz - 4, PLATE_Z[2] + 12, ...at(ROD_R, a, 0).slice(0, 2))));
   addPart('rods', 'Stack rods, 6 mm carbon tube (4)', DARK, 'carbon', 'fixed', rods, 4 * tube(PLATE_Z[2] + 16 - dz, 3, 2), 'computed', [0, 0, 40]);
   const [z1, z2, z3] = PLATE_Z;
@@ -204,7 +206,7 @@ export function build(kind) {
   addPart('wires', 'Wiring, with a slack loop to each motor', ACC, 'rubber', 'fixed', union([wire([[34, 0, z3 + 10], [56, 0, z2], [28, 0, z1 + 8]], 1.6), wire([[-20, 26, z1 + 6], [-66, 26, 40], [-60, 26, dz - 4]], 1.3)]), 30, 'assumed', [70, 0, 80], { soft: true });
   addPart('hardware', 'Screws and nuts', METAL, 'metal', 'fixed', union(LEG_AZ.flatMap((a) => PLATE_Z.map((z) => ringZ(5, 3.05, z + 3, z + 5).translate(at(ROD_R, a, 0))))), 25, 'assumed', [0, 0, 0], { soft: true });
 
-  const joined = [...m.joined, ['deck', 'legs'], ['deck', 'rods'], ['legs', 'rods'], ['legs', 'feet'], ['legs', 'tie-clamps'], ['ties', 'tie-clamps'], ['ties', 'legs'], ['rods', 'plate-esc'], ['rods', 'plate-brain'], ['rods', 'plate-battery'],
+  const joined = [...m.joined, ['deck', 'legs'], ['deck', 'rods'], ['legs', 'rods'], ['legs', 'feet'], ['legs', 'tie-clamps'], ['ties', 'tie-clamps'], ['rods', 'plate-esc'], ['rods', 'plate-brain'], ['rods', 'plate-battery'],
     ['plate-esc', 'escs'], ['plate-brain', 'electronics'], ['plate-battery', 'battery'], ['carrier', 'cage-top'], ['carrier', 'motor'], ['cage-top', 'motor'], ['cage-top', 'cage-struts'],
     ['cage-bottom', 'cage-struts'], ['cage-bottom', 'motor-lower'], ['motor', 'prop'], ['motor-lower', 'prop-lower']];
   return { parts: P, joined, links: m.links, solve: m.solve };

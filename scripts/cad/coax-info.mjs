@@ -61,8 +61,8 @@ function make(id, o) {
 }
 
 const stack = [
-  ['Motor cage', 'Glue the three cage tubes into the upper plate. Screw the upper motor through the upper plate into the motor carrier, shaft down. Glue the lower plate on and screw the lower motor under it.', ['cage-top', 'cage-bottom', 'cage-struts', 'motor', 'motor-lower', 'carrier']],
-  ['Deck and legs', 'Screw the gimbal to the deck. Glue the legs into the deck sockets and the feet, then clamp the four straight ties between the legs at one height.', ['deck', 'base', 'legs', 'feet', 'tie-clamps', 'ties']],
+  ['Motor cage', 'Screw the lower motor under the lower plate first: the screws cannot be reached later. Screw the upper motor through the upper plate into the motor carrier, shaft down. Then glue the three cage tubes into both plates.', ['cage-top', 'cage-bottom', 'cage-struts', 'motor', 'motor-lower', 'carrier']],
+  ['Deck and legs', 'Screw the gimbal to the deck and glue the legs into the deck sockets. Thread a tie clamp up each leg and glue on the feet. Slide the clamps low, set the four ties between them, then push all four up together until the ties seat, and glue.', ['deck', 'base', 'legs', 'feet', 'tie-clamps', 'ties']],
   ['Stack', 'Glue the four rods into the deck. Add plate 1 with the ESCs, plate 2 with the ESP32 and IMU, and plate 3 with the battery strapped on top.', ['rods', 'plate-esc', 'plate-brain', 'plate-battery', 'escs', 'electronics', 'battery']],
   ['Wire and check', 'Leave a slack loop to each motor. Move both axes by hand through 7 degrees: nothing may pull. Propellers stay off.', ['wires']],
   ['Propellers', 'Fit them only for the thrust stand, after the bench checks.', ['prop', 'prop-lower']],
