@@ -1,6 +1,13 @@
 // RK-1 as a "build": what the exporter and the website need beyond the solids.
 import * as R from './rk1.mjs';
-import { check } from './rk1-check.mjs';
+import { check } from './check.mjs';
+
+const spec = {
+  joined: R.JOINED, limit: R.LIMIT, solve: R.solveAll, horn: (i, deg) => R.horn(R.LINKS[i], deg), rodSolid: (a, b, trim) => R.rodSolid(a, b, 1.2, trim ?? 4),
+  ownMotor: () => /^(motor|shaft|prop|spinner)/,                              // one motor turns both propellers
+  thrustN: R.MOTOR.thrustN, ground: R.GROUND, footR: R.FOOT_R, playMm: 0.1, leverRadius: R.EAR_R, ratio: R.EAR_R / R.HORN_R,
+  servo: R.SERVO, energyWh: 2.2 * 11.1, electronicsW: 8, maxImbalanceMm: 10, extra: { knee_radius_mm: R.KNEE_R },
+};
 
 export const rk1 = {
   id: 'rk1',
@@ -10,7 +17,7 @@ export const rk1 = {
   limit: R.LIMIT,
   links: R.LINKS,
   parts: R.build,
-  check,
+  check: (parts, poses) => check(parts, spec, poses),
   servoDeg: (ax, ay) => R.solveAll(ax, ay).map((q) => q.deg),
   rot: { carrier: [180, 0, 0] },
   buy: [

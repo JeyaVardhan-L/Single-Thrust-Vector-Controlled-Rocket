@@ -1,0 +1,985 @@
+{
+ "generated_by": "scripts/gen-builds.mjs",
+ "units": "mm, g",
+ "id": "side",
+ "name": "Side rod",
+ "tagline": "Two brushless motors, side-servo pushrod gimbal",
+ "text": "The servos stand beside the motor and pull two short upright rods. The most compact gimbal here: short rods, short levers, everything reachable from outside.",
+ "gimbal_limit_deg": 7,
+ "numbers": {
+  "mass_kg": 0.736,
+  "com_mm": [
+   1.3,
+   0.7,
+   53.4
+  ],
+  "inertia_kgm2": [
+   0.01945,
+   0.01957,
+   0.00385
+  ],
+  "thrust_to_weight": 1.63,
+  "tip_over_deg": 27.5,
+  "foot_width_mm": 346,
+  "height_mm": 560,
+  "pivot_height_mm": 279,
+  "lever_mm": 53.4,
+  "prop_clearance_mm": 12.4,
+  "lowest_prop_mm": 115,
+  "ground_over_diameter": 0.75,
+  "servo_travel_deg": 42,
+  "gimbal_rate_deg_s": 135,
+  "backlash_deg": 0.26,
+  "gimbal_imbalance_mm": 81.2,
+  "gimbal_torque_nm": 0.213,
+  "servo_torque_margin": 5,
+  "authority_rad_s2": 2.2,
+  "hover_power_w": 184,
+  "hover_minutes": 3.7,
+  "link_error_mm": 0
+ },
+ "mass_g": 736,
+ "parts": [
+  {
+   "id": "base",
+   "name": "Mounting ring with two servo seats",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    5
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 14,
+   "from": "print"
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "color": 14168606,
+   "mat": "print",
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    -18
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 6,
+   "from": "print"
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two levers",
+   "color": 14168606,
+   "mat": "print",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -50
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 16.1,
+   "from": "print"
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo A, MG90S",
+   "color": 1920649,
+   "mat": "anodised",
+   "group": "fixed",
+   "explode": [
+    -45,
+    0,
+    30
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 14,
+   "from": "datasheet"
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo B, MG90S",
+   "color": 1920649,
+   "mat": "anodised",
+   "group": "fixed",
+   "explode": [
+    0,
+    -45,
+    30
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 14,
+   "from": "datasheet"
+  },
+  {
+   "id": "bearings-frame",
+   "name": "Bearings 3 x 7 x 3, ring axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "fixed",
+   "explode": [
+    0,
+    40,
+    0
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1,
+   "from": "catalogue"
+  },
+  {
+   "id": "bearings-ring",
+   "name": "Bearings 3 x 7 x 3, motor axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "ring",
+   "explode": [
+    40,
+    0,
+    -18
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1,
+   "from": "catalogue"
+  },
+  {
+   "id": "pins-frame",
+   "name": "M3 pivot screws, ring axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "ring",
+   "explode": [
+    0,
+    60,
+    -10
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1.2,
+   "from": "catalogue"
+  },
+  {
+   "id": "pins-ring",
+   "name": "M3 pivot screws, motor axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "tube",
+   "explode": [
+    60,
+    0,
+    -30
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1.2,
+   "from": "catalogue"
+  },
+  {
+   "id": "cage-top",
+   "name": "Cage plate, upper",
+   "color": 14168606,
+   "mat": "print",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -80
+   ],
+   "desc": "Under the motor carrier; the upper motor screws through both.",
+   "printed": true,
+   "g": 22.7,
+   "from": "print"
+  },
+  {
+   "id": "cage-bottom",
+   "name": "Cage plate, lower",
+   "color": 14168606,
+   "mat": "print",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -185
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 22.7,
+   "from": "print"
+  },
+  {
+   "id": "cage-struts",
+   "name": "Cage tubes, 5 mm carbon (3)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "tube",
+   "explode": [
+    90,
+    0,
+    -110
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 4.94612347381177,
+   "from": "computed"
+  },
+  {
+   "id": "motor",
+   "name": "Upper motor, 2212 class",
+   "color": 10134447,
+   "mat": "anodised",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -115
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 55,
+   "from": "catalogue"
+  },
+  {
+   "id": "motor-lower",
+   "name": "Lower motor, opposite rotation",
+   "color": 10134447,
+   "mat": "anodised",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -220
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 55,
+   "from": "catalogue"
+  },
+  {
+   "id": "prop",
+   "name": "Upper propeller, 6 x 4",
+   "color": 1513499,
+   "mat": "prop",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -150
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 7,
+   "from": "catalogue",
+   "spin": 1
+  },
+  {
+   "id": "prop-lower",
+   "name": "Lower propeller, 6 x 4 reverse",
+   "color": 3816772,
+   "mat": "prop",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -255
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 7,
+   "from": "catalogue",
+   "spin": -1
+  },
+  {
+   "id": "deck",
+   "name": "Deck frame",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -25
+   ],
+   "desc": "Carries the gimbal, four legs and four stack rods.",
+   "printed": true,
+   "g": 46.3,
+   "from": "print"
+  },
+  {
+   "id": "legs",
+   "name": "Legs, carbon tube 8/6 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -60
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 42.27986897478754,
+   "from": "computed"
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4), print in TPU",
+   "color": 2303531,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -110
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 14.5,
+   "from": "print"
+  },
+  {
+   "id": "tie-clamps",
+   "name": "Leg tie clamps (4)",
+   "color": 14168606,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -150
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 5.5,
+   "from": "print"
+  },
+  {
+   "id": "ties",
+   "name": "Leg ties, carbon tube 5/3 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -170
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 21.190435956473426,
+   "from": "computed"
+  },
+  {
+   "id": "rods",
+   "name": "Stack rods, 6 mm carbon tube (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    40
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 28.24920114107942,
+   "from": "computed"
+  },
+  {
+   "id": "plate-esc",
+   "name": "Plate 1: ESCs and regulator",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    100
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 26.7,
+   "from": "print"
+  },
+  {
+   "id": "plate-brain",
+   "name": "Plate 2: ESP32 and IMU",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    160
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 28.2,
+   "from": "print"
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 3: battery, on top",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    220
+   ],
+   "desc": "The battery sits high to lift the centre of mass above the gimbal.",
+   "printed": true,
+   "g": 27.7,
+   "from": "print"
+  },
+  {
+   "id": "escs",
+   "name": "ESCs, 30 A (2), and regulator",
+   "color": 1120295,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    125
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 70,
+   "from": "assumed"
+  },
+  {
+   "id": "electronics",
+   "name": "ESP32 DevKit and IMU",
+   "color": 1332013,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    250
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 13,
+   "from": "catalogue"
+  },
+  {
+   "id": "battery",
+   "name": "Battery, 3S 1300 mAh",
+   "color": 1013358,
+   "mat": "wrap",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    280
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 115,
+   "from": "assumed"
+  },
+  {
+   "id": "wires",
+   "name": "Wiring, with a slack loop to each motor",
+   "color": 14168606,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    70,
+    0,
+    80
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 30,
+   "from": "assumed"
+  },
+  {
+   "id": "hardware",
+   "name": "Screws and nuts",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 25,
+   "from": "assumed"
+  }
+ ],
+ "printed": [
+  {
+   "id": "base",
+   "name": "Mounting ring with two servo seats",
+   "qty": 1,
+   "size_mm": [
+    68.57,
+    68.57,
+    66
+   ],
+   "g": 14
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "qty": 1,
+   "size_mm": [
+    50,
+    55.8,
+    10
+   ],
+   "g": 6
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two levers",
+   "qty": 1,
+   "size_mm": [
+    67.6,
+    65,
+    60
+   ],
+   "g": 16.1
+  },
+  {
+   "id": "cage-top",
+   "name": "Cage plate, upper",
+   "qty": 1,
+   "size_mm": [
+    151,
+    172.35,
+    10
+   ],
+   "g": 22.7
+  },
+  {
+   "id": "cage-bottom",
+   "name": "Cage plate, lower",
+   "qty": 1,
+   "size_mm": [
+    151,
+    172.35,
+    10
+   ],
+   "g": 22.7
+  },
+  {
+   "id": "deck",
+   "name": "Deck frame",
+   "qty": 1,
+   "size_mm": [
+    126.07,
+    126.07,
+    16
+   ],
+   "g": 46.3
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4), print in TPU",
+   "qty": 4,
+   "size_mm": [
+    26,
+    26,
+    22
+   ],
+   "g": 3.6
+  },
+  {
+   "id": "tie-clamps",
+   "name": "Leg tie clamps (4)",
+   "qty": 4,
+   "size_mm": [
+    16.6,
+    16.6,
+    17
+   ],
+   "g": 1.4
+  },
+  {
+   "id": "plate-esc",
+   "name": "Plate 1: ESCs and regulator",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ],
+   "g": 26.7
+  },
+  {
+   "id": "plate-brain",
+   "name": "Plate 2: ESP32 and IMU",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ],
+   "g": 28.2
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 3: battery, on top",
+   "qty": 1,
+   "size_mm": [
+    120.07,
+    120.07,
+    3
+   ],
+   "g": 27.7
+  }
+ ],
+ "buy": [
+  [
+   "2212 brushless motor, 2200 KV class",
+   2,
+   "16 x 19 mm M3 holes; they turn opposite ways"
+  ],
+  [
+   "Propeller 6 x 4, one clockwise and one counter-clockwise",
+   2,
+   "one spare pair is wise"
+  ],
+  [
+   "ESC, 30 to 40 A",
+   2,
+   "one per motor"
+  ],
+  [
+   "LiPo battery, 3S 1300 mAh, 75C or better",
+   1,
+   "sits on the top plate"
+  ],
+  [
+   "MG90S metal-gear servo",
+   2,
+   "check each for play before fitting"
+  ],
+  [
+   "ESP32 DevKit",
+   1,
+   "runs firmware/mech"
+  ],
+  [
+   "MPU-6050 or MPU-9250 IMU breakout",
+   1,
+   "flat on plate 2, arrow to the front"
+  ],
+  [
+   "5 V, 3 A regulator",
+   1,
+   "servos and ESP32"
+  ],
+  [
+   "Carbon tube 8/6 mm",
+   "1.5 m",
+   "legs"
+  ],
+  [
+   "Carbon tube 6/4 mm",
+   "1.5 m",
+   "stack rods"
+  ],
+  [
+   "Carbon tube 5/3 mm",
+   "0.5 m",
+   "motor cage"
+  ],
+  [
+   "47 kOhm and 10 kOhm resistors",
+   "1 each",
+   "battery voltage"
+  ],
+  [
+   "Bearing 3 x 7 x 3 mm (683ZZ)",
+   4,
+   "both gimbal axes"
+  ],
+  [
+   "Steel wire 1.5 mm",
+   "0.3 m",
+   "two pushrods"
+  ],
+  [
+   "M3 screws and nuts",
+   "1 set",
+   "four of them are the pivots"
+  ]
+ ],
+ "measure": [
+  "Thrust of the motor pair on a stand. 1.2 kg is an estimate from a published single-motor test with 20 to 25 % allowed for the lower propeller working in the upper one's wake. Hop only if the measured figure is at least 1.4 times the weight.",
+  "Real mass and balance.",
+  "Play in each servo gear train. It is not part of the CAD play figure.",
+  "Bending of the cage when both motors pull, and vibration at hover throttle."
+ ],
+ "links": [
+  {
+   "at": [
+    42,
+    -19,
+    48
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "r": 10,
+   "ear": [
+    44.5,
+    -5,
+    20
+   ],
+   "rod": 28.394541729001368
+  },
+  {
+   "at": [
+    19,
+    42,
+    48
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "r": 10,
+   "ear": [
+    5,
+    44.5,
+    20
+   ],
+   "rod": 28.394541729001368
+  }
+ ],
+ "steps": [
+  [
+   "Print",
+   "Print the parts below and cut the carbon tubes to the lengths in the drawing.",
+   []
+  ],
+  [
+   "Gimbal",
+   "Press the four bearings into the two rings. Hang the carrier in the inner ring, then the inner ring in the mounting ring, on M3 screws. Each axis must swing freely.",
+   [
+    "base",
+    "ring",
+    "carrier",
+    "bearings-frame",
+    "bearings-ring",
+    "pins-frame",
+    "pins-ring"
+   ]
+  ],
+  [
+   "Servos and pushrods",
+   "Screw both servos to their seats and centre them with power. Bend two rods from 1.5 mm steel wire with a Z-bend at each end and hook them from the servo arms (10 mm radius) to the levers.",
+   [
+    "servo-a",
+    "servo-b",
+    "base",
+    "carrier"
+   ]
+  ],
+  [
+   "Motor cage",
+   "Glue the three cage tubes into the upper plate. Screw the upper motor through the upper plate into the motor carrier, shaft down. Glue the lower plate on and screw the lower motor under it.",
+   [
+    "cage-top",
+    "cage-bottom",
+    "cage-struts",
+    "motor",
+    "motor-lower",
+    "carrier"
+   ]
+  ],
+  [
+   "Deck and legs",
+   "Screw the gimbal to the deck. Glue the legs into the deck sockets and the feet, then clamp the four straight ties between the legs at one height.",
+   [
+    "deck",
+    "base",
+    "legs",
+    "feet",
+    "tie-clamps",
+    "ties"
+   ]
+  ],
+  [
+   "Stack",
+   "Glue the four rods into the deck. Add plate 1 with the ESCs, plate 2 with the ESP32 and IMU, and plate 3 with the battery strapped on top.",
+   [
+    "rods",
+    "plate-esc",
+    "plate-brain",
+    "plate-battery",
+    "escs",
+    "electronics",
+    "battery"
+   ]
+  ],
+  [
+   "Wire and check",
+   "Leave a slack loop to each motor. Move both axes by hand through 7 degrees: nothing may pull. Propellers stay off.",
+   [
+    "wires"
+   ]
+  ],
+  [
+   "Propellers",
+   "Fit them only for the thrust stand, after the bench checks.",
+   [
+    "prop",
+    "prop-lower"
+   ]
+  ]
+ ],
+ "table": {
+  "grid": [
+   -7,
+   -3.5,
+   0,
+   3.5,
+   7
+  ],
+  "servo": [
+   [
+    [
+     30.15,
+     -38.35
+    ],
+    [
+     15.5,
+     -38.09
+    ],
+    [
+     -0.04,
+     -38.65
+    ],
+    [
+     -17.49,
+     -39.97
+    ],
+    [
+     -41.07,
+     -42.02
+    ]
+   ],
+   [
+    [
+     30.95,
+     -16.79
+    ],
+    [
+     15.99,
+     -16.61
+    ],
+    [
+     0.37,
+     -17.14
+    ],
+    [
+     -16.88,
+     -18.33
+    ],
+    [
+     -39.11,
+     -20.16
+    ]
+   ],
+   [
+    [
+     30.96,
+     -0.04
+    ],
+    [
+     15.72,
+     0.37
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -17.14,
+     -1.12
+    ],
+    [
+     -38.65,
+     -2.98
+    ]
+   ],
+   [
+    [
+     30.16,
+     14.93
+    ],
+    [
+     14.68,
+     15.77
+    ],
+    [
+     -1.12,
+     15.72
+    ],
+    [
+     -18.21,
+     14.76
+    ],
+    [
+     -39.4,
+     12.88
+    ]
+   ],
+   [
+    [
+     28.53,
+     28.88
+    ],
+    [
+     12.88,
+     30.44
+    ],
+    [
+     -2.98,
+     30.96
+    ],
+    [
+     -20.07,
+     30.36
+    ],
+    [
+     -41.22,
+     28.59
+    ]
+   ]
+  ]
+ }
+}

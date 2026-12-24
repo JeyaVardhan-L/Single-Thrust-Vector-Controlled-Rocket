@@ -23,7 +23,9 @@ ${b.text}
 | Height, stance | ${n.height_mm} mm, ${n.foot_width_mm} mm between neighbouring feet |
 | Tip-over angle | ${n.tip_over_deg}° |
 | Gimbal range | ±${info.gimbal_limit_deg}° per axis, servo travel ±${n.servo_travel_deg}° |
-| Linkage play (with 0.1 mm at the joints) | ${n.backlash_deg}° |
+| Play from the linkage joints | ${n.backlash_deg === null ? 'no linkage; the servo gear play applies' : `${n.backlash_deg}°`} |
+| Centre of mass above the gimbal pivot | ${n.lever_mm} mm |
+| Motor assembly centre of mass from the pivot | ${n.gimbal_imbalance_mm} mm |
 | Propeller clearance over the full tilt range | ${n.prop_clearance_mm} mm |
 | Hover time (momentum theory) | about ${Math.round(n.hover_minutes)} min |
 
@@ -40,7 +42,7 @@ ${info.printed.map((p) => row([`[${p.id}.stl](${rel}/hardware/${b.id}/print/${p.
 | Part | Qty | Note |
 |---|---|---|
 ${b.buy.map(row).join('\n')}
-
+${b.extraDoc ? `\n${b.extraDoc}` : ''}
 ## Assembly
 
 ${b.steps.map(([t, x], i) => `${i + 1}. **${t}.** ${x}`).join('\n')}
@@ -55,7 +57,7 @@ a step says otherwise.
 ## What the checks cover
 
 No overlapping parts and no blocked motion over the tilt range, propeller clearance, nothing left unattached, every
-print fits a 220 mm bed, balance, tip-over angle, thrust to weight and linkage play. They do not cover strength in a
+print fits a 220 mm bed, balance, tip-over angle, thrust to weight, servo torque and linkage play. They do not cover strength in a
 crash, vibration, airflow over the frame or anything a bench has to measure.
 `;
 }

@@ -19,7 +19,9 @@ One concentric-shaft motor with two contra-rotating propellers in a two-axis gim
 | Height, stance | 648 mm, 371 mm between neighbouring feet |
 | Tip-over angle | 27.8° |
 | Gimbal range | ±7° per axis, servo travel ±17.6° |
-| Linkage play (with 0.1 mm at the joints) | 0.12° |
+| Play from the linkage joints | 0.12° |
+| Centre of mass above the gimbal pivot | 77.7 mm |
+| Motor assembly centre of mass from the pivot | 6.7 mm |
 | Propeller clearance over the full tilt range | 13 mm |
 | Hover time (momentum theory) | about 6 min |
 
@@ -85,5 +87,5 @@ a step says otherwise.
 ## What the checks cover
 
 No overlapping parts and no blocked motion over the tilt range, propeller clearance, nothing left unattached, every
-print fits a 220 mm bed, balance, tip-over angle, thrust to weight and linkage play. They do not cover strength in a
+print fits a 220 mm bed, balance, tip-over angle, thrust to weight, servo torque and linkage play. They do not cover strength in a
 crash, vibration, airflow over the frame or anything a bench has to measure.
