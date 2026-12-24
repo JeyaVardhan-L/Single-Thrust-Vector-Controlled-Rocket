@@ -2,7 +2,7 @@
 #pragma once
 
 constexpr char WIFI_SSID[] = "TVC-MECH";
-constexpr char WIFI_PASS[] = "tvcmech123";   // change before use (at least 8 characters)
+constexpr char WIFI_PASS[] = "tvcmech123";   // change it (8+ characters): the motors will not arm until you do
 
 constexpr int PIN_ESC = 25, PIN_ESC2 = 14, PIN_SERVO1 = 26, PIN_SERVO2 = 27;   // upper ESC, lower ESC, servo A, servo B
 constexpr int PIN_SDA = 21, PIN_SCL = 22, PIN_VBAT = 34, PIN_LED = 2;

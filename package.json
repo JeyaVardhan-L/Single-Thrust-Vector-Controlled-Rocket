@@ -22,7 +22,7 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "manifold-3d": "^3.5.4",
-    "puppeteer-core": "^23.0.0",
+    "puppeteer-core": "^26.3.0",
     "svelte": "^5.60.2",
     "vite": "^8.4.1"
   },

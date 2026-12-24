@@ -71,8 +71,11 @@ static void imuUpdate(float dt) {
 
 // ---------------- web ----------------
 static int iarg(const char* n, int d) { return server.hasArg(n) ? server.arg(n).toInt() : d; }
+// The password in config.h is public, so the motors stay off until it is changed.
+const bool ownPassword = strcmp(WIFI_PASS, "tvcmech123") != 0;
+
 static void handleControl() {
-  cmd.armReq = iarg("a", 0) == 1;
+  cmd.armReq = ownPassword && iarg("a", 0) == 1;
   cmd.kill = iarg("k", 0) == 1;
   cmd.throttle = constrain(iarg("t", 0), 0, 1000) / 1000.f;
   cmd.limit = constrain(iarg("l", 500), 0, 1000) / 1000.f;
@@ -106,6 +109,7 @@ void setup() {
   server.on("/generate_204", HTTP_GET, [] { server.send(204); });
   server.onNotFound([] { server.send(404, "text/plain", "not found"); });
   server.begin();
+  if (!ownPassword) Serial.println("Arming is off: WIFI_PASS is still the published one. Change it in include/config.h.");
   Serial.printf("TVC build %d: Wi-Fi '%s', http://%s/  imu=%d\n", MECH, WIFI_SSID, WiFi.softAPIP().toString().c_str(), imuOk);
   nextUs = micros();
 }

@@ -76,7 +76,7 @@ PETG (feet in TPU), 0.2 mm layers, 4 walls, 40 % infill. The masses assume 70 % 
 
 ## Controller code
 
-[firmware/mech](../../firmware/mech), environment `top`. Set your own Wi-Fi password in `include/config.h` first.
+[firmware/mech](../../firmware/mech), environment `top`. Set your own Wi-Fi password in `include/config.h` first; the motors do not arm on the published one.
 
 ```
 cd firmware/mech

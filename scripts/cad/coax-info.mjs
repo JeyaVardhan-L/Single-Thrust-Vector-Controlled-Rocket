@@ -35,7 +35,7 @@ const firmware = (id) => `## Wiring
 
 ## Controller code
 
-[firmware/mech](../../firmware/mech), environment \`${id}\`. Set your own Wi-Fi password in \`include/config.h\` first.
+[firmware/mech](../../firmware/mech), environment \`${id}\`. Set your own Wi-Fi password in \`include/config.h\` first; the motors do not arm on the published one.
 
 \`\`\`
 cd firmware/mech
