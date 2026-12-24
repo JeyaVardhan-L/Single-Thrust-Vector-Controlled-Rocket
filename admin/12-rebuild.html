@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The whole run, by hand · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 12</span><h2>The whole run, by hand</h2><p class="lede">Two routes. Verify what exists in an afternoon, or rebuild it yourself over several weeks.</p></header>
+<div class="prose measure">
+<h3>Route A: verify everything</h3>
+<p>This rechecks the claims without retraining. The trained policies are already in the repository.</p><pre data-title="terminal"><code>cd ~/tvc-rocket
+uv sync &amp;&amp; npm ci
+uv run ruff check . &amp;&amp; uv run ruff format --check .
+uv run pytest
+node --test &amp;&amp; npm run cad:check &amp;&amp; npm run test:firmware
+uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO
+uv run python -m tvcsim.stats
+uv run python -m tvcsim.stress
+uv run python -m tvcsim.sil
+git status        # tables, CSV and JSON results should be unchanged</code></pre>
+<p class="note">Inference timings and some images can differ on another machine.</p>
+<h3>Route B: rebuild it</h3>
+<p>Start from the commit where the work began and build each stage in order. Look at the original only after trying.</p><pre data-title="terminal"><code>git switch -c my-rebuild ffe7c33
+git show 697dbcf --stat      # what the first step touched
+git show 697dbcf:tvcsim/vehicle.py</code></pre>
+<ol class="steps"><li><b>Set up.</b> Chapter 02. Clone, <code>uv sync</code>, <code>npm ci</code>, all tests green.</li><li><b>Write the question and the rules.</b> One page: what you will measure, what counts as success, what you will not do.</li><li><b>Audit what exists.</b> List what works and what is missing, before changing anything.</li><li><b>Branch <code>phase-1-sim</code>.</b> Vehicle config with labels, MuJoCo body, actuators, hand-derived tests, a demo of it falling. 4 commits.</li><li><b>Branch <code>phase-2-classical</code>.</b> Sensors and estimator, PID, scenarios, LQR, freeze the protocol, tune, run held-out. 7 commits.</li><li><b>Branch <code>phase-3-rl</code>.</b> Gym environment and reward with cheat tests, training, six runs, choose one on practice seeds. 5 commits.</li><li><b>Branch <code>phase-4-benchmark</code>.</b> Held-out run with all three, paired tests, stress, timing, web page, README, CI. 5 commits. Pull request, review, merge.</li><li><b>Branch <code>phase-5-hardware</code>.</b> Choose, port to C, compare, supervisor, bench program, bench plan. 6 commits. Pull request, merge.</li><li><b>Branch <code>audit-fixes</code>.</b> Fake board, reproduce, fix. 4 commits. Pull request, merge.</li><li><b>Branch <code>watchdog-and-guide</code>.</b> Watchdog, then this guide. Pull request, merge.</li></ol>
+<h3>Without an assistant, this is the daily rhythm</h3>
+<ol class="steps">
+<li>Write the test or the hand answer first.</li>
+<li>Write the smallest code that passes it.</li>
+<li>Lint and test, then commit one idea, saying why.</li>
+<li>Write down what failed. Half the useful material in this guide is failures.</li>
+</ol>
+<h3>Skills to pick up, in order</h3>
+<p>Python and NumPy; rigid-body mechanics (torque, inertia); PID; state space and LQR; basic statistics (intervals, paired tests); reinforcement learning basics; embedded C. The five files in <code>docs/learn/</code> teach each in the order used here, and the five folders in <code>exercises/</code> check that you got it.</p></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Can this be done without AI?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Yes. Every step is a command you can type, a test that says whether it worked, and a note explaining the idea.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Who wins, and where each breaks · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 08</span><h2>Who wins, and where each breaks</h2><p class="lede">Phase 4 flew all three controllers on the held-back flights. The answer: on this vehicle, in this simulator, the learned controller did not win.</p></header>
+<div class="prose measure">
+<p><b>PID landed 88.6 %</b> of 1400 held-out flights, LQR 82.8 %, PPO 67.7 %.</p></div>
+<figure class="fig wide" data-fig="success"><div class="fig-body"></div><figcaption><b>SUCCESS RATE</b>Pick a scenario. The bars are read from the result file in the repository.</figcaption></figure>
+<div class="prose measure">
+<h3>Comparing flight by flight</h3>
+<p>Because every controller flies the same cases, the fair question is: on how many did one land and the other not? In wind, PPO alone landed 1 case and PID alone 122. An exact McNemar test (with a correction for running many tests) gives p about 1.6 × 10⁻³⁴.</p>
+<ul>
+<li>PPO is worse than PID in six of seven scenarios.</li>
+<li>With a slow servo PPO is 2.0 points ahead of PID, but the interval is −2.5 to +6.5: no evidence either way.</li>
+<li>Against LQR, pushes are a tie in the same sense; everything else disturbed is worse.</li>
+<li>So the answer to the question: <b>nowhere did PPO clearly beat both.</b></li>
+</ul>
+<h3>Past the training range</h3></div>
+<figure class="fig wide" data-fig="stress"><div class="fig-body"></div><figcaption><b>BREAKING POINTS</b>One disturbance at a time, made stronger until flights start failing. 50 held-out flights per point.</figcaption></figure>
+<div class="prose measure">
+<h3>Why each one fails</h3></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Controller</th><th>Fails on</th><th>Because</th></tr></thead><tbody><tr><td>LQR</td><td>large tilts and pushes</td><td>it feeds position error straight to the gimbal, leans past 40°, and tips</td></tr><tr><td>PID</td><td>slow servo</td><td>the tuned, stiffer loop runs out of timing margin and oscillates at about 1 Hz</td></tr><tr><td>PPO</td><td>wind, offsets</td><td>it holds a steady offset of about 0.4 m, so disturbed flights land outside the 0.5 m circle; in wind it often hovers until time runs out</td></tr><tr><td>all</td><td>pushes above 2.3 N; strong wind</td><td>the gimbal is simply out of authority</td></tr></tbody></table></div>
+</div><figure class="fig shot wide"><img src="../media/push_side_by_side.gif" alt="Three controllers recovering from the same push side by side" loading="lazy"><figcaption><b>SAME PUSH, THREE PILOTS</b>Two push sizes. The 2 N row defeats all three; the 1 N row was added after seeing that.</figcaption></figure>
+<div class="prose measure">
+<h3>Cost to run</h3>
+<p>Per control step on the laptop: PID 43.5 µs, LQR 29.0 µs, PPO 40.3 µs, against a budget of 10 000 µs. PPO stores 5571 numbers, PID 14. None of this decides anything.</p>
+<h3>Showing it on the website</h3>
+<p>A results page was added at <code>web/results.html</code>. Its numbers come from <code>web/data/results.json</code>, written by a script from the result files, so no figure is typed by hand. The README was rewritten to lead with the result, and CI gained a Python job.</p></div>
+<figure class="fig shot wide"><a href="assets/img/site-results.jpg"><img src="assets/img/site-results.jpg" alt="The results page with three success rates" loading="lazy"></a><figcaption><b>RESULTS PAGE</b>The page added to the existing site.</figcaption></figure>
+<div class="prose measure">
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Run every result, in order. Allow about half an hour on 10 cores.<pre data-title="terminal"><code>uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO
+uv run python -m tvcsim.stats          # paired tests
+uv run python -m tvcsim.stress         # breaking points
+uv run python -m tvcsim.inference      # time and memory
+uv run python -m tvcsim.validation     # simulator checks
+MUJOCO_GL=egl uv run python -m tvcsim.video
+uv run python -m tvcsim.site_data      # feeds the web page</code></pre>
+</li>
+<li>Look at it.<pre data-title="terminal"><code>npm start      # open http://localhost:5173/web/results.html</code></pre>
+<div class="check">The three headline numbers match <code>results/test/table.md</code>.</div></li>
+<li>Write the statistics yourself: <code>exercises/phase_4/stats.py</code>.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">When does the learned controller beat PID and LQR?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">In this study it never clearly beat both. It tied PID on slow servo and LQR on pushes, and lost elsewhere. A bigger training budget was not tested.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

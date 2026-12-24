@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>C code and the safety supervisor · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 09</span><h2>C code and the safety supervisor</h2><p class="lede">Phase 5 chose PID, rewrote it in C for the Teensy 4.1, proved it matches the Python, and put a gatekeeper around it.</p></header>
+<div class="prose measure">
+<h3>Why PID</h3>
+<p>It landed the most flights; a bad bench result can be traced to one gain; the existing firmware already has this shape; and retuning on the real vehicle is cheap. The honest catch: LQR copes better with a slow servo, and the servo lag is still a guess. So measure it before powered tests.</p></div>
+<figure class="fig wide" data-fig="pipeline"><div class="fig-body"></div><figcaption><b>ON THE BOARD</b>Pick a block.</figcaption></figure>
+<div class="prose measure">
+<h3>Flight-code rules</h3>
+<ul><li>No <code>malloc</code>: all state is one struct of 336 bytes; the supervisor is 104.</li>
+<li>Single precision <code>float</code> only; an accidental <code>double</code> is a build error.</li>
+<li>Gains are generated from the config and tuning files, never typed twice.</li></ul>
+<h3>What "the same" means</h3>
+<p>C and Python never round identically, so a tolerance was set from what the hardware can resolve: 1e-4 rad is about a ninth of one microsecond of servo pulse, and 1e-3 N is under one ESC step.</p></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Check</th><th>Worst difference</th><th>Allowed</th></tr></thead><tbody><tr><td>Gimbal angle</td><td>9.7e-5 rad</td><td>1e-4</td></tr><tr><td>Thrust</td><td>8.1e-5 N</td><td>1e-3</td></tr><tr><td>Tilt estimate</td><td>5.5e-6 rad</td><td>1e-4</td></tr><tr><td>Same outcome as Python</td><td>1400 of 1400 flights</td><td>all</td></tr></tbody></table></div>
+</div><figure class="fig shot wide"><img src="../results/sil/agreement.png" alt="Differences between the C and Python controllers" loading="lazy"><figcaption><b>AGREEMENT</b>Made by tvcsim/sil.py. The gimbal margin is real but small.</figcaption></figure>
+<div class="prose measure">
+<p>One bug was found on the way: the simulated loop used the Python roll damper on the C estimate, so a broken number could slip past the supervisor into the physics. The C roll command now drives the loop.</p>
+<h3>The safety supervisor</h3>
+<p>One rule: <b>motors off is the default.</b> Only FLIGHT passes a command through. Arming needs the switch to have been seen off since power-up, the pin out, a radio link, no faults, under 10° of tilt, throttle down, all held for half a second. Faults latch until the switch is turned off, so motors never restart on their own.</p></div>
+<figure class="fig wide" data-fig="supervisor"><div class="fig-body"></div><figcaption><b>TRY IT</b>A model of the state machine (the half-second hold is left out). Try to arm it.</figcaption></figure>
+<div class="prose measure">
+<p>Faults it watches for: stale, clipped or frozen sensor data, lost radio link (250 ms), a slow loop (20 ms), tilt over 35° in flight, and a command that is not a number. In 1400 simulated flights it cut the motors 96 times, always for tilt, and never in a flight that would have landed.</p>
+<h3>Decisions</h3>
+<ul><li>A new program in <code>firmware/rk1-c</code>; the owner's original <code>firmware/rocket</code> was not touched.</li>
+<li>Thrust capped at 5 N, under half the 10.4 N needed to hover, so the first tests cannot lift it.</li>
+<li>No position fix exists, so this program only holds attitude.</li></ul>
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Check C against Python. About 5 minutes.<pre data-title="terminal"><code>uv run python -m tvcsim.cport      # regenerate tvc_params.h
+uv run python -m tvcsim.sil        # compare, write results/sil/
+uv run pytest tests/test_cport.py tests/test_safety.py tests/test_firmware.py</code></pre>
+</li>
+<li>Build for the Teensy. This compiles only. <b>Do not add the upload option</b> until you have read chapter 13.<pre data-title="terminal"><code>pipx install platformio
+cd firmware/rk1-c
+pio run</code></pre>
+<div class="check">It ends with <code>SUCCESS</code> and about 52 kB of code.</div></li>
+<li>Write the control loop yourself: <code>exercises/phase_5/control_loop.c</code>.</li>
+<li>Read in this order: <code>docs/controller-choice.md</code>, <code>tvc_safety.h</code>, <code>tvc_safety.c</code>, <code>firmware/rk1-c/src/main.cpp</code>.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Does the C code do what the Python did?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Yes, within the stated tolerances on recorded inputs, and with the same outcome in all 1400 simulated flights. It has not run on a board.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

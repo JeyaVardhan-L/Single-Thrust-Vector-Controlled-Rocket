@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>When the program stops · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 11</span><h2>When the program stops</h2><p class="lede">The supervisor catches a slow loop, but it is part of the program. If the program hangs, the supervisor hangs with it.</p></header>
+<div class="prose measure">
+<p>A hardware watchdog is a timer inside the chip, on its own clock. The program must keep resetting it. If it stops, the chip restarts, the pins stop sending pulses, and the speed controllers are expected to stop the motors.</p></div>
+<figure class="fig wide" data-fig="watchdog"><div class="fig-body"></div><figcaption><b>WATCHDOG</b>Press Hung.</figcaption></figure>
+<div class="prose measure">
+<h3>Decisions</h3>
+<ul>
+<li><b>100 ms timeout.</b> Ten control periods: a late period does not reset the board, a dead loop does.</li>
+<li><b>Fed only after the outputs are written</b>, so "alive" means a whole control step finished.</li>
+<li><b>Armed at the end of setup</b>, after the boot calibration, which may wait for a still vehicle.</li>
+<li><b>Status printing is skipped</b> if USB has no room, so printing cannot block for 100 ms.</li>
+<li><b>A separate test image</b> (<code>hangtest</code>) can be told to hang. The normal image cannot.</li>
+<li>No new library: a small header, <code>firmware/lib/tvc_hal/watchdog.h</code>, using the register sequence of the widely used WDT_T4 library.</li>
+</ul><pre data-title="firmware/rk1-c/src/main.cpp (the idea)"><code>setup() {
+    ... pins off, sensors, calibration ...
+    watchdogBegin(100);        // armed last
+}
+loop() {
+    ... every 10 ms: read, decide, writeOutputs(); ...
+    watchdogFeed();            // only after a complete step
+}</code></pre>
+<p>On the fake board, a hang in flight resets with the motors still commanded, and no other scenario trips it. Both images build. <span class="warn">It has never run on a real board.</span></p>
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Test on the PC.<pre data-title="terminal"><code>uv run pytest tests/test_firmware.py -v</code></pre>
+</li>
+<li>Build both images, without uploading.<pre data-title="terminal"><code>cd firmware/rk1-c
+pio run                 # normal image
+pio run -e hangtest     # hang-on-command image</code></pre>
+</li>
+<li>On the real board, follow steps 1.12 and then 3.1a of <code>docs/bench-test.md</code>. <b>Propellers off.</b> The reset is only half the story: check that your speed controllers really stop when pulses stop.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">What stops the motors if the code freezes?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">The watchdog resets the chip after 100 ms, and the speed controllers must cut on lost signal. Both halves still need checking on the bench.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

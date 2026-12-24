@@ -14,6 +14,7 @@ const pages = [
   'web/assembly.html?model=rocket&step=4', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
   'web/doc.html?p=docs/safety.md', 'web/v1.html', 'web/v2.html', 'web/doc.html?p=docs/v1/README.md', 'web/doc.html?p=docs/v2/README.md', 'firmware/rocket-app/web/control.html',
 ];
+for (const f of fs.readdirSync(new URL('../admin', import.meta.url))) if (f.endsWith('.html')) pages.push(`admin/${f}`);
 for (const v of [3, 4, 5, 6, 7]) pages.push(`web/model.html?m=v${v}`, `web/doc.html?p=docs/v${v}/README.md`);
 for (const n of [1, 2, 3, 4, 5]) pages.push(`web/model.html?m=g${n}`, `web/doc.html?p=docs/gimbals/g${n}/README.md`);
 const THEMES = ['light', 'dark'];

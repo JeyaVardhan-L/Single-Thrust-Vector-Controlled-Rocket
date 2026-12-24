@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Commits, pull requests and every click · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 03</span><h2>Commits, pull requests and every click</h2><p class="lede">How work travels from a laptop to the public website, and which parts a person presses.</p></header>
+<div class="prose measure">
+<p>Plainly first: <b>the assistant pressed no buttons.</b> It typed commands in a terminal and read what came back. The clicks in a browser, such as merging and signing in, were the owner's. Both are listed here so you can do the whole loop yourself.</p></div>
+<figure class="fig wide" data-fig="gitflow"><div class="fig-body"></div><figcaption><b>THE LOOP</b>Six steps from a branch to the live site.</figcaption></figure>
+<div class="prose measure">
+<h3>The commands of one piece of work</h3><pre data-title="terminal"><code>git fetch origin
+git switch -c my-change origin/main      # 1. branch from the latest main
+# ... edit files ...
+uv run ruff check . &amp;&amp; uv run ruff format --check .
+uv run pytest                            # 2. check before committing
+git status
+git add &lt;the files you changed&gt;
+git commit                               # 3. subject under 65 characters, then why
+git push -u origin my-change             # 4. publish the branch
+gh pr create --base main                 # 5. open the pull request
+gh pr checks --watch                     # 6. wait for the green ticks</code></pre>
+<p>A good message says what changed in the first line, and in the body why, with the measured result. A real one:</p><pre data-title="git log -1 7874faa" data-output><code>Fix the bench program reporting a lost link as it flies
+
+Radio frames were stamped with micros() taken after the loop's own `now`.
+The supervisor subtracts the stamp from `now` unsigned, so any period that
+received a frame read as a link lost 71 minutes ago. On a simulated board
+the program never reached FLIGHT.</code></pre>
+<h3>The clicks</h3></div>
+<figure class="fig wide" data-fig="clicks"><div class="fig-body"></div><figcaption><b>BUTTONS</b>Six presses. These are drawings so you know what to look for; GitHub may lay them out a little differently.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/gh-compare.jpg"><img src="assets/img/gh-compare.jpg" alt="GitHub compare page showing a branch that is able to merge" loading="lazy"></a><figcaption><b>BEFORE A PULL REQUEST</b>A real screenshot. The compare page of a pushed branch says whether it can merge, and shows every changed line.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/gh-pr1.jpg"><img src="assets/img/gh-pr1.jpg" alt="Merged pull request number 1" loading="lazy"></a><figcaption><b>PULL REQUEST 1</b>Phases 1 to 4, merged by the owner on 23 December.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/gh-pr2.jpg"><img src="assets/img/gh-pr2.jpg" alt="Merged pull request number 2" loading="lazy"></a><figcaption><b>PULL REQUEST 2</b>Phase 5, merged just after midnight.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/gh-pr3.jpg"><img src="assets/img/gh-pr3.jpg" alt="Merged pull request number 3" loading="lazy"></a><figcaption><b>PULL REQUEST 3</b>The audit fixes, merged on 24 December.</figcaption></figure>
+<div class="prose measure">
+<h3>The one time GitHub refused a push</h3>
+<p>Phase 4 changed two files under <code>.github/workflows/</code>. The saved sign-in did not have the <code>workflow</code> permission, so GitHub rejected the push. The assistant did not change account settings or rewrite history; it left the commits local and asked. The owner ran:</p><pre data-title="terminal"><code>gh auth refresh -h github.com -s workflow
+git push</code></pre>
+<p>That prints a one-time code. Paste it at <code>github.com/login/device</code>, press Continue, then Authorize.</p>
+<h3>What runs on GitHub by itself</h3>
+<p>Two workflow files do the automatic work. <code>ci.yml</code> runs on every push: website tests, CAD check, firmware tests, parts-list check, a page audit, then Python lint and tests. <code>pages.yml</code> runs on every push to <code>main</code> and publishes the site. To get this guide online it needed one more folder, <code>admin</code>, on its copy line.</p></div>
+<figure class="fig shot wide"><a href="assets/img/gh-actions.jpg"><img src="assets/img/gh-actions.jpg" alt="GitHub Actions run list" loading="lazy"></a><figcaption><b>ACTIONS</b>The Actions tab lists every run. A red cross means open it and read the failing step.</figcaption></figure>
+<div class="prose measure">
+<p>One commit, <code>7874faa</code>, is red there: only the tests were run before committing, not the lint, and one test line was too long. The next commit fixed it. Run both.</p>
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>After <code>git push</code>, open the repository page. Press <b>Compare &amp; pull request</b>.</li>
+<li>Write what changed and how you checked it. Press <b>Create pull request</b>.</li>
+<li>Wait for the checks. Open <b>Files changed</b> and read every line.</li>
+<li>Press <b>Merge pull request</b>, then <b>Confirm merge</b>.</li>
+<li>Open <b>Actions</b> and wait for <b>Deploy site to GitHub Pages</b> to turn green.<div class="check">Reload the website with Ctrl+Shift+R. Your change is there.</div></li>
+<li>Only for a brand new copy of the repository: <b>Settings</b>, <b>Pages</b>, set Source to <b>GitHub Actions</b>.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Who can change the live website?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Whoever merges into main. Work stays on a branch until a person reads it and presses Merge.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

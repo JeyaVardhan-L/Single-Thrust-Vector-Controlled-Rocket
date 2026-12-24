@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Training a neural network pilot · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 07</span><h2>Training a neural network pilot</h2><p class="lede">Phase 3 trained a small network with reinforcement learning (PPO). It learned exactly what was written, which was not always what was meant.</p></header>
+<div class="prose measure">
+<p>The network gets 18 numbers from the same estimator the others use, and returns two gimbal angles and a thrust, under the same limits, at the same 100 Hz. A test proves that a training rollout and a benchmark flight are identical.</p>
+<p>It is rewarded for staying close to the target and upright, plus a bonus for a good landing.</p>
+<h3>Three rewards that failed</h3></div>
+<figure class="fig wide" data-fig="reward"><div class="fig-body"></div><figcaption><b>REWARD</b>Step through the four versions. The curve is the position part of the reward.</figcaption></figure>
+<div class="prose measure">
+<p>Each loophole became a test in <code>tests/test_reward.py</code>, which builds a cheating flight by hand and checks that it scores worse than doing the job.</p>
+<h3>Training</h3>
+<ul>
+<li>Two networks of two layers of 64, 10 simulators in parallel, about 2000 steps per second.</li>
+<li>Three seeds trained only on calm air (6 million steps each), three more continued on all seven scenarios (4 million more). Training on all seven from scratch landed under 1 % of flights, so it starts from the calm-air policy.</li>
+<li>Five seeds per group were wanted; time allowed three. The six runs took 4.6 hours.</li>
+<li>One run was stopped by its 60 minute limit at 5.61 of 6 million steps.</li>
+<li>A trap: the maths library started one thread per core in all 11 processes, and speed fell to about 300 steps per second. One thread per process fixed it.</li>
+</ul></div>
+<figure class="fig shot wide"><img src="../results/ppo/learning_curves.png" alt="Learning curves of the six training runs" loading="lazy"><figcaption><b>ALL SIX RUNS</b>Every seed is shown, including the ones that dipped.</figcaption></figure>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Practice seeds, 700 flights each</th><th>Success</th></tr></thead><tbody><tr><td>PID</td><td>89.7 %</td></tr><tr><td>LQR</td><td>83.9 %</td></tr><tr><td>PPO, calm air only, three seeds</td><td>57.6, 58.9, 61.9 %</td></tr><tr><td>PPO, all scenarios, three seeds</td><td>59.6, 64.3, 65.3 %</td></tr></tbody></table></div>
+</div><div class="prose measure">
+<p>Training on disturbances added 3.6 points on average. Treat that with care: those runs also had 4 million more steps, and the spread between seeds is as large as the gain.</p>
+<p>The policy taken forward, <code>PPO-dr-s1</code> (457 of 700), was chosen by a rule written in <code>tvcsim/rl/select.py</code>: most practice successes. Held-out seeds were not touched.</p></div>
+<figure class="fig shot wide"><img src="../results/ppo/failure_mass_error_9.png" alt="PID and PPO flying the same mass-error case" loading="lazy"><figcaption><b>A FAILURE</b>Same flight, two pilots. PPO drifts and holds the offset; PID removes it.</figcaption></figure>
+<div class="prose measure">
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Train one run. About an hour.<pre data-title="terminal"><code>uv run python -m tvcsim.rl.train --condition nominal --seed 0
+uv run python -m tvcsim.rl.train --condition dr --seed 0     # continues from nominal</code></pre>
+</li>
+<li>Change the budget or network in <code>tvcsim/config/ppo.toml</code>.</li>
+<li>Compare, pick and plot.<pre data-title="terminal"><code>uv run python -m tvcsim.evaluate --split tune --controllers PID LQR PPO-nominal-s0 PPO-nominal-s1 \
+    PPO-nominal-s2 PPO-dr-s0 PPO-dr-s1 PPO-dr-s2 --out results/ppo/tune
+uv run python -m tvcsim.rl.select
+uv run python -m tvcsim.rl.report
+uv run python -m tvcsim.rl.curves</code></pre>
+</li>
+<li>Write the reward yourself: <code>exercises/phase_3/rl.py</code>. Read <code>docs/learn/phase-3.md</code> first.</li>
+<li>If your agent does something odd, watch outcomes (landed, timeout, crash), not only the score.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Why did the network not simply learn the task?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">It optimises the reward, not the task. Anywhere the reward was flat, or not trying scored better than failing, it found the gap.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Where the project started · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 01</span><h2>Where the project started</h2><p class="lede">Before any of this work, the repository already held a rocket design, printable parts, firmware and a website.</p></header>
+<div class="prose measure">
+<p>The question the whole run set out to answer was written down first:</p>
+<blockquote>For a small electric TVC rocket, when does a learned controller (PPO) beat PID and LQR, and when does it not?</blockquote>
+<p>TVC means thrust vector control: the motor sits on a two-axis gimbal, and two servos tilt it to steer. The main design, RK-1, has two counter-rotating brushless motors, a geared gimbal, four carbon rods, three plates of electronics and four legs.</p>
+</div>
+<figure class="fig shot wide"><a href="assets/img/site-home.jpg"><img src="assets/img/site-home.jpg" alt="Home page of the project website" loading="lazy"></a><figcaption><b>THE SITE</b>The website that already existed, published from the main branch.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/site-rocket.jpg"><img src="assets/img/site-rocket.jpg" alt="3D model of RK-1 with a parts list and gimbal sliders" loading="lazy"></a><figcaption><b>RK-1</b>The 3D model page: parts on the left, gimbal sliders on the right.</figcaption></figure>
+<figure class="fig shot wide"><a href="assets/img/site-wiring.jpg"><img src="assets/img/site-wiring.jpg" alt="Wiring diagram page" loading="lazy"></a><figcaption><b>WIRING</b>The wiring page. The pin map comes from firmware/rocket/include/pins.h.</figcaption></figure>
+<div class="prose measure">
+<h3>What was there, and what was not</h3>
+</div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Present before</th><th>Missing before</th></tr></thead><tbody><tr><td>Build guides for RK-1 and V1 to V7, five gimbal mechanisms, safety and test-stand plans</td><td>Any 6-degree-of-freedom simulator</td></tr><tr><td>18 printable STL files for the rocket, generated from <code>src/data/spec.js</code></td><td>Any measured vehicle data: thrust, servo lag, mass</td></tr><tr><td>Parts list with catalogue masses, 1.0615 kg on board</td><td>LQR, a learned controller, a test protocol, statistics</td></tr><tr><td>C++ firmware with 82 host checks, all passing</td><td>Python tooling (uv, pytest, ruff)</td></tr><tr><td>A one-axis PID lab in JavaScript and a static website</td><td>A check of the flight code against the simulator</td></tr></tbody></table></div>
+</div><div class="prose measure">
+<p>The audit that opened the work also noticed things it did not change. The design document calls the flying rocket a broomstick on a finger; in free flight it is not (chapter 04). The documents quote a centre of mass of 243 mm and an inertia of 0.019 kg·m², while the parts list gives 237.8 mm and 0.0208.</p>
+<h3>The order of everything that followed</h3>
+</div>
+<figure class="fig wide" data-fig="timeline"><div class="fig-body"></div><figcaption><b>TIMELINE</b>Times are Indian Standard Time, taken from the commit history. Step through it.</figcaption></figure>
+<div class="prose measure">
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Open <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">the repository</a>. Press the green <b>Code</b> button to copy the address, or use the command below.<pre data-title="terminal"><code>git clone https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket.git tvc-rocket
+cd tvc-rocket</code></pre>
+</li>
+<li>See the state the work began from. This is the last commit before any of it.<pre data-title="terminal"><code>git log --oneline ffe7c33 | head -20
+git switch --detach ffe7c33    # look around
+git switch main                # come back</code></pre>
+</li>
+<li>Run the website. Needs Node 18 or newer.<pre data-title="terminal"><code>npm start            # then open http://localhost:5173</code></pre>
+<div class="check">The home page above appears. Ctrl+C stops the server.</div></li>
+<li>Read, in this order: <code>README.md</code>, <code>docs/phase2-rocket/01-design.md</code>, <code>docs/safety.md</code>, <code>hardware/bom/rocket.json</code>.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">What did the project have before the controller work?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">A design, parts, firmware and a website. No full simulator, no measured data and no way to compare controllers.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

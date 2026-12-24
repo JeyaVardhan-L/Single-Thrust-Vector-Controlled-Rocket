@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A rocket made of equations · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 04</span><h2>A rocket made of equations</h2><p class="lede">Phase 1 built a simulated RK-1 whose behaviour can be checked against answers worked out by hand.</p></header>
+<div class="prose measure">
+<p>Nothing was measured, so every vehicle number went into one file, <code>tvcsim/config/rk1.toml</code>, each with a label: <i>from CAD</i>, <i>datasheet</i> or <i>assumed</i>. When you weigh or time the real part, you change that one line.</p></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Quantity</th><th>Value</th><th>Label</th></tr></thead><tbody><tr><td>Mass</td><td>1.0615 kg</td><td>from CAD (parts list)</td></tr><tr><td>Centre of mass above ground</td><td>237.8 mm</td><td>from CAD</td></tr><tr><td>Lever arm, pivot to centre of mass</td><td>87.8 mm</td><td>from CAD</td></tr><tr><td>Inertia, pitch and yaw / roll</td><td>0.0208 / 0.0044 kg·m²</td><td>from CAD</td></tr><tr><td>Maximum thrust</td><td>26 N</td><td><span class="warn">assumed</span></td></tr><tr><td>Gimbal limit</td><td>±6.5°</td><td>from CAD</td></tr><tr><td>Gimbal speed limit</td><td>6.54 rad/s</td><td>datasheet</td></tr><tr><td>Servo lag</td><td>30 ms</td><td><span class="warn">assumed</span></td></tr><tr><td>Motor lag</td><td>50 ms</td><td><span class="warn">assumed</span></td></tr><tr><td>Control rate</td><td>100 Hz</td><td><span class="warn">assumed</span></td></tr></tbody></table></div>
+</div><div class="prose measure">
+<h3>Can it fly at all?</h3><pre data-title="uv run python -m tvcsim.feasibility" data-output><code>mass 1.062 kg, weight 10.41 N, max thrust 26.0 N
+thrust-to-weight 2.50 (required &gt;= 1.3)
+hover throttle 40% of max thrust
+pivot-to-CoM lever arm 87.8 mm
+plant gain at hover T*L/I = 43.9 rad/s^2 per rad of gimbal
+task: hover, position hold and soft landing</code></pre>
+<p>Because thrust is 2.5 times weight, the task is free flight: hover, hold position, land softly. The vehicle was not altered to make the task easier.</p>
+<h3>The one equation to remember</h3>
+<p>Tilt the motor by a small angle δ and the thrust T misses the centre of mass by a lever of length L. The result is a turning acceleration <code>α = T L δ / I</code>.</p>
+<h3>Why it tips over</h3>
+<p>With the motor exactly centred, nothing turns the rocket and nothing turns it back. It is not an upside-down pendulum in free flight; it is neutrally stable. But any small error keeps adding up, twice over: into turn rate, then into angle.</p></div>
+<figure class="fig wide" data-fig="drift"><div class="fig-body"></div><figcaption><b>SMALL ERROR, LARGE TILT</b>A simplified sketch. Set the trim error to zero, then to a tenth of a degree.</figcaption></figure>
+<figure class="fig shot measure"><img src="../media/uncontrolled.gif" alt="Simulated rocket lifting off, tipping and coming down on its side" loading="lazy"><figcaption><b>NO CONTROLLER</b>The real simulator, rendered by tvcsim/demo.py: a 0.5 degree trim error and the rocket falls.</figcaption></figure>
+<div class="prose measure">
+<h3>Decisions</h3>
+<ul>
+<li><b>Model RK-1</b>, the README's main design, not the lighter V3 to V7.</li>
+<li><b>Gimbal cannot roll the vehicle.</b> Roll comes from the speed difference between the two motors, with one simple damper shared by every controller, so roll is handled but not compared.</li>
+<li><b>Actuators use an exact lag update</b>, so their behaviour does not depend on the time step.</li>
+<li><b>Left out, on purpose:</b> ground effect, battery sag, frame flex, gear backlash, centre-of-mass shift as the motor swings.</li>
+</ul>
+<h3>What went wrong</h3>
+<ul>
+<li>The first time-step test was too inaccurate (quaternion error 1.4e-4 at 1 ms) because actuator values were applied at the end of each step. Using the mid-step value fixed it.</li>
+<li>The first demo camera lost the rocket. Lower thrust and a tracking camera.</li>
+</ul>
+<h3>How we know the simulator is right</h3>
+<p>17 tests compare it with hand answers: free fall, hover, a fixed gimbal angle, a servo step, terminal velocity, and results settling as the time step shrinks. At the 1 ms step used, position is within 0.8 mm of a much finer run.</p></div>
+<figure class="fig shot wide"><img src="../results/validation.png" alt="Plots comparing the simulator with analytic answers" loading="lazy"><figcaption><b>VALIDATION</b>Simulator against theory, made by tvcsim/validation.py.</figcaption></figure>
+<div class="prose measure">
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Reproduce the numbers.<pre data-title="terminal"><code>uv run python -m tvcsim.mass_properties
+uv run python -m tvcsim.feasibility
+uv run pytest tests/test_physics.py tests/test_vehicle.py</code></pre>
+</li>
+<li>Render the fall. On a machine with no screen, EGL does the drawing.<pre data-title="terminal"><code>MUJOCO_GL=egl uv run python -m tvcsim.demo</code></pre>
+<div class="check"><code>media/uncontrolled.gif</code> is rewritten.</div></li>
+<li>To write it yourself: read <code>docs/learn/phase-1.md</code> for the maths, then fill in <code>exercises/phase_1/physics.py</code> and run <code>uv run pytest exercises/phase_1</code>.</li>
+<li>To see the original code change by change: <code>git show 697dbcf 5842691 fdade7e f18d8c9</code>.</li>
+<li>When you have a real part, measure it, edit <code>rk1.toml</code>, set its label to <code>measured</code>, and rerun everything.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Why does this rocket need a controller?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Nothing pushes it back upright, and every small error adds up into a growing tilt.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>
