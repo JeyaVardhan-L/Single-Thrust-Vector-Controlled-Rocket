@@ -47,8 +47,8 @@
               zero and fins produce no moment.
             </p>
             <p>
-              On RK-1, the CG sits 243 mm above the ground plane and the gimbal pivot sits at 150 mm,
-              leaving a lever arm <math><mi>L</mi><mo>=</mo><mn>0.093</mn><mtext>&nbsp;m</mtext></math>.
+              On RK-1, the CG sits 352 mm above the ground plane and the gimbal pivot sits at 274 mm,
+              leaving a lever arm <math><mi>L</mi><mo>=</mo><mn>0.078</mn><mtext>&nbsp;m</mtext></math>.
               When the gimbal angle is zero, the thrust line passes straight through the CG and
               produces no torque.
             </p>
@@ -133,12 +133,12 @@
             <span class="step-tag">Step 05 · Plant gain &amp; axes</span>
             <h3>Two lateral channels and one spin channel</h3>
             <p>
-              For RK-1 at hover (<math><mi>F</mi><mo>=</mo><mn>10.4</mn><mtext>&nbsp;N</mtext></math>,
-              <math><mi>L</mi><mo>=</mo><mn>0.093</mn><mtext>&nbsp;m</mtext></math>,
+              For RK-1 at hover (<math><mi>F</mi><mo>=</mo><mn>10.9</mn><mtext>&nbsp;N</mtext></math>,
+              <math><mi>L</mi><mo>=</mo><mn>0.078</mn><mtext>&nbsp;m</mtext></math>,
               <math><mi>I</mi><mo>=</mo><mn>0.019</mn><mtext>&nbsp;kg·m²</mtext></math>), the plant
-              gain is <math><mi>G</mi><mo>≈</mo><mn>51</mn><mtext>&nbsp;rad/s²</mtext></math> per
-              radian of gimbal deflection, rising to <math><mn>127</mn><mtext>&nbsp;rad/s²</mtext></math>
-              at 26 N full thrust.
+              gain is <math><mi>G</mi><mo>≈</mo><mn>45</mn><mtext>&nbsp;rad/s²</mtext></math> per
+              radian of gimbal deflection, rising to <math><mn>80</mn><mtext>&nbsp;rad/s²</mtext></math>
+              at 19.2 N full thrust.
             </p>
             <p>
               Two orthogonal gimbal axes control pitch and yaw (<math><mo>±</mo><mn>7</mn><mo>°</mo></math>
@@ -171,8 +171,7 @@
             <h3>Cardan suspension at one pivot point</h3>
             <p>
               An outer ring pivots about axis 1 on bearings mounted to the fixed airframe. An inner
-              collar pivots about the perpendicular axis 2 inside the outer ring and clamps the motor
-              mount tube. Both axes intersect at the 150 mm pivot height.
+              collar pivots about the perpendicular axis 2 inside the outer ring and carries the motor. Both axes intersect at the 274 mm pivot height.
             </p>
             <p>
               For small deflections up to <math><mo>±</mo><mn>7</mn><mo>°</mo></math> on both axes,
@@ -183,13 +182,14 @@
           </div>
 
           <div class="step" class:active={gimbalStep === 1} data-step="1" role="button" tabindex="0" onclick={() => (gimbalStep = 1)} onkeydown={(e) => e.key === 'Enter' && (gimbalStep = 1)}>
-            <span class="step-tag">Step 02 · Gear reduction</span>
-            <h3>Pinion and sector teeth set the ratio</h3>
+            <span class="step-tag">Step 02 · Reduction</span>
+            <h3>The ratio between servo and gimbal</h3>
             <p>
-              RK-1 drives each axis with an <math><msub><mi>N</mi><mi>p</mi></msub><mo>=</mo><mn>18</mn></math>
-              tooth pinion meshing into an <math><msub><mi>N</mi><mi>s</mi></msub><mo>=</mo><mn>36</mn></math>
-              tooth sector printed directly onto the outer ring and inner collar, at module
-              <math><mi>m</mi><mo>=</mo><mn>1</mn><mtext>&nbsp;mm</mtext></math>.
+              RK-1 pulls each axis with a ball-link pushrod: a 46 mm lever on the motor carrier and a
+              20 mm servo arm give <math><mi>r</mi><mo>=</mo><mn>2.3</mn></math> with no tooth backlash.
+              The figure shows the same ratio made with teeth,
+              <math><msub><mi>N</mi><mi>p</mi></msub><mo>=</mo><mn>20</mn></math> and
+              <math><msub><mi>N</mi><mi>s</mi></msub><mo>=</mo><mn>46</mn></math> at module 1:
             </p>
             <math display="block">
               <mrow>
@@ -212,9 +212,9 @@
               </mrow>
             </math>
             <p>
-              With a <math><mn>2</mn><mo>:</mo><mn>1</mn></math> ratio, the centre distance is 27.0 mm
-              and <math><mo>±</mo><mn>7</mn><mo>°</mo></math> at the gimbal requires only
-              <math><mo>±</mo><mn>14</mn><mo>°</mo></math> of servo travel.
+              At <math><mn>2.3</mn><mo>:</mo><mn>1</mn></math>, a gear pair would sit 33.0 mm apart, and
+              <math><mo>±</mo><mn>7</mn><mo>°</mo></math> at the gimbal takes about
+              <math><mo>±</mo><mn>17</mn><mo>°</mo></math> of servo travel.
             </p>
           </div>
 
@@ -261,7 +261,7 @@
 
           <div class="step" class:active={gimbalStep === 3} data-step="3" role="button" tabindex="0" onclick={() => (gimbalStep = 3)} onkeydown={(e) => e.key === 'Enter' && (gimbalStep = 3)}>
             <span class="step-tag">Step 04 · Torque &amp; resolution</span>
-            <h3>Why reduction halves quantisation error</h3>
+            <h3>Why reduction shrinks quantisation error</h3>
             <p>
               If the thrust line passes at offset <math><mi>d</mi></math> from the pivot, thrust
               creates a steady holding load plus bearing friction <math><msub><mi>M</mi><mi>f</mi></msub></math>.
@@ -286,9 +286,9 @@
             <p>
               At <math><mn>0.09</mn><mo>°</mo></math> per microsecond at the servo
               (<math><mn>90</mn><mo>°</mo><mo>/</mo><mn>1000</mn><mtext>&nbsp;µs</mtext></math>),
-              a <math><mn>2</mn><mo>:</mo><mn>1</mn></math> gear gives <math><mn>0.045</mn><mo>°</mo></math>
-              per microsecond at the gimbal while halving backlash and doubling torque, at half the
-              no-load slew speed (<math><mn>375</mn><mo>°</mo><mo>/</mo><mtext>s</mtext><mo>=</mo><mn>6.5</mn><mtext>&nbsp;rad/s</mtext></math>).
+              a <math><mn>2.3</mn><mo>:</mo><mn>1</mn></math> reduction gives <math><mn>0.039</mn><mo>°</mo></math>
+              per microsecond at the gimbal and more than doubles the torque, at the cost of slew speed
+              (<math><mn>290</mn><mo>°</mo><mo>/</mo><mtext>s</mtext></math> with a 0.09 s per 60° servo).
             </p>
           </div>
         </Scrolly>
@@ -503,10 +503,10 @@
             <span class="step-tag">Step 02 · Thrust to weight</span>
             <h3>Thrust margin drives hover throttle and authority</h3>
             <p>
-              At 1.06 kg, vehicle weight is <math><mi>W</mi><mo>=</mo><mi>m</mi><mi>g</mi><mo>=</mo><mn>10.41</mn><mtext>&nbsp;N</mtext></math>.
-              With 26 N of static thrust from the coaxial 9-inch pair, the thrust-to-weight ratio
-              is <math><mtext>TWR</mtext><mo>≈</mo><mn>2.5</mn></math>. Since thrust scales roughly
-              with throttle squared, hover sits near <math><mn>63</mn><mo>%</mo></math> throttle:
+              At 1.11 kg, vehicle weight is <math><mi>W</mi><mo>=</mo><mi>m</mi><mi>g</mi><mo>=</mo><mn>10.9</mn><mtext>&nbsp;N</mtext></math>.
+              With the motor maker's 19.2 N of static thrust from the contra-rotating pair, the thrust-to-weight
+              ratio is <math><mtext>TWR</mtext><mo>≈</mo><mn>1.76</mn></math>. Since thrust scales roughly
+              with throttle squared, hover sits near <math><mn>75</mn><mo>%</mo></math> throttle:
             </p>
             <math display="block">
               <mrow>
@@ -533,8 +533,8 @@
             <span class="step-tag">Step 03 · Power &amp; endurance</span>
             <h3>Momentum theory sets hover current</h3>
             <p>
-              For a coaxial pair with one 9-inch disc area
-              <math><mi>A</mi><mo>=</mo><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0.0412</mn><mtext>&nbsp;m²</mtext></math>,
+              For a coaxial pair with one 10-inch disc area
+              <math><mi>A</mi><mo>=</mo><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0.0507</mn><mtext>&nbsp;m²</mtext></math>,
               air density <math><mi>ρ</mi><mo>=</mo><mn>1.2</mn><mtext>&nbsp;kg/m³</mtext></math>,
               and coaxial figure of merit <math><mtext>FoM</mtext><mo>≈</mo><mn>0.55</mn></math>:
             </p>
@@ -571,9 +571,9 @@
               </mrow>
             </math>
             <p>
-              At 10.41 N weight, ideal induced power is 107 W and electrical draw is 195 W
-              (<math><mn>8.8</mn><mtext>&nbsp;A</mtext></math> at 22.2 V), giving 8.2 minutes of hover
-              from 80% of a 1500 mAh 6S pack.
+              At 10.9 N weight, ideal induced power is 103 W and electrical draw is 187 W
+              (<math><mn>16.9</mn><mtext>&nbsp;A</mtext></math> at 11.1 V), giving about 6 minutes of hover
+              from 80% of a 2200 mAh 3S pack.
             </p>
           </div>
         </Scrolly>

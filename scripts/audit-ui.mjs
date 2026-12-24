@@ -9,14 +9,10 @@ const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/App
 const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(2); }
 
-const pages = [
-  'index.html', 'web/versions.html', 'web/gimbals.html', 'web/theory.html', 'web/rocket.html', 'web/rocket.html?select=tvc',
-  'web/assembly.html?model=rocket&step=4', 'web/wiring.html?model=rocket', 'web/doc.html?p=docs/README.md', 'web/doc.html?p=docs/phase2-rocket/03-build-guide.md',
-  'web/doc.html?p=docs/safety.md', 'web/v1.html', 'web/v2.html', 'web/doc.html?p=docs/v1/README.md', 'web/doc.html?p=docs/v2/README.md', 'firmware/rocket-app/web/control.html',
-];
+const pages = ['index.html', 'web/theory.html', 'web/results.html', 'firmware/rocket-app/web/control.html',
+  ...['rk1', 'side', 'top'].flatMap((id) => [`web/model.html?m=${id}`, `web/doc.html?p=docs/${id}/README.md`]),
+  ...['README', 'safety', 'design-review', 'roadmap', 'test-stand', 'flight-test'].map((n) => `web/doc.html?p=docs/${n}.md`)];
 for (const f of fs.readdirSync(new URL('../admin', import.meta.url))) if (f.endsWith('.html')) pages.push(`admin/${f}`);
-for (const v of [3, 4, 5, 6, 7]) pages.push(`web/model.html?m=v${v}`, `web/doc.html?p=docs/v${v}/README.md`);
-for (const n of [1, 2, 3, 4, 5]) pages.push(`web/model.html?m=g${n}`, `web/doc.html?p=docs/gimbals/g${n}/README.md`);
 const THEMES = ['light', 'dark'];
 
 const MIN = 3.0;   // below this the text is effectively unreadable

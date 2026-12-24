@@ -10,7 +10,7 @@
 static float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
 /* Defaults:
- *  - servo: 1500 us centre, 10 us per servo degree, 900 to 2100 us, 2:1 gear: firmware/lib/tvc_core/mixers.h.
+ *  - servo: 1500 us centre, 10 us per servo degree, 900 to 2100 us, 2.3:1 linkage: firmware/lib/tvc_core/mixers.h.
  *  - axis order and sign +1: assumed, to be set by the Gate A sign test.
  *  - thrust curve: assumed. Static thrust goes roughly with the square of prop speed, and prop speed
  *    roughly with throttle, so T(u) = (thrust_max / 2) u^2 per motor. Replace with Gate B data.
@@ -24,7 +24,7 @@ void tvc_board_default_config(tvc_board_config *b, float gimbal_limit, float thr
     b->servo[i].trim_deg = 0.f;
     b->servo[i].min_us = 900.f;
     b->servo[i].max_us = 2100.f;
-    b->servo[i].gear_ratio = 2.f;
+    b->servo[i].gear_ratio = 2.3f;
     b->servo[i].sign = 1.f;
     b->servo[i].axis = i;
   }

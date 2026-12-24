@@ -44,7 +44,7 @@ Small-angle attitude about body x and y is taken from the quaternion vector part
 
 ## Thrust and roll
 
-`T` is the total thrust of the coaxial pair, `0 ≤ T ≤ T_max = 26 N`.
+`T` is the total thrust of the coaxial pair, `0 ≤ T ≤ T_max = 19.2 N`.
 `ΔT` is the upper-minus-lower motor thrust difference; each motor stays within `[0, T_max/2]`, so `|ΔT| ≤ min(T, T_max − T)`.
 Roll torque about body z is `k_q ΔT` with `k_q = 0.015 m`; positive `ΔT` gives positive roll acceleration.
 
@@ -55,7 +55,7 @@ The contra-rotating props cancel most of each other's angular momentum, so gyros
 ## Neglected effects (stated, not hidden)
 
 - The motor assembly's own inertia and its reaction torque on the body when the gimbal swings.
-- The CoM shift when the motor assembly tilts (≈ 280 g moving a few mm).
+- The CoM shift when the motor assembly tilts (≈ 0.22 kg, its centre of mass a few mm from the pivot).
 - Prop wash interaction with the ground (ground effect) and rotor inflow changes with forward speed.
 - Battery voltage sag (thrust per command is constant).
-- Flexibility of the rods, legs and gimbal; gear backlash.
+- Flexibility of the rods, legs and gimbal; linkage play.

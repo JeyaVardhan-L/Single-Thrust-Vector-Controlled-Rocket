@@ -24,7 +24,7 @@ a   = T/m − g             (vertical, at lift-off)
 ```
 A      = π R_prop²                          disk area of one prop (coaxial pair: use one disc)
 P_ideal = T^{3/2} / √(2 ρ A)                ideal hover power
-P_elec ≈ P_ideal / FoM                      FoM ≈ 0.55 for a coaxial pair with 9 in props
+P_elec ≈ P_ideal / FoM                      FoM ≈ 0.55 for a coaxial pair with 10 in props
 flight time ≈ 0.8 · capacity (Ah) / (P_elec / V)
 ```
 
@@ -57,6 +57,6 @@ C-rating needed = peak current / capacity (Ah)
 
 ## Worked example: RK-1 hover
 
-m = 1.06 kg → weight 10.4 N. T_max = 26 N → TWR 2.5, hover throttle ≈ 63 %. A = π (0.114)² = 0.041 m², `P_ideal = 10.4^1.5 / √(2 × 1.2 × 0.041) ≈ 107 W`, `P_elec ≈ 195 W` → 8.8 A on 6S → ≈ 8 min with 80 % of 1.5 Ah.
+m = 1.11 kg → weight 10.9 N. T_max = 19.2 N → TWR 1.76, hover throttle ≈ 75 %. A = π (0.127)² = 0.0507 m², `P_ideal = 10.9^1.5 / √(2 × 1.2 × 0.0507) ≈ 103 W`, `P_elec ≈ 187 W` at FoM 0.55 → 16.9 A on 3S → ≈ 6 min with 80 % of 2.2 Ah.
 
-Gimbal: L = 0.093 m, I = 0.019 kg·m² → `G = T L / I = 51 rad/s²` at hover. At δ = 6.5°: `M = 10.4 × 0.093 × 0.113 = 0.11 N·m`, `α = 6 rad/s²`. Servo needs ±13° (ratio 2).
+Gimbal: L = 0.078 m, I = 0.019 kg·m² → `G = T L / I = 45 rad/s²` at hover. At δ = 6.5°: `M = 10.9 × 0.078 × 0.113 = 0.096 N·m`, `α = 5 rad/s²`. Servo needs ±16° (ratio 2.3).

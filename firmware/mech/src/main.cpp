@@ -1,6 +1,6 @@
-// V3 to V7 builds: contra-rotating pair on two ESCs, two gimbal servos (a bare gimbal uses only GPIO25), MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
-// The environment (v3..v7) selects the servo table. IMU: flat, face up, chip +X arrow toward the FRONT (+X of the CAD).
-// Control logic: lib/tvc_core/tvc1_mode.h. Do the bench checks in docs/<version> with the PROPELLER OFF first.
+// The side-rod and top-lever builds: contra-rotating pair on two ESCs, two gimbal servos, MPU-6050/9250, ESP32 DevKit, phone
+// control over Wi-Fi. The environment (side, top) selects the servo table. IMU: flat, face up, chip +X arrow toward the FRONT.
+// Control logic: lib/tvc_core/tvc1_mode.h. Do the bench checks in docs/<build> with the PROPELLERS OFF first.
 #include <Arduino.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -15,7 +15,7 @@
 using namespace tvc;
 
 // start with low gains
-static Tvc1Config makeConfig() { Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f; return c; }
+static Tvc1Config makeConfig() { Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f; c.limitDeg = 7.f; return c; }
 static Tvc1Mode flight(makeConfig());
 static WebServer server(80);
 static PhoneInput cmd;                 // last command from the phone
@@ -106,7 +106,7 @@ void setup() {
   server.on("/generate_204", HTTP_GET, [] { server.send(204); });
   server.onNotFound([] { server.send(404, "text/plain", "not found"); });
   server.begin();
-  Serial.printf("TVC V%d: Wi-Fi '%s', http://%s/  imu=%d\n", MECH, WIFI_SSID, WiFi.softAPIP().toString().c_str(), imuOk);
+  Serial.printf("TVC build %d: Wi-Fi '%s', http://%s/  imu=%d\n", MECH, WIFI_SSID, WiFi.softAPIP().toString().c_str(), imuOk);
   nextUs = micros();
 }
 

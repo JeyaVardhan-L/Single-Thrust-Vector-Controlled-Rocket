@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simulate, PRESETS } from '../src/sim/attitude.js';
 import { ROCKET, GEAR_RATIO } from '../src/data/spec.js';
+import { EAR_R, HORN_R } from '../scripts/cad/rk1.mjs';
 
 test('rocket preset is stable, settles quickly and rejects a disturbance', () => {
   const r = simulate({ ...PRESETS.rocket });
@@ -23,7 +24,7 @@ test('simulation is deterministic for a given seed', () => {
   assert.deepEqual(a.theta, b.theta);
 });
 
-test('spec: gimbal gear ratio is 2:1 and servo travel fits a standard servo', () => {
-  assert.equal(GEAR_RATIO, 2);
-  assert.ok(ROCKET.gimbalRangeDeg * GEAR_RATIO <= 30, 'servo travel +-14 deg is well inside +-60');
+test('the theory figures use the linkage ratio of the CAD, and servo travel fits the servo', () => {
+  assert.equal(GEAR_RATIO, EAR_R / HORN_R);
+  assert.ok(ROCKET.gimbalRangeDeg * GEAR_RATIO <= 30, 'servo travel is well inside +-60 deg');
 });

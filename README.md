@@ -2,15 +2,32 @@
 
 [![CI](https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/actions/workflows/ci.yml/badge.svg)](https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/actions/workflows/ci.yml)
 
-A small electric rocket that steers by tilting its motors. This repository takes it from parametric CAD to a physics
-simulator, three controllers compared on a frozen benchmark, and a C flight program tested against that simulator.
+RK-1 is an electric hopper that stands on its own thrust and steers by tilting it. This repository takes it from
+parametric CAD to a physics simulator, three controllers compared on a frozen benchmark, and a C flight program tested
+against that simulator.
 
 **[Website](https://jeyavardhan-l.github.io/Single-Thrust-Vector-Controlled-Rocket/)** ·
+**[RK-1 in 3D](https://jeyavardhan-l.github.io/Single-Thrust-Vector-Controlled-Rocket/web/model.html?m=rk1)** ·
 **[Results with charts](https://jeyavardhan-l.github.io/Single-Thrust-Vector-Controlled-Rocket/web/results.html)** ·
-**[Design review](docs/design-review.md)**
+**[Design review](docs/design-review.md)** · **[Roadmap](docs/roadmap.md)**
 
-> **Status:** everything here is simulation and software. No vehicle has been built or flown, and the
-> [design review](docs/design-review.md) finds that the main CAD model needs changes before it can be.
+> **Status:** design and simulation. No vehicle has been built or flown.
+
+<p align="center"><img src="assets/screenshots/rk1.png" width="49%" alt="RK-1: a tall carbon stack on four braced legs with a gimballed contra-rotating motor"> <img src="assets/screenshots/rk1-exploded.png" width="49%" alt="RK-1 exploded"></p>
+
+## The vehicles
+
+| | RK-1 | Side rod | Top lever |
+|---|---|---|---|
+| Propulsion | contra-rotating motor, 9 and 10 in props | two 2212 motors, 6 in props | two 2212 motors, 6 in props |
+| Gimbal | two pushrods, ball links | two upright rods | two tall levers |
+| Take-off mass, from CAD | 1.11 kg | 0.74 kg | 0.74 kg |
+| Thrust to weight | 1.76 (maker's thrust) | 1.6 (estimate) | 1.6 (estimate) |
+| Guide | [build](docs/rk1/README.md) | [build](docs/side/README.md) | [build](docs/top/README.md) |
+
+All three pass the same checks, run on the solids: no collisions over the tilt range, propeller clearance, nothing left
+floating, printable parts, balance, tip-over angle, thrust, servo torque and linkage play
+([`scripts/cad/check.mjs`](scripts/cad/check.mjs)).
 
 ![The same start, pushed at 1.5 s. Top row 1 N, bottom row 2 N. Left to right: PID, LQR, PPO.](media/push_side_by_side.gif)
 
@@ -18,6 +35,8 @@ simulator, three controllers compared on a frozen benchmark, and a C flight prog
 bottom row 2 N ([MP4](media/push_side_by_side.mp4)). One case, chosen to illustrate: the table is the evidence.*
 
 ## Result: the learned policy did not beat classical control
+
+*These figures are from the revision A vehicle and are being rerun on revision B.*
 
 Hover at 1 m, then descend and land on a pad. 200 held-out cases per scenario, identical for every controller.
 
@@ -48,7 +67,7 @@ a laptop-sized training budget (10 M steps); a larger one might change the ranki
 | Statistics | Held-out seeds, Wilson intervals, exact McNemar tests with Holm correction, stress sweeps | [`results/`](results/) |
 | Embedded C | PID port with no dynamic memory, safety supervisor and hardware watchdog for a Teensy 4.1 | [`firmware/`](firmware/) |
 | Verification | The C code gives the same outcome as the Python PID in all 1400 held-out episodes | [`results/sil/`](results/sil/README.md) |
-| CAD | Parametric parts in code, with interference checks over the gimbal range | [`scripts/cad/`](scripts/cad/) |
+| CAD | Vehicles written as code: print files, drawings, viewer data and build guides generated from one source | [`scripts/cad/`](scripts/cad/) |
 | Web | Interactive 3D models, control labs and results pages in three.js and Svelte | [`web/`](web/) |
 
 ## Run it
@@ -67,18 +86,18 @@ Node 18 or newer for the website and CAD:
 ```bash
 npm install
 npm start            # http://localhost:5173
-npm test             # simulator and CAD tests
+npm run cad          # regenerate the vehicles; fails if a design check fails
+npm test             # design checks and simulator tests
 npm run test:firmware
 ```
 
-The commands for training, stress tests, timing and video are in the [learning notes](docs/learn/); all other
-documents, including the earlier designs V1 to V7, are in [docs/](docs/README.md).
+The commands for training, stress tests, timing and video are in the [learning notes](docs/learn/); everything else is
+in [docs/](docs/README.md).
 
 ## Limits
 
-* The vehicle model uses assumed values for thrust, lags and drag. No ground effect or prop wash. Nothing is checked on
-  hardware.
-* The simulated controllers get a 2 cm position fix. The current parts list has no sensor that provides one.
+* Thrust, lags and drag in the vehicle model are not measured. No ground effect or prop wash.
+* The simulated controllers get a 2 cm position fix, which assumes RTK positioning with a base station.
 * The Teensy program builds but has never run on a board. Its thrust curve and servo directions are placeholders until
   bench tests measure them ([bench plan](docs/bench-test.md)).
 

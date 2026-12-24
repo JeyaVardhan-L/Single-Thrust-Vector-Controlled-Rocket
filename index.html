@@ -4,38 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="web/theme.js"></script>
-<title>TVC Rocket · open build guide</title>
-<link rel="stylesheet" href="web/style.css?v=5">
+<title>TVC Rocket · RK-1 thrust-vector hopper</title>
+<link rel="stylesheet" href="web/style.css?v=7">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <script src="web/site.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="web/assembly.html?model=rocket">Start building</a></header>
+<header class="topbar"><a class="brand" href="index.html">TVC Rocket</a><nav></nav><a class="cta" href="web/doc.html?p=docs/rk1/README.md">Build guide</a></header>
 <main>
 <section class="hero2">
   <div>
-    <h1>TVC<br><em>Rocket</em></h1>
-    <p>An electric rocket that stands on its own thrust, built in the open. Print it, wire it, flash it and follow how the design got here.</p>
+    <h1>RK-1<br><em>Hopper</em></h1>
+    <p>An electric vehicle that stands on its own thrust and steers by tilting it: one contra-rotating motor in a two-axis gimbal under a carbon stack. Designed in code, simulated, and not yet built.</p>
     <div class="actions">
-      <a class="cta" href="web/assembly.html?model=rocket">Start building</a>
-      <a class="btn" href="web/rocket.html">Open RK-1 in 3D</a>
+      <a class="cta" href="web/model.html?m=rk1">Explore it in 3D</a>
+      <a class="btn" href="web/doc.html?p=docs/rk1/README.md">Parts and assembly</a>
     </div>
   </div>
-  <div class="drawbox" data-art="rk1"></div>
+  <div class="herobox"><iframe src="web/model.html?m=rk1&amp;shot&amp;embed" title="RK-1 3D model: drag to turn it"></iframe></div>
 </section>
 <div class="stats">
-  <div class="reveal"><span class="mono">Take-off mass</span><b>1.06 kg</b></div>
-  <div class="reveal"><span class="mono">Thrust to weight</span><b>2.5</b></div>
+  <div class="reveal"><span class="mono">Take-off mass, from CAD</span><b>1.11 kg</b></div>
+  <div class="reveal"><span class="mono">Thrust to weight, maker's thrust</span><b>1.76</b></div>
   <div class="reveal"><span class="mono">Gimbal range</span><b>±7°</b></div>
-  <div class="reveal"><span class="mono">Control loop</span><b>500 Hz</b></div>
+  <div class="reveal"><span class="mono">Tip-over angle</span><b>28°</b></div>
 </div>
 <section class="tiles">
-  <a class="tile reveal" href="web/versions.html"><div class="drawbox" data-art="v3"></div><h3>Version history</h3><p>Seven builds on the way: what each one tried, with its model, print files, wiring and code.</p><span class="go">See the versions →</span></a>
-  <a class="tile reveal" href="web/gimbals.html"><div class="drawbox" data-art="g1"></div><h3>Gimbal lab</h3><p>Five ways to steer a motor with two servos, compared side by side.</p><span class="go">Open the lab →</span></a>
-  <a class="tile reveal" href="web/results.html"><div class="drawbox" data-art="rk1"></div><h3>Simulation results</h3><p>PID, LQR and a learned PPO controller on the same 1400 held-out simulated flights: where each one wins, and where each one breaks.</p><span class="go">See the results →</span></a>
+  <a class="tile reveal" href="web/model.html?m=side"><div class="drawbox" data-art="side"></div><h3>Side-rod build</h3><p>Two ordinary brushless motors on our own gimbal: servos beside the motor, two short rods.</p><span class="go">Open in 3D →</span></a>
+  <a class="tile reveal" href="web/model.html?m=top"><div class="drawbox" data-art="top"></div><h3>Top-lever build</h3><p>The same pair of motors, pulled by flat rods on two tall levers for the least linkage play.</p><span class="go">Open in 3D →</span></a>
+  <a class="tile reveal" href="web/results.html"><div class="drawbox" data-art="rk1"></div><h3>Simulation results</h3><p>PID, LQR and a learned PPO controller on the same held-out simulated flights: where each one wins, and where each one breaks.</p><span class="go">See the results →</span></a>
   <a class="tile reveal" href="web/theory.html"><div class="drawbox" data-art="rk1-x"></div><h3>Theory</h3><p>Thrust vectoring, gimbal geometry, PID control and sizing, with the formulas and live figures.</p><span class="go">Read →</span></a>
 </section>
 </main>
-<footer class="band footer"><div class="in"><small>Open build guide · MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
+<footer class="band footer"><div class="in"><small>MIT licence · <a href="web/doc.html?p=docs/safety.md">Safety</a> · <a href="web/doc.html?p=docs/README.md">Docs</a> · <a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket">Source</a></small></div></footer>
 </body>
 </html>

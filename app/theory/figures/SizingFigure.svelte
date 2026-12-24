@@ -1,30 +1,29 @@
 <script>
   import { scaleLinear } from 'd3-scale';
   import { max } from 'd3-array';
-  import rocketBom from '../../../hardware/bom/rocket.json';
+  import rk1 from '../../../hardware/rk1/parts.json';
 
   let { step = 0 } = $props();
 
   const G_ACCEL = 9.81;
   const RHO = 1.2;
-  const PROP_AREA = 0.0412; // 9 in prop disc area (m^2) from web/sizing.html & docs/theory/sizing-equations.md
-  const PACK_V = 22.2; // 6S nominal voltage
+  const PROP_AREA = 0.0507; // 10 in prop disc area (m^2)
+  const PACK_V = 11.1; // 3S nominal voltage
 
-  // Aggregate onboard mass by category directly from hardware/bom/rocket.json
-  const onboardItems = rocketBom.items.filter((item) => item.onboard);
-  const baseMassG = onboardItems.reduce((sum, item) => sum + item.mass_g * item.qty, 0);
+  // Mass by category from the parts of the CAD (hardware/rk1/parts.json)
+  const category = (p) => (p.printed || p.mat === 'carbon' ? 'Structure' : /^(motor|shaft|prop|spinner|escs)/.test(p.id) ? 'Propulsion'
+    : /^(battery|bec|strap|wires)/.test(p.id) ? 'Power' : /^(servo|pins|bearings)/.test(p.id) ? 'Gimbal' : 'Avionics');
+  const baseMassG = rk1.parts.reduce((sum, p) => sum + p.g, 0);
 
   const catTotals = new Map();
-  for (const item of onboardItems) {
-    catTotals.set(item.cat, (catTotals.get(item.cat) || 0) + item.mass_g * item.qty);
-  }
+  for (const p of rk1.parts) catTotals.set(category(p), (catTotals.get(category(p)) || 0) + p.g);
   const baseCategories = Array.from(catTotals.entries())
     .map(([name, massG]) => ({ name, massG }))
     .sort((a, b) => b.massG - a.massG);
 
-  let maxThrustN = $state(26.0);
+  let maxThrustN = $state(19.2);
   let extraMassG = $state(0);
-  let capacityMah = $state(1500);
+  let capacityMah = $state(2200);
   let fom = $state(0.55);
 
   const totalMassG = $derived(baseMassG + extraMassG);
@@ -137,7 +136,7 @@
       <input type="range" min="0" max="500" step="10" bind:value={extraMassG} />
     </label>
     <label class="ctrl">
-      <span class="ctrl-top"><span class="mono">Battery 6S</span><output class="mono">{capacityMah} mAh</output></span>
+      <span class="ctrl-top"><span class="mono">Battery 3S</span><output class="mono">{capacityMah} mAh</output></span>
       <input type="range" min="800" max="3000" step="50" bind:value={capacityMah} />
     </label>
     <label class="ctrl">

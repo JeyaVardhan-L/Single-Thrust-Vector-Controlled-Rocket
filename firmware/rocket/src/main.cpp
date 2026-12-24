@@ -4,7 +4,7 @@
 // Loop @ 500 Hz: CRSF + IMU -> Mahony AHRS -> flight-state machine -> nose-tilt PID -> gimbal servos,
 // throttle + spin PID -> two ESCs.
 // Safety: motors run only in FLIGHT; link loss, arm switch off, tilt > 35 deg or a fault cuts the motors and centres the gimbal.
-// Before the first spin run docs/phase2-rocket/05-gimbal-design.md (Gate A) with the PROPS REMOVED.
+// Before the first spin run docs/bench-test.md (Gate A) with the PROPS REMOVED.
 #include <Adafruit_BMP3XX.h>
 #include <Arduino.h>
 #include <SD.h>

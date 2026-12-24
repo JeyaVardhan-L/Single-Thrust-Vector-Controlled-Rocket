@@ -37,7 +37,7 @@ None of the three controllers comes close to those limits:
 So the flight computer does not decide the choice. The results above do, together with three practical points:
 
 1. **It degrades in a way a person can follow.** Each loop has one physical meaning (position, tilt, rate, altitude). A bad bench result can be traced to a gain. A tilted landing by PPO cannot be traced the same way.
-2. **The firmware already uses this structure.** `firmware/rocket/src/main.cpp` runs a tilt PID on the gimbal. A cascaded PID replaces it without changing the shape of the code or the test gates in `docs/phase2-rocket/`.
+2. **The firmware already uses this structure.** `firmware/rocket/src/main.cpp` runs a tilt PID on the gimbal. A cascaded PID replaces it without changing the shape of the code or the test gates in the bench and stand plans.
 3. **Retuning on the real vehicle is cheap.** When measured mass, inertia, servo lag and thrust replace the `assumed` values, the PID gains are rescaled with `tvcsim.tune`. PPO would need a new training run, and LQR would need a new linearisation.
 
 ## What this choice does not claim

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 - Revision B
+- RK-1 redesigned around one contra-rotating motor; two builds with ordinary motors (side rod, top lever), all three under the same design checks.
+- Removed V1 to V7, the bare gimbals and the revision A RK-1, with their pages, files and firmware.
+
 ## 0.12.1
 - V3 to V7: 6 × 4 inch props, wider motor cage and 40 A ESCs so the thrust matches the weight; thrust figures added to each build guide.
 
