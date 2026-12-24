@@ -22,6 +22,7 @@
 #include "tvc_ctrl.h"
 #include "tvc_params.h"
 #include "tvc_safety.h"
+#include "watchdog.h"
 
 // Below the hover thrust (10.4 N), so the vehicle cannot lift off its restraint at full stick.
 // Raise it only after the restrained stage of docs/bench-test.md is passed.
@@ -35,6 +36,7 @@ constexpr float DEG2RAD = 0.017453293f;
 constexpr float MAX_STICK_TILT = 5.f * DEG2RAD;
 constexpr float LAUNCH_THROTTLE = 0.05f;  // throttle stick above this asks to fly
 constexpr int CALIBRATION_SAMPLES = 1000;
+constexpr uint32_t WATCHDOG_MS = 100;  // ten control periods; assumed, see docs/bench-test.md
 
 static Icm42688 imu(PIN_IMU_CS);
 static tvc::CrsfParser crsf;
@@ -46,6 +48,7 @@ static float gyroOffset[3] = {0.f, 0.f, 0.f};
 static bool haveLink = false;
 static uint32_t lastImuUs = 0, lastLinkUs = 0, nImu = 0, lastControlUs = 0, worstGapUs = 0;
 static tvc_mode mode = TVC_SAFE;
+static bool watchdogReset = false;  // the last restart was the watchdog's doing
 
 static void writeEsc(int pin, float us) {  // 12-bit PWM at 400 Hz: period 2500 us
   analogWrite(pin, (int)(us / 2500.f * 4095.f));
@@ -134,6 +137,9 @@ void setup() {
     digitalWrite(PIN_LED, !digitalRead(PIN_LED));
     delay(500);
   }
+  // Armed last: calibration may wait as long as the vehicle keeps moving, with the motors off.
+  watchdogReset = watchdogCausedReset();
+  watchdogBegin(WATCHDOG_MS);
   lastImuUs = micros();
 }
 
@@ -177,10 +183,18 @@ void loop() {
   in.tilt = tvc_tilt_angle(&ctrl);
   mode = tvc_safety_step(&safety, &in, &cmd, &out, now);
   writeOutputs(out);
+  watchdogFeed();  // only here: a whole control step has run and its outputs are on the pins
+
+#ifdef TVC_HANG_TEST  // bench stage 1 only: send 'h' over USB to stop the program on purpose
+  if (Serial.read() == 'h')
+    while (true) {}
+#endif
 
   digitalWrite(PIN_LED, mode == TVC_ARMED || mode == TVC_FLIGHT);
-  if (nImu % 250 == 0)
-    Serial.printf("%s faults=0x%02lx tilt=%.1f thr=%.2f g=(%.2f,%.2f) worst_period_us=%lu\n",
+  // Print only when there is room: a blocked USB write can outlast the watchdog.
+  if (nImu % 250 == 0 && Serial.availableForWrite() >= 128)
+    Serial.printf("%s faults=0x%02lx tilt=%.1f thr=%.2f g=(%.2f,%.2f) worst_period_us=%lu%s\n",
                   tvc_mode_name(mode), (unsigned long)safety.faults, in.tilt / DEG2RAD, out.thrust,
-                  out.gimbal[0] / DEG2RAD, out.gimbal[1] / DEG2RAD, (unsigned long)worstGapUs);
+                  out.gimbal[0] / DEG2RAD, out.gimbal[1] / DEG2RAD, (unsigned long)worstGapUs,
+                  watchdogReset ? " RESTARTED-BY-WATCHDOG" : "");
 }

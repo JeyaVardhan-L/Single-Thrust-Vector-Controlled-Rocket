@@ -53,9 +53,11 @@ def bench_sim(tmp_path_factory):
     return out / "bench_sim"
 
 
-# Exit code 3: the program is still waiting at boot, with the motors off.
+# Exit code 3: the program is still waiting at boot, with the motors off. Exit code 4: the watchdog
+# reset the chip.
 SCENARIOS = {
     "fly_and_disarm": 0,
+    "program_hangs_in_flight": 4,
     "radio_lost_in_flight": 0,
     "radio_switch_on_at_boot": 0,
     "radio_connects_late_with_switch_on": 0,
@@ -72,6 +74,8 @@ SCENARIOS = {
 def test_bench_program_on_a_simulated_board(bench_sim, scenario):
     run = subprocess.run([str(bench_sim), scenario], capture_output=True, text=True, timeout=60)
     assert run.returncode == SCENARIOS[scenario], run.stdout
+    if scenario == "program_hangs_in_flight":
+        assert "motors were running" in run.stdout  # the reset is what has to stop them
 
 
 def test_actuators_are_written_only_from_the_supervisor_output():

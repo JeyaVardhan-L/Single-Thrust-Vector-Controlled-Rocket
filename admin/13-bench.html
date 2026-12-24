@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What has not been done · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 13</span><h2>What has not been done</h2><p class="lede">The vehicle has not been built and nothing has run on hardware. These are the next steps, and they need a person.</p></header>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Assumed or unverified</th><th>How to settle it</th></tr></thead><tbody><tr><td>Thrust curve and 26 N maximum</td><td>Thrust stand with a load cell (Gate B)</td></tr><tr><td>Servo lag, 30 ms</td><td>3° steps, high-speed video or IMU (bench step 2.4)</td></tr><tr><td>Gimbal sign (opposite to <code>firmware/rocket</code>)</td><td>Tilt test with motors disconnected (bench step 2.2)</td></tr><tr><td>Stick directions and IMU mounting</td><td>Bench steps 1.3 and 2.3</td></tr><tr><td>Watchdog reset and speed-controller signal loss</td><td>Bench steps 1.12 and 3.1a</td></tr><tr><td>A position fix good to centimetres</td><td>RTK GPS, optical flow or motion capture; none is on the parts list</td></tr></tbody></table></div>
+</div><figure class="fig wide" data-fig="stages"><div class="fig-body"></div><figcaption><b>THREE STAGES</b>Power is added a step at a time. Do not start a stage until the one before has passed.</figcaption></figure>
+<div class="prose measure">
+<h3>Before you power anything</h3>
+<ul>
+<li><b>Propellers off</b> for every software, wiring and sign check.</li>
+<li>Eye protection for everyone within 5 m; a shield between people and props; no one in the plane of the blades.</li>
+<li>One person calls go and abort. The radio arm switch is the kill switch; keep a thumb on it.</li>
+<li>Never touch the vehicle with the arming loop in. Charge batteries away from the bench.</li>
+<li>Stop on any noise, smell, smoke, wobble, or anything you did not expect.</li>
+</ul>
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Read <a href="../web/doc.html?p=docs/safety.md">docs/safety.md</a> in full.</li>
+<li>Build the vehicle with <a href="../web/assembly.html?model=rocket">the build wizard</a> and <a href="../web/wiring.html?model=rocket">wiring page</a>, weighing each part and updating the parts list.</li>
+<li>Follow <a href="../web/doc.html?p=docs/bench-test.md">docs/bench-test.md</a>, stage 1, then 2, then 3.</li>
+<li>Put each measured number into <code>rk1.toml</code> and rerun chapter 08. The ranking may change.</li>
+</ol></div>
+<figure class="fig shot wide"><a href="assets/img/site-assembly.jpg"><img src="assets/img/site-assembly.jpg" alt="The RK-1 build wizard" loading="lazy"></a><figcaption><b>BUILD WIZARD</b>The step-by-step assembly page on the site.</figcaption></figure>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Is it ready to fly?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">No. It is ready for stage 1 of the bench plan, with the propellers off.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

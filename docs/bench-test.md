@@ -24,8 +24,9 @@ Where they ask for more, follow them.
 
 **Known gaps. Read these before you power anything:**
 
-- **No hardware watchdog yet.** The supervisor catches a slow loop (over 20 ms). It cannot catch a loop that stops completely, because then the supervisor stops too, and the last pulses stay on the pins.
-  Until a hardware watchdog is added and tested, the arming loop and the radio arm switch are the only protection against a hung program.
+- **The hardware watchdog has never run on a board.** The program resets the chip if the control loop stops for 100 ms
+  (`firmware/lib/tvc_hal/watchdog.h`). That a reset stops the motors depends on the ESCs cutting out when their pulses stop.
+  Step 1.12 checks the reset; step 3.1a checks the ESCs. Until both pass, the radio arm switch and the arming loop are the only protection.
 - **Thrust curve is assumed.** It uses `T = 13 N × throttle²` per motor (`tvc_board_default_config`). Replace it with Gate B data before stage 3.
 - **Stick axis directions are not verified.** The two tilt sticks have not been checked against the gimbal axes. Check them in stage 2.
 - **Gimbal sign.** A positive command in this program gives a *negative* torque (docs/conventions.md), the opposite of `firmware/rocket`.
@@ -58,6 +59,7 @@ Where they ask for more, follow them.
 | 1.9 | In `FLIGHT`, switch the radio off. | `ABORT` within 0.3 s with the `link` fault (0x10). ESC at 1000 µs, servos at 1500 µs. Stays `ABORT` until the arm switch is turned off. |
 | 1.10 | In `FLIGHT`, tilt the vehicle by hand past 35°. | `ABORT` with the `tilt` fault (0x40). ESC at 1000 µs. |
 | 1.11 | Stay in `FLIGHT` for 60 s and read `worst_period_us` on the console (the longest time between two control periods since boot). | Under 20 000 µs, so the `loop` fault (0x20) never trips. Record the value; at 100 Hz it should be close to 10 000. |
+| 1.12 | Upload the test image (`pio run -e hangtest -t upload`), go to `FLIGHT` and send `h` on the console. Then upload the normal image again. | The pulses on all four pins stop within about 0.1 s and the board restarts. The console shows `RESTARTED-BY-WATCHDOG`. It stays `SAFE` until the arm switch has been turned off and on. |
 
 ## Stage 2: servos only (motors still disconnected)
 
@@ -99,6 +101,7 @@ A tethered free-attitude test (Gate D tilting rig) comes after this plan, not in
 | # | Step | Pass |
 |---|---|---|
 | 3.1 | Dry run of the whole stage with the props off (stand procedure §7). | Everyone knows their call. Time it. |
+| 3.1a | **Props still off.** Load the test image (`hangtest`), arm, hold the throttle at 10 %, and send `h` from the laptop, outside the zone. Then load the normal image again. | Both motors stop within 1 s. If either keeps spinning, set up the ESC's signal-loss failsafe and repeat before any prop goes on. |
 | 3.2 | Props on. Pre-test checklist read aloud. Insert the arming loop, arm, and hold the throttle at 10 % for 10 s. | Spins up and stays steady. The gimbal holds centre within 0.5°. |
 | 3.3 | Throttle steps of 20 %, 40 %, 60 %, 80 % and 100 % of the 5 N cap, 5 s each, back to zero. | Load cell thrust is close to the command; record it. Both motors give similar thrust. The gimbal stays steady, with no buzzing or limit cycling. |
 | 3.4 | At 60 %, tap the tilt stick to 3° for 2 s, on each axis. | The gimbal moves the expected way and returns when released. |

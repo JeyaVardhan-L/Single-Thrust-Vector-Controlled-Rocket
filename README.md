@@ -152,7 +152,7 @@ The first powered tests follow [docs/bench-test.md](docs/bench-test.md): electro
 - The benchmark ranges were chosen before any controller was tested. Different ranges would give different
   numbers. The stress sweeps show how each controller degrades past them.
 - Timings are Python on one laptop core. They rank the controllers but are not flight-computer numbers.
-- The C flight code has only run on a PC. It builds for the Teensy with PlatformIO, but has not run there and has no hardware watchdog yet.
+- The C flight code has only run on a PC. It builds for the Teensy with PlatformIO, but has not run there, so neither has its hardware watchdog.
   Its thrust curve and servo directions are placeholders until the bench tests measure them.
 
 ## The rocket, and the experiments

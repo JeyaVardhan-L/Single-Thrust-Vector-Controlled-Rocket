@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Set up the computer · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 02</span><h2>Set up the computer</h2><p class="lede">The tools, the one script that prepared the repository, and a rule enforced by a git hook.</p></header>
+<div class="prose measure">
+<p>The work ran on a 12-core x86 laptop with Ubuntu 26.04 and no graphics card. Versions used:</p></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>git / gh</td><td>2.53.0 / 2.46.0</td><td>history, pull requests</td></tr><tr><td>uv</td><td>0.14.0</td><td>installs Python 3.12.16 and libraries</td></tr><tr><td>MuJoCo</td><td>4.2.0</td><td>physics</td></tr><tr><td>PyTorch (CPU) / Stable-Baselines3 / Gymnasium</td><td>2.16.0 / 2.9.2 / 1.4.0</td><td>PPO training</td></tr><tr><td>NumPy</td><td>2.5.5</td><td>maths</td></tr><tr><td>Node / npm</td><td>22.22.1 / 9.2.0</td><td>website and its tests</td></tr><tr><td>g++</td><td>15.2.0</td><td>firmware tests on the PC</td></tr><tr><td>PlatformIO</td><td>6.2.0</td><td>building for the Teensy</td></tr><tr><td>Claude Code</td><td>terminal app</td><td>the AI assistant; not needed to repeat the work</td></tr></tbody></table></div>
+</div><div class="prose measure">
+<h3>Install, by hand</h3>
+<ol class="steps">
+<li>System packages. <code>sudo</code> asks for your password; the assistant itself was not allowed to use it.<pre data-title="terminal"><code>sudo apt update
+sudo apt install -y git gh curl build-essential pipx ffmpeg libgl1 libegl1 nodejs npm
+pipx install uv
+pipx ensurepath        # then open a new terminal</code></pre>
+</li>
+<li>Sign in to GitHub. A browser opens; follow it.<pre data-title="terminal"><code>gh auth login
+gh auth setup-git</code></pre>
+</li>
+<li>Clone and tell git who you are. Use the email on your GitHub account, or GitHub's private no-reply address.<pre data-title="terminal"><code>git clone https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket.git ~/tvc-rocket
+cd ~/tvc-rocket
+git config user.name "Your Name"
+git config user.email "you@users.noreply.github.com"</code></pre>
+</li>
+<li>Install the project.<pre data-title="terminal"><code>uv sync                       # Python 3.12 and every library
+npm ci                        # website tools
+uv run pytest                 # all Python tests
+npm run test:firmware         # C++ checks
+node --test                   # website and CAD tests</code></pre>
+<div class="check">pytest ends with only dots and 100%. The firmware prints <code>82 checks, 0 failed</code>. Node prints <code>pass 37</code>, <code>fail 0</code>.</div></li>
+</ol>
+<h3>The setup script and the commit gate</h3>
+<p>The owner ran a small script once, <code>bash setup_night.sh</code>. It installed the packages above, cloned the repository, copied the written plan into a local folder <code>.agent/</code> that git ignores, and installed two git hooks. The rule behind the hooks: at least 21 minutes between any two commits, in real time. The assistant was told never to skip, edit or work around them.</p></div>
+<figure class="fig wide" data-fig="gate"><div class="fig-body"></div><figcaption><b>THE 21 MINUTE GATE</b>Move the slider. Before minute 21 the hook refuses the commit and says how long is left.</figcaption></figure>
+<div class="prose measure">
+<pre data-title=".git/hooks/pre-commit"><code>#!/usr/bin/env bash
+# Refuse a commit made less than 21 minutes after the last one on any local branch.
+GAP=1260
+if [ -n "${GIT_COMMITTER_DATE:-}" ]; then
+  echo "Commit refused: do not set commit dates." &gt;&amp;2; exit 1
+fi
+last=$(git log -1 --branches --format=%ct 2&gt;/dev/null)
+[ -n "$last" ] || exit 0
+left=$(( last + GAP - $(date +%s) ))
+if [ "$left" -gt 0 ]; then
+  echo "Commit refused: wait $left more seconds (21-minute rule)." &gt;&amp;2; exit 1
+fi</code></pre>
+<p>To use the same gate, save that as <code>.git/hooks/pre-commit</code> and run <code>chmod +x .git/hooks/pre-commit</code>. It is a personal discipline, not something git needs.</p>
+<h3>The rules the assistant worked under</h3>
+<ul>
+<li>Never push to or merge into <code>main</code>. The owner reviews and merges.</li>
+<li>Never flash a board, open a serial port, or drive a motor or servo.</li>
+<li>No invented numbers: every figure comes from a script that can be rerun.</li>
+<li>Never weaken a test or drop a seed to get a better result.</li>
+<li>No force push, amend or rebase. Never delete the owner's CAD, firmware, guides or photos.</li>
+<li>Each commit is one complete idea with its tests, and the tests pass at every commit.</li>
+</ul>
+<h3>One thing that tripped us up: a lost conversation</h3>
+<p>Claude Code saves conversations per folder. The work ran in <code>~/tvc-rocket</code>, but <code>--continue</code> was typed in a different folder, so nothing came back.</p></div>
+<figure class="fig wide" data-fig="resume"><div class="fig-body"></div><figcaption><b>RESUME</b>Press both buttons.</figcaption></figure>
+<div class="prose measure">
+<pre data-title="terminal"><code>cd ~/tvc-rocket
+claude --continue        # or: claude --resume, then pick from the list</code></pre>
+<p class="note">The script started the assistant like this, inside <code>systemd-inhibit</code> so the laptop would not sleep:</p><pre data-title=".agent/start.sh (core line)"><code>claude --permission-mode auto \
+  "Read .agent/MASTER_PROMPT.md in full and follow it exactly. Run phases: 1 and 2. Then stop."</code></pre>
+</div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">What do you need before you start?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Git, GitHub CLI, uv, Node and a C++ compiler. Then <code>uv sync</code>, <code>npm ci</code>, and all tests passing.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

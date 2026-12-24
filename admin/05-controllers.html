@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sensors, PID and LQR · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 05</span><h2>Sensors, PID and LQR</h2><p class="lede">A flight computer never knows the truth, only what its sensors say. Phase 2 built that, then two classical controllers.</p></header>
+<div class="prose measure">
+<h3>Knowing where up is</h3>
+<p>The simulator adds the noise, bias and delay of the real IMU chip (ICM-42688-P) and a position fix of 2 cm at 50 Hz. Controllers see only estimates.</p>
+<p>The first attempt used the firmware's Mahony filter, which leans on the accelerometer to find up. In flight the accelerometer measures thrust, which points along the rocket however it is tilted, so the filter said "upright" while leaning. Tilt error was 1 to 3° and the position loop oscillated. It was replaced with a small Kalman filter per axis that learns the acceleration error and feeds it back into the tilt estimate. Tilt error then settled below 0.2°.</p>
+<p class="note">The position fix is an open problem: the GPS on the parts list is only accurate to metres. Real free flight needs RTK GPS, optical flow with a rangefinder, or motion capture.</p>
+<h3>PID: one simple loop around each link</h3></div>
+<figure class="fig wide" data-fig="cascade"><div class="fig-body"></div><figcaption><b>CASCADE</b>Pick a loop. Each outer loop is several times slower than the one inside it, so they can be designed one at a time.</figcaption></figure>
+<div class="prose measure">
+<p>PID gains were first worked out on paper, then improved by a search: try each gain × 0.5, 0.7, 1.4 and 2, keep a change if more practice flights succeed, two passes. That took the PID from 238 to 253 successes out of 280.</p>
+<p>Integrators are clamped and stop growing while an output is stuck at its limit. This is called anti-windup.</p>
+<h3>LQR: all loops at once</h3>
+<p>LQR finds the feedback <code>u = −K x</code> that best trades error against effort. It needs a linear model of hover, which was checked against the full simulator to within 5e-5 and 1.2e-4 of the largest entry, and checked to be controllable. The weights start from Bryson's rule (one over the largest acceptable value, squared) and were tuned the same way, from 227 to 232. An integral of position error was added so wind and mass errors do not leave a steady offset.</p>
+<h3>The servo, the thing that decides it later</h3></div>
+<figure class="fig wide" data-fig="servo"><div class="fig-body"></div><figcaption><b>SERVO LAG</b>A real servo does not jump. Drag the time constant and watch the margin run out.</figcaption></figure>
+<div class="prose measure">
+<p>Tuning made the PID's position loop stiffer. That helped against pushes and wind, and cost some tolerance to a slow servo: the paper limit moved from 161 ms to 153 ms.</p><pre data-title="uv run python -m tvcsim.stability" data-output><code>PID hand design                : linear loop unstable above servo time constant 161 ms
+PID tuned                      : linear loop unstable above servo time constant 153 ms
+PID hand + tuned position loop : linear loop unstable above servo time constant 137 ms
+PID hand + tuned rate loop     : linear loop unstable above servo time constant 161 ms</code></pre>
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Read <code>docs/learn/phase-2.md</code>. It derives each gain.</li>
+<li>Run the tuning search. Each takes about 45 minutes.<pre data-title="terminal"><code>uv run python -m tvcsim.tune --controller PID
+uv run python -m tvcsim.tune --controller LQR</code></pre>
+<div class="check">The chosen gains and every candidate are in <code>results/tuning/</code>.</div></li>
+<li>Watch one flight as plots.<pre data-title="terminal"><code>uv run python -m tvcsim.plot_episode push 100000 --out /tmp/push.png</code></pre>
+</li>
+<li>Write them yourself: <code>exercises/phase_2/control.py</code>, then <code>uv run pytest exercises/phase_2</code>. Source: <code>tvcsim/estimator.py</code>, <code>tvcsim/control/</code>.</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">What is the difference between PID and LQR here?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">PID is several small loops you can reason about one at a time, with a cap on how far it leans. LQR is one matrix computed from a linear model, which knows about the servo lag but not about limits.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

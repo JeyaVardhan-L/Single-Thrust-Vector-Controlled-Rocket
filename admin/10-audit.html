@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Seven faults in code that passed · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 10</span><h2>Seven faults in code that passed</h2><p class="lede">After phase 5 every test passed. An audit then found seven real faults in the flight code.</p></header>
+<div class="prose measure">
+<p>The main reason they survived: the bench program had only ever been <i>type-checked</i>. It compiled, but never ran. The fix was to build a fake board on the PC, with a clock, radio, sensor, servos and speed controllers, and run the real <code>main.cpp</code> inside it (<code>firmware/test/bench_sim.cpp</code>). Each fault was reproduced there, or in a C test, before it was changed.</p></div>
+<div class="wide"><div class="scroll"><table><thead><tr><th>Commit</th><th>What happened</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/7874faa"><code>7874faa</code></a></td><td>The bench program read its own radio frames as a lost link and never reached FLIGHT.</td><td>Frames were stamped with a clock reading taken after the loop's own "now"; the unsigned subtraction wrapped to 71 minutes.</td><td>Stamp no later than "now".</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/3bf6b97"><code>3bf6b97</code></a></td><td>A radio switch left on armed the board once the receiver connected.</td><td>Before the first frame the switch reads off, which counted as "seen off".</td><td>Only count it over a live link.</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/3bf6b97"><code>3bf6b97</code></a></td><td>Launching while tipped over gave one period of thrust.</td><td>ARMED to FLIGHT skipped the tilt and finite-command checks.</td><td>Check on the way in too.</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/3bf6b97"><code>3bf6b97</code></a></td><td>A clipped sensor could never be detected.</td><td>The largest raw reading scales to just under full scale.</td><td>Trip 1 % inside.</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/06b0267"><code>06b0267</code></a></td><td>The gimbal kicked 3.75° at launch.</td><td>Integrators kept adding up while armed, when nothing moves.</td><td>Clear them outside FLIGHT.</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/06b0267"><code>06b0267</code></a></td><td>The roll stick drove the pitch axis.</td><td>Axis order.</td><td>Same mapping as the original firmware.</td></tr><tr><td><a href="https://github.com/JeyaVardhan-L/Single-Thrust-Vector-Controlled-Rocket/commit/06b0267"><code>06b0267</code></a></td><td>Moving the vehicle during boot calibration was accepted.</td><td>No stillness check.</td><td>Retry until quiet, motors off.</td></tr></tbody></table></div>
+</div><figure class="fig wide" data-fig="wrap"><div class="fig-body"></div><figcaption><b>FAULT 1</b>A frame that arrives 40 microseconds "in the future" reads as 71 minutes old.</figcaption></figure>
+<figure class="fig wide" data-fig="sticks"><div class="fig-body"></div><figcaption><b>FAULT 6</b>No test complains about swapped sticks unless one asks which way the vehicle leans.</figcaption></figure>
+<div class="prose measure">
+<h3>Checked and unchanged</h3>
+<p>All 4200 held-out flights and the paired tests reproduced byte for byte, as did the stress sweeps. A fresh clone passed everything. The firmware was built for the Teensy for the first time.</p>
+<h3>Found but left alone</h3>
+<ul><li>Putting the safety pin back in during flight does not stop the motors. This is the existing, tested behaviour; use the arm switch.</li>
+<li>The original <code>firmware/rocket</code> has no "seen off" rule. This was read from the code, not run, and not changed.</li></ul>
+<h3>Do it yourself: how to audit</h3>
+<ol class="steps">
+<li>Run everything on a fresh clone first, so you know the starting state.</li>
+<li>List what each test actually executes. "Compiles" is not "runs". Here that was the gap.</li>
+<li>Walk the boot sequence by hand: what does every input read before the first radio frame or sensor sample?</li>
+<li>For every <code>now − then</code> with unsigned numbers, ask whether <code>then</code> can be later than <code>now</code>.</li>
+<li>For every axis, push it in your head and follow the sign to the motor.</li>
+<li>Write the failing test first, then fix.<pre data-title="terminal"><code>uv run pytest tests/test_firmware.py -v
+git show 7874faa          # the test and the fix together</code></pre>
+</li>
+</ol></div>
+<div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">If all tests pass, is the code right?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">Only for what the tests run. Seven faults lived where nothing had ever executed.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

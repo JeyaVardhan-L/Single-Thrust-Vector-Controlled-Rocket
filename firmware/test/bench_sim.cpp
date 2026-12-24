@@ -14,7 +14,20 @@ namespace {
 
 uint32_t g_us = 1000;
 std::deque<uint8_t> g_radio;
+uint32_t g_wdtTimeoutUs = 0, g_wdtFedUs = 0;  // 0: watchdog not armed
+
 int g_escDuty[2] = {0, 0};
+float escUs(int i) { return g_escDuty[i] * 2500.f / 4095.f; }
+bool motorsOff() { return escUs(0) < 1000.5f && escUs(1) < 1000.5f; }
+
+// The chip would reset here. Exit 4 reports it, after showing what the motors were doing.
+void checkWatchdog() {
+  if (g_wdtTimeoutUs != 0 && g_us - g_wdtFedUs > g_wdtTimeoutUs) {
+    std::printf("watchdog reset, motors were %s\n", motorsOff() ? "off" : "running");
+    std::exit(4);
+  }
+}
+
 int g_servoUs[2] = {0, 0};
 
 struct Sim {
@@ -22,7 +35,7 @@ struct Sim {
   float throttle = 0.f, roll = 0.f, pitch = 0.f;  // sticks: 0..1, -1..1, -1..1
   float tiltDeg = 0.f;                            // about the FRD y (pitch) axis
   float gyroDps = 0.f;                            // about the FRD y axis
-  bool clipAccel = false;
+  bool clipAccel = false, hang = false;
 } sim;
 
 // --- ICM-42688-P -----------------------------------------------------------------------------
@@ -85,11 +98,10 @@ void run(float seconds) {  // the radio sends at 150 Hz, loop() is polled every 
     }
     loop();
     g_us += 20;
+    checkWatchdog();
   }
 }
 
-float escUs(int i) { return g_escDuty[i] * 2500.f / 4095.f; }
-bool motorsOff() { return escUs(0) < 1000.5f && escUs(1) < 1000.5f; }
 
 int g_failed = 0;
 #define EXPECT(cond)                                                                             \
@@ -128,6 +140,10 @@ void SPIClass::begin() {}
 void SPIClass::beginTransaction(const SPISettings&) {}
 void SPIClass::endTransaction() {}
 uint8_t SPIClass::transfer(uint8_t v) {
+  while (sim.hang) {  // a driver stuck waiting on the bus: loop() never returns
+    g_us += 100;
+    checkWatchdog();
+  }
   if (!g_csLow) return 0;
   const int i = g_byte++;
   if (i == 0) {
@@ -168,6 +184,13 @@ void delay(uint32_t ms) {
     std::exit(motorsOff() ? 3 : 1);
   }
 }
+int HardwareSerialStub::availableForWrite() { return 4096; }
+void watchdogBegin(uint32_t ms) {
+  g_wdtTimeoutUs = ms * 1000;
+  g_wdtFedUs = g_us;
+}
+void watchdogFeed() { g_wdtFedUs = g_us; }
+bool watchdogCausedReset() { return false; }
 void Servo::attach(int, int, int) {}
 void Servo::writeMicroseconds(int us) { g_servoUs[this == &servo1 ? 0 : 1] = us; }
 void HardwareSerialStub::begin(uint32_t) {}
@@ -186,7 +209,14 @@ int main(int argc, char** argv) {
   const char* s = argc > 1 ? argv[1] : "";
   auto is = [&](const char* n) { return std::strcmp(s, n) == 0; };
 
-  if (is("fly_and_disarm")) {
+  if (is("program_hangs_in_flight")) {
+    boot();
+    launch();
+    EXPECT(mode == TVC_FLIGHT && !motorsOff() && g_wdtTimeoutUs != 0);
+    sim.hang = true;
+    run(1.f);
+    EXPECT(!"the watchdog did not fire");
+  } else if (is("fly_and_disarm")) {
     boot();
     EXPECT(mode == TVC_SAFE && motorsOff());
     launch();
