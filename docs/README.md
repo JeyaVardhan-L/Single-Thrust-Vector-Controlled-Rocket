@@ -2,6 +2,8 @@
 
 **The rocket** is RK-1, described in the documents below. Version history: [V1](v1/README.md), [V2](v2/README.md), [V3](v3/README.md), [V4](v4/README.md), [V5](v5/README.md), [V6](v6/README.md), [V7](v7/README.md). Gimbal lab: [curved-gear gimbal](gimbals/g1/README.md), [direct-drive yoke](gimbals/g2/README.md), [side-servo pushrods](gimbals/g3/README.md), [top-lever pushrods](gimbals/g4/README.md), [flexing neck](gimbals/g5/README.md).
 
+**Nothing has been built yet.** The [design review](design-review.md) lists what stands in the way, vehicle by vehicle.
+
 Read in this order the first time. Afterwards use it as a lookup.
 
 ## 0. Before anything else
