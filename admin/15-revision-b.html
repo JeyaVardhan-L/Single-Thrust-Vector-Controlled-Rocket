@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revision B: one main vehicle · TVC rocket field guide</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="chapter-head measure"><span class="num">Chapter 15</span><h2>Revision B: one main vehicle</h2><p class="lede">Twelve designs became three. What was wrong, what replaced it, and how to make the same kind of change yourself.</p></header>
+<div class="prose measure"><h3>What you have now</h3><p>RK-1 is the main vehicle: one motor with two shafts that turn opposite ways, in a two-axis gimbal, under four carbon rods. Two smaller builds use two ordinary 2212 motors on our own gimbals. V1 to V7, the bare gimbals and the first RK-1 were removed. Git history still holds them.</p></div>
+<figure class="fig shot wide"><a href="assets/img/revb-rk1.png"><img src="assets/img/revb-rk1.png" alt="RK-1 standing on four braced legs" loading="lazy"></a><figcaption><b>RK-1</b>Drawn entirely by code in scripts/cad/rk1.mjs.</figcaption></figure>
+<div class="prose measure"><h3>Why the old main vehicle had to go</h3></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Fault</th><th>Fix</th></tr></thead><tbody><tr><td>Two real motors left no room for two propellers</td><td>One contra-rotating motor</td></tr><tr><td>The lower motor hung on a printed frame that would bend</td><td>No second motor frame</td></tr><tr><td>Nothing on board could measure position</td><td>RTK receivers and a downward sensor on the parts list</td></tr><tr><td>The parts list understated the mass</td><td>Mass is summed from the CAD solids</td></tr><tr><td>Checks drew smaller parts than the real ones</td><td>One checker, real envelopes, horns and propeller discs included</td></tr></tbody></table></div>
+</div><div class="prose measure"><h3>Faults found after the checks passed</h3><p>A program checks overlaps. It does not ask whether your hands can put the thing together. Asking that found four more: servos with nothing holding them, braces that could not be inserted, pivot pins with no way in, and leg ties running into the legs. Ask it of every new part: <em>in what order does this go together, and can a tool reach?</em></p></div>
+<figure class="fig shot wide"><a href="assets/img/revb-gimbal.png"><img src="assets/img/revb-gimbal.png" alt="Close view of the RK-1 gimbal" loading="lazy"></a><figcaption><b>GIMBAL</b>Frame, ring, motor carrier, two servos and two pushrods.</figcaption></figure>
+<div class="prose measure">
+<h3>Do it yourself</h3>
+<ol class="steps">
+<li>Open a terminal in the repository and make your own branch: <code>git switch -c my-change</code>.</li>
+<li>Change one number in <code>scripts/cad/rk1.mjs</code>, for example the foot radius <code>FOOT_R</code>.</li>
+<li>Run <code>npm run cad</code>. It rewrites the print files, or stops and names the check that failed.</li>
+<li>Run <code>npm start</code>, open <code>http://localhost:5173/web/model.html?m=rk1</code>, and drag the exploded-view slider.</li>
+<li>If the mass changed, copy the new figures from <code>hardware/rk1/parts.json</code> into <code>tvcsim/config/rk1.toml</code>, then run <code>uv run python -m tvcsim.cport</code>.</li>
+<li>Run <code>npm test</code> and <code>uv run pytest</code>. Commit only when both pass.</li>
+<li>Push, open a pull request on GitHub, read the <b>Files changed</b> tab, wait for the green tick, and press <b>Merge pull request</b> yourself.</li>
+</ol></div>
+<figure class="fig shot wide"><a href="assets/img/revb-side.png"><img src="assets/img/revb-side.png" alt="The side-rod build" loading="lazy"></a><figcaption><b>SIDE ROD</b>One of the two builds with ordinary motors.</figcaption></figure>
+<div class="prose measure"><h3>Words you will meet</h3></div>
+<div class="measure"><div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody><tr><td>Envelope</td><td>The space a bought part takes up, as drawn in the CAD</td></tr><tr><td>Tip-over angle</td><td>How far the vehicle can lean on the ground before it falls</td></tr><tr><td>Play (backlash)</td><td>Free movement in a joint before the next part moves</td></tr><tr><td>Contra-rotating</td><td>Two propellers on one line turning opposite ways, so their twist cancels</td></tr></tbody></table></div>
+</div><div class="measure"><div class="qa"><div><b>IN</b><div><span class="q">The question</span><span class="a">Are there no faults left?</span></div></div><div><b>OUT</b><div><span class="q">The answer</span><span class="a">None that the checks and two reviews found. Only parts, a scale and a thrust stand can find the rest. See the <a href="../web/doc.html?p=docs/design-review.md">design review</a> and <a href="../web/doc.html?p=docs/roadmap.md">roadmap</a>. The <a href="../web/results.html">results page</a> says which vehicle its numbers come from.</span></div></div></div>
+</div></main>
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>
