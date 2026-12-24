@@ -544,8 +544,10 @@ figures.stages = (body) => {
   });
 };
 
-for (const fig of document.querySelectorAll('figure[data-fig]')) {
+const drawn = [...document.querySelectorAll('figure[data-fig]')].map((fig) => {
   const body = fig.querySelector('.fig-body');
   const fail = (e) => { console.error(fig.dataset.fig, e); body.textContent = 'This figure failed to load.'; };
-  try { Promise.resolve(figures[fig.dataset.fig](body)).catch(fail); } catch (e) { fail(e); }
-}
+  try { return Promise.resolve(figures[fig.dataset.fig](body)).catch(fail); } catch (e) { return fail(e); }
+});
+// The UI audit (scripts/audit-ui.mjs) waits for this before it reads the page.
+Promise.all(drawn).then(() => { window.__ready = true; });
