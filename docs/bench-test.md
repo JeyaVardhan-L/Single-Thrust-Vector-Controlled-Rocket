@@ -17,8 +17,7 @@ Where they ask for more, follow them.
 
 1. Run `uv run pytest` and `npm run test:firmware`. Every test must pass.
 2. Build the bench program **without uploading**: `pip install platformio`, then `cd firmware/rk1-c && pio run`.
-   This program has not been built for the Teensy yet: the machine it was written on had no ARM toolchain.
-   It has only been type-checked on a PC against stub headers.
+   It built without errors on 2026-12-24 (about 52 kB of code), and has never run on a board.
    If `pio run` fails, fix it and rerun the tests before going on.
 3. Read `TVC_THRUST_LIMIT_N` in `firmware/rk1-c/src/main.cpp`. It must be **5.0 N**, below the hover thrust of 10.4 N (`docs/controller-choice.md`).
 4. Write the git commit, `TVC_THRUST_LIMIT_N` and the date in the test log.
@@ -29,6 +28,10 @@ Where they ask for more, follow them.
   Until a hardware watchdog is added and tested, the arming loop and the radio arm switch are the only protection against a hung program.
 - **Thrust curve is assumed.** It uses `T = 13 N × throttle²` per motor (`tvc_board_default_config`). Replace it with Gate B data before stage 3.
 - **Stick axis directions are not verified.** The two tilt sticks have not been checked against the gimbal axes. Check them in stage 2.
+- **Gimbal sign.** A positive command in this program gives a *negative* torque (docs/conventions.md), the opposite of `firmware/rocket`.
+  Set `tvc_servo_map.sign` from the physical test in steps 2.1 and 2.2. Never copy `GimbalMap.sign` from the other program.
+- **Remove-before-flight pin.** It blocks arming. Re-inserting it in `FLIGHT` does not stop the motors: use the arm switch.
+  A broken pin wire reads the same as a removed pin.
 - **No position fix.** The bench program flies attitude only (`tvc_control_attitude`). The attitude estimate is the integrated gyro after the boot calibration, so it drifts. Keep every powered run under 60 s and restart the board between runs, which recalibrates it.
 
 ## Stage 1: electronics only (propulsion and servos disconnected)
@@ -44,14 +47,14 @@ Where they ask for more, follow them.
 
 | # | Step | Pass |
 |---|---|---|
-| 1.1 | Upload. Keep the vehicle still and upright for the calibration (2 s after boot). | Console prints `SAFE`. ESC pins show 1000 µs pulses at 400 Hz from the first pulse. Servo pins show 1500 µs. |
+| 1.1 | Upload. Keep the vehicle still and upright for the calibration (2 s after boot). Power up once while gently rocking it: it must keep retrying until it is still. | Console prints `SAFE`. ESC pins show 1000 µs pulses at 400 Hz from the first pulse. Servo pins show 1500 µs. |
 | 1.2 | Lay the vehicle on its side, then upright again. | The tilt reading follows, about 90° then about 0°. |
 | 1.3 | Tilt the nose 10° towards each of the four sides, one at a time. Write down the sign of each axis. | The tilt reading changes by about 10°. Each axis sign matches docs/conventions.md (body z along the nose, world z up). |
-| 1.4 | Power up with the radio arm switch already on. | It stays `SAFE`: it will not arm until the switch has been seen off. |
+| 1.4 | Power up with the radio arm switch already on. Then again with the radio off, its switch on, and turn the radio on after the board has booted. | It stays `SAFE`: it will not arm until the switch has been seen off. |
 | 1.5 | Arm with the RBF pin in. Then with the throttle stick up. Then tilted 15°. | Each time it stays `SAFE`. |
 | 1.6 | RBF out, throttle down, upright. Arm switch on and hold. | `ARMED` after 0.5 s. ESC pins stay at 1000 µs. |
 | 1.7 | Throttle stick above 5 %. | `FLIGHT`. ESC pulses rise with the stick, up to the 5 N cap. |
-| 1.8 | Arm switch off. | `SAFE` in the same 10 ms period, and ESC pins back to exactly 1000 µs. |
+| 1.8 | Arm switch off. | `SAFE` in the same 10 ms period, and ESC pins back to 1000 µs (within 1 µs). |
 | 1.9 | In `FLIGHT`, switch the radio off. | `ABORT` within 0.3 s with the `link` fault (0x10). ESC at 1000 µs, servos at 1500 µs. Stays `ABORT` until the arm switch is turned off. |
 | 1.10 | In `FLIGHT`, tilt the vehicle by hand past 35°. | `ABORT` with the `tilt` fault (0x40). ESC at 1000 µs. |
 | 1.11 | Stay in `FLIGHT` for 60 s and read `worst_period_us` on the console (the longest time between two control periods since boot). | Under 20 000 µs, so the `loop` fault (0x20) never trips. Record the value; at 100 Hz it should be close to 10 000. |

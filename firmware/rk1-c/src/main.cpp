@@ -1,9 +1,8 @@
 // RK-1 bench program on the plain C flight code (firmware/lib/tvc_c). Teensy 4.1.
 //
-// Status: not built for the board yet (no ARM toolchain on the machine it was written on). It is
-// compiled on the host against stub Arduino headers by tests/test_firmware.py, which checks that it
-// type-checks against the real C library. Build and check it with PlatformIO before any bench
-// stage, and follow docs/bench-test.md. The existing flight program in firmware/rocket is unchanged.
+// Status: builds for the board with PlatformIO; never run on it. tests/test_firmware.py runs it on a
+// simulated board (firmware/test/bench_sim.cpp). Follow docs/bench-test.md before any bench stage.
+// The existing flight program in firmware/rocket is unchanged.
 //
 // What it flies: the tethered attitude mode (tvc_control_attitude). There is no position fix on
 // RK-1 yet, so the position and altitude loops are off; the throttle stick sets thrust, capped at
