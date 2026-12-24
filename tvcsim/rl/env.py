@@ -74,7 +74,8 @@ def action_to_command(action: np.ndarray, vehicle: Vehicle) -> tuple[np.ndarray,
     a = np.clip(np.asarray(action, dtype=float), -1.0, 1.0)
     gimbal = a[:2] * vehicle.gimbal_limit
     hover = vehicle.hover_thrust
-    thrust = float(np.clip(hover + a[2] * (vehicle.thrust_max - hover), 0.0, vehicle.thrust_max))
+    # 0 is hover; +1 is full thrust and -1 is off, so both ends are reachable at any thrust-to-weight
+    thrust = float(np.clip(hover + a[2] * (vehicle.thrust_max - hover if a[2] > 0 else hover), 0.0, vehicle.thrust_max))
     return gimbal, thrust
 
 

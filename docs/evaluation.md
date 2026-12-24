@@ -9,12 +9,12 @@ Code: `tvcsim/episode.py` (one episode and the success test), `tvcsim/scenarios.
 
 ## Task
 
-RK-1's thrust-to-weight is 2.5 (`uv run python -m tvcsim.feasibility`), so the task is free flight: hover, hold
+RK-1's thrust-to-weight is 1.76 (`uv run python -m tvcsim.feasibility`), so the task is free flight: hover, hold
 position, descend and land.
 
 | Time | Reference for the CoM |
 |---|---|
-| 0 to 5 s | hold at (0, 0, 1.0) m |
+| 0 to 5 s | hold at (0, 0, 1.11) m |
 | from 5 s | descend at 0.25 m/s (with that velocity as feed-forward) to 5 cm below the landed CoM height |
 
 An episode ends at the first ground contact (touchdown), when the tilt passes 60° (crash), or at 14 s.
@@ -28,10 +28,10 @@ position, velocity and attitude (as if it had been tracking before the episode).
 - The reference position and velocity.
 - The nominal vehicle parameters (`tvcsim/config/rk1.toml`), even when the scenario changes the real vehicle.
 - A 100 Hz control rate. Outputs: two gimbal angle commands (limited to ±6.5° each) and a total thrust command
-  (0 to 26 N). Gimbal and motor lags, rate limits and trim error act after the command.
+  (0 to 19.2 N). Gimbal and motor lags, rate limits and trim error act after the command.
 - The same roll damper: differential thrust = −2.0 N per rad/s of estimated roll rate.
 
-Rates: physics 1 kHz (RK4), IMU and estimator 500 Hz, position fix 50 Hz with one sample (20 ms) of delay.
+Rates: physics 1 kHz (RK4), IMU and estimator 500 Hz, position fix 10 Hz with one sample (100 ms) of delay.
 
 ## Scenarios
 
@@ -71,7 +71,7 @@ The first failed condition is recorded as the failure reason.
 | Landing error | horizontal distance of the CoM from the target at touchdown, in m |
 | Touchdown speed | descent speed at touchdown, in m/s |
 | Control effort | RMS of the gimbal command (deg) and RMS of the thrust command minus hover thrust (N) |
-| Saturation time | fraction of control steps with a gimbal command at its limit or thrust at 0 or 26 N |
+| Saturation time | fraction of control steps with a gimbal command at its limit or thrust at 0 or 19.2 N |
 
 Tables report the median of each metric over the episodes in a cell (touchdown metrics over episodes that touched
 down). `results/<split>/episodes.csv` has every episode for other statistics.
@@ -103,3 +103,10 @@ uv run python -m tvcsim.evaluate --split test     # writes results/test/{table.m
 ## Changes
 
 None yet.
+
+## Changes
+
+- Revision B vehicle (one contra-rotating motor, pushrod gimbal). Every controller is rerun on it. The vehicle
+  figures come from the new CAD. Because it is taller, the hold point moved from 1.0 m to 1.11 m, which keeps the
+  feet as far above the ground as before. The position fix is now 10 Hz (was 50 Hz), the rate an RTK receiver
+  delivers with several constellations. Seeds, scenarios, success limits and statistics are unchanged.

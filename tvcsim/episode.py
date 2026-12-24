@@ -23,7 +23,7 @@ from tvcsim.sim import RocketSim, Wind
 from tvcsim.vehicle import Vehicle
 
 PHYSICS_DT = 1e-3
-HOLD_HEIGHT = 1.0
+HOLD_HEIGHT = 1.11  # m, CoM height: the feet hang as far above the ground as they did on the shorter vehicle
 HOLD_END = 5.0
 DESCENT_RATE = 0.25
 T_MAX = 14.0

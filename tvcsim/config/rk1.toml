@@ -6,73 +6,73 @@
 #   datasheet - a manufacturer's figure for the named part
 #   assumed   - an engineering estimate; the source says why the number is reasonable
 #
-# Replace values with measured ones as the vehicle is built (docs/phase2-rocket gates A to C).
+# Replace values with measured ones as the vehicle is built (docs/bench-test.md).
 
 [mass]
-value = 1.0615
+value = 1.111
 unit = "kg"
 label = "from CAD"
-source = "Sum of on-board items in hardware/bom/rocket.json (catalogue masses); tvcsim/mass_properties.py"
+source = "hardware/rk1/parts.json: every part mass in the revision B CAD (catalogue, datasheet, printed volume or assumed); about half the mass is still assumed"
 
 [com_height]
-value = 0.2378
+value = 0.3517
 unit = "m"
 label = "from CAD"
-source = "tvcsim/mass_properties.py: BOM masses at spec.js heights; loose items (wiring, fasteners, ESCs) placed by assumption. docs/phase2-rocket/01-design.md quotes 0.243 m"
+source = "Pivot height plus the centre of mass above the pivot, both from hardware/rk1/parts.json"
 
 [gimbal_pivot_height]
-value = 0.150
+value = 0.274
 unit = "m"
 label = "from CAD"
-source = "src/data/spec.js gimbalY"
+source = "hardware/rk1/parts.json pivot_height_mm"
 
 [inertia_lateral]
-value = 0.02082
+value = 0.01861
 unit = "kg m^2"
 label = "from CAD"
-source = "tvcsim/mass_properties.py, about a horizontal axis through the CoM (pitch and yaw). docs quote 0.019"
+source = "hardware/rk1/parts.json inertia_kgm2, mean of the two horizontal axes"
 
 [inertia_axial]
-value = 0.00438
+value = 0.00669
 unit = "kg m^2"
 label = "from CAD"
-source = "tvcsim/mass_properties.py, about the vehicle axis (roll); dominated by the splayed legs"
+source = "hardware/rk1/parts.json inertia_kgm2, vertical axis"
 
 [thrust_max]
-value = 26.0
+value = 19.2
 unit = "N"
-label = "assumed"
-source = "Design estimate for two 3110 ~900 KV motors, 9x4.5 props, 6S, after coaxial loss (docs/phase2-rocket/01-design.md section 5, BOM M-01 note: ~1.5 kgf each before loss). Not yet measured (Gate B)"
+label = "datasheet"
+source = "Maker's static thrust for the Himax CR2816-1100 pair with APC 10x5E and 9x7R on 3S (69 oz). Not yet measured on this frame"
 
 [thrust_time_constant]
 value = 0.05
 unit = "s"
 label = "assumed"
-source = "First-order lag of thrust to ESC command. Brushless motors with 9 in props spin up in tens of ms; 50 ms is a middle value. Measure on the thrust stand"
+source = "First-order lag of thrust to ESC command. Brushless motors with 9 to 10 in props spin up in tens of ms; 50 ms is a middle value. Measure on the thrust stand"
 
 [roll_torque_per_thrust]
 value = 0.015
 unit = "m"
 label = "assumed"
-source = "Reaction torque per newton of thrust for one 9x4.5 prop (Q/T = Cq D / (2 pi Ct) with Cq/Ct ~ 0.4 at D = 0.229 m). Used only for the roll channel"
+source = "Reaction torque per newton of thrust of one 9 to 10 in prop. The two props turn opposite ways, so roll comes from the difference. Used only for the roll channel"
 
 [gimbal_limit]
 value = 0.1134
 unit = "rad"
 label = "from CAD"
-source = "6.5 deg software limit (firmware GAINS_TILT outMax); mechanical stop 7 deg in spec.js gimbalRangeDeg"
+source = "6.5 deg software limit (firmware GAINS_TILT outMax); the CAD is checked clear over 7 deg"
 
 [gimbal_rate_limit]
-value = 6.54
+value = 5.06
 unit = "rad/s"
 label = "datasheet"
-source = "Servo 0.08 s/60 deg (BOM G-03 spec) through the 2:1 gear: 375 deg/s at the gimbal (docs/phase2-rocket/05-gimbal-design.md)"
+source = "KST X10 Mini 0.09 s/60 deg (seller figure, 8.4 V) through the 2.3:1 pushrod linkage in the CAD: 290 deg/s at the gimbal"
 
 [gimbal_time_constant]
 value = 0.03
 unit = "s"
 label = "assumed"
-source = "First-order lag of the servo + gear. Consistent with requirement RK-05 (3 deg step to 90 % in <= 60 ms) and the PID lab preset (src/sim/attitude.js act.tau). Measure at Gate A"
+source = "First-order lag of the servo and pushrods. Meets the 3 deg step to 90 % in 60 ms target. Measure on the bench"
 
 [control_rate]
 value = 100.0
@@ -111,16 +111,16 @@ label = "assumed"
 source = "SPI read + filter group delay at 500 Hz; one IMU sample"
 
 [drag_area_lateral]
-value = 0.050
+value = 0.04
 unit = "m^2"
 label = "assumed"
-source = "Cd*A for side-on flow: ~0.11 m x 0.45 m stack and legs, Cd ~ 1.0"
+source = "Cd*A for side-on flow: rods, plates, battery and legs, Cd ~ 1.0"
 
 [drag_area_axial]
-value = 0.030
+value = 0.015
 unit = "m^2"
 label = "assumed"
-source = "Cd*A for vertical flow: plates and the prop guard (0.246 m dia) seen end-on, partly shielded"
+source = "Cd*A for vertical flow: five plates and the feet seen end-on"
 
 [air_density]
 value = 1.225
@@ -129,13 +129,13 @@ label = "assumed"
 source = "ISA sea level"
 
 [center_of_pressure_offset]
-value = 0.06
+value = 0.03
 unit = "m"
 label = "assumed"
-source = "Side-on area centre of the stack (135 to 535 mm) and legs sits ~60 mm above the CoM (0.238 m). Drag acts here"
+source = "Side-on area centre of the stack and legs sits a few cm above the centre of mass. Drag acts here"
 
 [foot_radius]
-value = 0.255
+value = 0.262
 unit = "m"
 label = "from CAD"
-source = "src/data/spec.js footRadius; feet on the ground plane (z = 0)"
+source = "hardware/rk1 CAD foot radius; feet on the ground plane (z = 0)"

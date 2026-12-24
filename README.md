@@ -97,7 +97,7 @@ in [docs/](docs/README.md).
 ## Limits
 
 * Thrust, lags and drag in the vehicle model are not measured. No ground effect or prop wash.
-* The simulated controllers get a 2 cm position fix, which assumes RTK positioning with a base station.
+* The simulated controllers get a 2 cm position fix at 10 Hz, which assumes RTK positioning with a base station.
 * The Teensy program builds but has never run on a board. Its thrust curve and servo directions are placeholders until
   bench tests measure them ([bench plan](docs/bench-test.md)).
 

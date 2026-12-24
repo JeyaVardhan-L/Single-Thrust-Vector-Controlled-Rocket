@@ -9,7 +9,7 @@ A desk review of the three builds. **Nothing has been built**, so every finding 
 |---|---|
 | RK-1: two real motors left no room for the two propellers | One contra-rotating motor; the propeller discs are solids in the checks |
 | RK-1: the lower motor hung on a flexible printed frame (*estimate* 3 to 7 mm of bend) | No second motor frame at all |
-| RK-1: no sensor could give the position the simulator assumed | Two RTK receivers and a downward flow and range sensor on the parts list |
+| RK-1: no sensor could give the position the simulator assumed | Two RTK receivers and a downward flow and range sensor on the parts list; the simulator now assumes 10 Hz, not 50 Hz |
 | RK-1: mass understated by 100 to 200 g | Mass is summed from the CAD parts |
 | RK-1: gear play over the 0.3° limit | Ball-link pushrods, no gears |
 | Older builds: leg-ring arcs too big for a print bed | Four straight carbon tubes in printed clamps |
