@@ -35,6 +35,45 @@ def test_board_glue_unit_tests_pass(tmp_path):
     assert run.stdout.strip().endswith(", 0 failed")
 
 
+@pytest.fixture(scope="module")
+def bench_sim(tmp_path_factory):
+    """The real main.cpp linked against a simulated board (firmware/test/bench_sim.cpp)."""
+    out = tmp_path_factory.mktemp("bench")
+    objs = []
+    for src in sorted(cport.C_DIR.glob("*.c")):
+        objs.append(out / f"{src.stem}.o")
+        subprocess.run(
+            [cport.compiler(), *cport.CFLAGS, "-I", str(cport.C_DIR), "-c", str(src), "-o", str(objs[-1])], check=True
+        )
+    inc = ["test/stubs", "lib/tvc_core", "lib/tvc_hal", "lib/tvc_c", "rocket/include"]
+    cmd = [CXX, "-std=gnu++17", "-O1", "-Wall", "-Wextra", "-Werror"]
+    cmd += [a for d in inc for a in ("-I", str(FW / d))]
+    cmd += [str(FW / "test" / "bench_sim.cpp"), *map(str, objs), "-lm", "-o", str(out / "bench_sim")]
+    subprocess.run(cmd, check=True)
+    return out / "bench_sim"
+
+
+# Exit code 3: the program is still waiting at boot, with the motors off.
+SCENARIOS = {
+    "fly_and_disarm": 0,
+    "radio_lost_in_flight": 0,
+    "radio_switch_on_at_boot": 0,
+    "radio_connects_late_with_switch_on": 0,
+    "launch_while_tipped_over": 0,
+    "accelerometer_clips": 0,
+    "tilted_while_armed": 0,
+    "pitch_stick_drives_pitch_axis": 0,
+    "moved_during_calibration": 3,
+}
+
+
+@pytest.mark.skipif(CXX is None, reason="no C++ compiler")
+@pytest.mark.parametrize("scenario", SCENARIOS)
+def test_bench_program_on_a_simulated_board(bench_sim, scenario):
+    run = subprocess.run([str(bench_sim), scenario], capture_output=True, text=True, timeout=60)
+    assert run.returncode == SCENARIOS[scenario], run.stdout
+
+
 def test_actuators_are_written_only_from_the_supervisor_output():
     src = re.sub(r"//.*", "", MAIN.read_text())
     # Only writeOutputs touches the servos and ESCs ...

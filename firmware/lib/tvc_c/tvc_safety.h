@@ -9,6 +9,9 @@
  * mode, including an unknown value of the mode field, outputs zero thrust and a centred gimbal.
  * A zeroed tvc_safety struct is in SAFE with the motors off before tvc_safety_init runs.
  *
+ * Arming needs the switch to have been seen off with the link up: before the first frame the
+ * radio's switch position is unknown.
+ *
  * Faults latch until the arm switch is turned off. A fault in ARMED or FLIGHT goes to ABORT. ABORT
  * cuts the motors and the vehicle falls; for a hover vehicle at a metre or two this is the
  * intended failure mode, because a vehicle that keeps flying on bad data can fly away.
@@ -54,6 +57,7 @@ typedef struct {
   uint8_t arm_switch;   /* operator arm switch on (it is also the kill switch) */
   uint8_t rbf_inserted; /* remove-before-flight pin still in */
   uint8_t launch;       /* operator asks to fly */
+  uint8_t have_link;    /* at least one valid control-link frame received; 0 means link_us is unset */
   uint32_t link_us;     /* time of the last valid control-link frame */
   float tilt;           /* estimated tilt from vertical, rad (tvc_tilt_angle) */
 } tvc_safety_inputs;

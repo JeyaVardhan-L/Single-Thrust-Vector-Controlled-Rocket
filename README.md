@@ -126,8 +126,8 @@ There is no dynamic memory, and the state is 336 bytes for the controller plus 1
   - It cut the motors in 96 episodes, all for tilt.
   - None of those 96 would have landed without it.
 
-The bench program ([`firmware/rk1-c`](firmware/rk1-c)) has **not been built for the board or flashed**.
-It is type-checked on a PC against stub headers.
+The bench program ([`firmware/rk1-c`](firmware/rk1-c)) builds for the Teensy 4.1 and has **never been flashed or run on it**.
+The tests run the same program on a simulated board: radio, IMU, switches, servos and ESCs (`firmware/test/bench_sim.cpp`).
 The first powered tests follow [docs/bench-test.md](docs/bench-test.md): electronics only, then servos only, then restrained with thrust capped below the vehicle's weight.
 
 
@@ -152,7 +152,7 @@ The first powered tests follow [docs/bench-test.md](docs/bench-test.md): electro
 - The benchmark ranges were chosen before any controller was tested. Different ranges would give different
   numbers. The stress sweeps show how each controller degrades past them.
 - Timings are Python on one laptop core. They rank the controllers but are not flight-computer numbers.
-- The C flight code has only run on a PC. It has not been built for the Teensy, which needs PlatformIO, and has no hardware watchdog yet.
+- The C flight code has only run on a PC. It builds for the Teensy with PlatformIO, but has not run there and has no hardware watchdog yet.
   Its thrust curve and servo directions are placeholders until the bench tests measure them.
 
 ## The rocket, and the experiments

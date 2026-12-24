@@ -113,17 +113,19 @@ A swap of just two axes would have determinant −1, a mirror. With a mirror, ev
 
 ## 7. Testing code for a board you do not have
 
-The bench program (`firmware/rk1-c/src/main.cpp`) could not be built for the Teensy here: there was no ARM toolchain.
+The bench program (`firmware/rk1-c/src/main.cpp`) builds for the Teensy with PlatformIO, but there is no board to run it on.
 What can still be checked without one:
 
-- **Type-check against stubs.** `firmware/test/stubs/` declares just enough of the Arduino API for the compiler to check every call into the C library.
+- **Run it on a simulated board.** `firmware/test/bench_sim.cpp` defines the Arduino calls declared in `firmware/test/stubs/`:
+  a clock, a radio sending CRSF frames, an IMU answering on SPI, switches, servos and ESCs.
+  It found faults that type-checking could not, such as frames stamped later than the supervisor's clock, which read as a lost link.
 - **Static checks on the source.**
   - Only `writeOutputs` touches the servos and ESCs.
   - It is called only with the all-off command or the supervisor's output.
   - The all-off command is written before anything else in `setup()` (`tests/test_firmware.py`).
 - **Keep logic out of the board file.** Everything with a decision in it lives in plain C and is tested on the host. That covers the frames, pulse widths, thrust curve and supervisor.
 
-None of this replaces `pio run` and stage 1 of the bench plan. It only makes surprises there less likely.
+None of this replaces stage 1 of the bench plan. It only makes surprises there less likely.
 
 ## Map: idea to file
 

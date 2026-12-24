@@ -1,9 +1,8 @@
 // RK-1 bench program on the plain C flight code (firmware/lib/tvc_c). Teensy 4.1.
 //
-// Status: not built for the board yet (no ARM toolchain on the machine it was written on). It is
-// compiled on the host against stub Arduino headers by tests/test_firmware.py, which checks that it
-// type-checks against the real C library. Build and check it with PlatformIO before any bench
-// stage, and follow docs/bench-test.md. The existing flight program in firmware/rocket is unchanged.
+// Status: builds for the board with PlatformIO; never run on it. tests/test_firmware.py runs it on a
+// simulated board (firmware/test/bench_sim.cpp). Follow docs/bench-test.md before any bench stage.
+// The existing flight program in firmware/rocket is unchanged.
 //
 // What it flies: the tethered attitude mode (tvc_control_attitude). There is no position fix on
 // RK-1 yet, so the position and altitude loops are off; the throttle stick sets thrust, capped at
@@ -14,6 +13,7 @@
 // is in FLIGHT.
 #include <Arduino.h>
 #include <Servo.h>
+#include <math.h>
 
 #include "crsf.h"
 #include "icm42688.h"
@@ -43,6 +43,7 @@ static tvc_ctrl ctrl;
 static tvc_safety safety;
 static tvc_board_config board;
 static float gyroOffset[3] = {0.f, 0.f, 0.f};
+static bool haveLink = false;
 static uint32_t lastImuUs = 0, lastLinkUs = 0, nImu = 0, lastControlUs = 0, worstGapUs = 0;
 static tvc_mode mode = TVC_SAFE;
 
@@ -66,20 +67,39 @@ static void readImu(float gyro[3], float accel[3]) {
   tvc_imu_frd_to_sim(g, a, gyro, accel);
 }
 
+// Limits for accepting the boot calibration as "still" (assumed). The offset of this gyro is well
+// under 5 deg/s (datasheet: +-0.5), so a larger mean is rotation, and a spread is handling.
+constexpr float STILL_MEAN_GYRO = 5.f * DEG2RAD;
+constexpr float STILL_SPREAD_GYRO = 6.f * DEG2RAD;
+constexpr float STILL_ACCEL_ERR = 0.1f * 9.80665f;
+
 // Gyro offset and starting attitude, with the vehicle still on its stand. Without a position fix
 // the estimator cannot learn the gyro bias in flight, so this calibration is what holds the tilt
 // estimate; it drifts with whatever bias remains (docs/bench-test.md keeps each run short).
-static void calibrate() {
-  float g[3], a[3], gs[3] = {0, 0, 0}, as[3] = {0, 0, 0}, q[4];
+// Returns false, changing nothing, if the vehicle moved: that offset would tilt the whole run.
+static bool calibrate() {
+  float g[3], a[3], gs[3] = {0, 0, 0}, as[3] = {0, 0, 0}, lo[3], hi[3], q[4];
   for (int i = 0; i < CALIBRATION_SAMPLES; ++i) {
     readImu(g, a);
-    for (int k = 0; k < 3; ++k) { gs[k] += g[k]; as[k] += a[k]; }
+    for (int k = 0; k < 3; ++k) {
+      gs[k] += g[k];
+      as[k] += a[k];
+      if (i == 0 || g[k] < lo[k]) lo[k] = g[k];
+      if (i == 0 || g[k] > hi[k]) hi[k] = g[k];
+    }
     delayMicroseconds(IMU_PERIOD_US);
   }
-  for (int k = 0; k < 3; ++k) { gyroOffset[k] = gs[k] / CALIBRATION_SAMPLES; as[k] /= CALIBRATION_SAMPLES; }
+  for (int k = 0; k < 3; ++k) {
+    gs[k] /= CALIBRATION_SAMPLES;
+    as[k] /= CALIBRATION_SAMPLES;
+    if (fabsf(gs[k]) > STILL_MEAN_GYRO || hi[k] - lo[k] > STILL_SPREAD_GYRO) return false;
+  }
+  if (fabsf(sqrtf(as[0] * as[0] + as[1] * as[1] + as[2] * as[2]) - 9.80665f) > STILL_ACCEL_ERR) return false;
+  for (int k = 0; k < 3; ++k) gyroOffset[k] = gs[k];
   tvc_quat_from_accel(as, q);
   const float zero[3] = {0.f, 0.f, 0.f};
   tvc_reset(&ctrl, zero, q, zero);
+  return true;
 }
 
 void setup() {
@@ -109,7 +129,11 @@ void setup() {
     while (true) { digitalWrite(PIN_LED, !digitalRead(PIN_LED)); delay(100); }  // fast blink: IMU fault, motors off
   }
   Serial.println("Calibrating: keep the vehicle still on its stand");
-  calibrate();
+  while (!calibrate()) {  // motors stay off until one quiet pass
+    Serial.println("Moved during calibration: trying again");
+    digitalWrite(PIN_LED, !digitalRead(PIN_LED));
+    delay(500);
+  }
   lastImuUs = micros();
 }
 
@@ -118,7 +142,12 @@ void loop() {
   if ((uint32_t)(now - lastImuUs) < IMU_PERIOD_US) return;
   lastImuUs += IMU_PERIOD_US;
 
-  while (Serial1.available()) if (crsf.feed(Serial1.read())) lastLinkUs = micros();
+  // Stamp frames with `now`: a later micros() would be ahead of the supervisor's clock and, unsigned,
+  // would read as a link lost 71 minutes ago.
+  while (Serial1.available())
+    if (crsf.feed(Serial1.read())) { lastLinkUs = now; haveLink = true; }
+  // Forget a dead link, so that it cannot look fresh again when the 32-bit timer wraps.
+  if (haveLink && (uint32_t)(now - lastLinkUs) > safety.c.link_timeout_us) haveLink = false;
 
   float gyro[3], accel[3];
   readImu(gyro, accel);
@@ -130,7 +159,12 @@ void loop() {
   lastControlUs = now;
 
   const float throttle = constrain((crsf.us(CH_THROTTLE) - 1000.f) / 1000.f, 0.f, 1.f);
-  const float tiltCmd[2] = {crsf.norm(CH_ROLL) * MAX_STICK_TILT, crsf.norm(CH_PITCH) * MAX_STICK_TILT};
+  // Controller x is the airframe's pitch axis and y its yaw axis (tvc_imu_frd_to_sim). Same sticks and
+  // signs as firmware/rocket: pitch stick about pitch, roll stick (negated) about yaw.
+  const float tiltCmd[2] = {crsf.norm(CH_PITCH) * MAX_STICK_TILT, -crsf.norm(CH_ROLL) * MAX_STICK_TILT};
+  // Outside FLIGHT nothing is actuated, so anything the integrators collect there would all be
+  // released in the first command of the flight. Clear them before computing it.
+  if (mode != TVC_FLIGHT) tvc_reset_pid(&ctrl);
   tvc_cmd cmd, out;
   tvc_control_attitude(&ctrl, tiltCmd, throttle * TVC_THRUST_LIMIT_N, &cmd);
 
@@ -138,11 +172,10 @@ void loop() {
   in.arm_switch = digitalRead(PIN_ARM_SWITCH) == LOW && crsf.us(CH_ARM) > 1700.f;  // both switches on
   in.rbf_inserted = digitalRead(PIN_RBF) == LOW;
   in.launch = throttle > LAUNCH_THROTTLE;
+  in.have_link = haveLink;
   in.link_us = lastLinkUs;
   in.tilt = tvc_tilt_angle(&ctrl);
-  const tvc_mode prev = mode;
   mode = tvc_safety_step(&safety, &in, &cmd, &out, now);
-  if (mode == TVC_FLIGHT && prev != TVC_FLIGHT) tvc_reset_pid(&ctrl);  // start each flight from zero integrators
   writeOutputs(out);
 
   digitalWrite(PIN_LED, mode == TVC_ARMED || mode == TVC_FLIGHT);

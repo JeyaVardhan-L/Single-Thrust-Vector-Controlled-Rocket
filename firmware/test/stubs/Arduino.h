@@ -1,5 +1,5 @@
-// Host stand-in for the Arduino/Teensy API, declarations only: lets tests/test_firmware.py
-// type-check firmware/rk1-c/src/main.cpp without the Teensy toolchain. Not linked or run.
+// Host stand-in for the Arduino/Teensy API, declarations only: lets tests/test_firmware.py build
+// firmware/rk1-c/src/main.cpp without the Teensy toolchain. firmware/test/bench_sim.cpp defines them.
 #pragma once
 #include <cstddef>
 #include <cstdint>
