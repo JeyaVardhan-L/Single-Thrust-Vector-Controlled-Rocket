@@ -151,7 +151,7 @@ None of this replaces stage 1 of the bench plan. It only makes surprises there l
    - The supervisor sees identical samples for 0.1 s, or no samples for over 10 ms. Either is a latched fault.
    - It goes to ABORT, with zero thrust and the gimbal centred.
    - That loses the vehicle from a low hover, which is preferred to flying blind.
-   - Then name the gap: if the *program itself* hangs, the supervisor hangs with it. That needs a hardware watchdog, which is not configured yet.
+   - Then name the gap: if the *program itself* hangs, the supervisor hangs with it. That is what the hardware watchdog is for: the chip resets if the loop stops for 100 ms (`firmware/lib/tvc_hal/watchdog.h`). It is tested on the simulated board only.
 3. **"Why single precision?"**
    - It uses half the memory of double, it is what the IMU driver and the existing firmware already use, and the controller does not amplify rounding much.
    - Back it with the worked bound: a rate-loop gain of about 1.09, so a rounding error of 1e-6 gives about 1e-6 rad of gimbal, against a servo resolution of 8.7e-4 rad.

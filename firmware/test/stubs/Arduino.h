@@ -28,6 +28,7 @@ struct HardwareSerialStub {
   void begin(uint32_t baud);
   int available();
   int read();
+  int availableForWrite();
   size_t println(const char* s);
   int printf(const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 };
