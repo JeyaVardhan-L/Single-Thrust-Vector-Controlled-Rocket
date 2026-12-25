@@ -15,13 +15,13 @@ uv run python -m tvcsim.stability      # linear servo-lag limit of the PID casca
 
 | Scenario | PID | LQR | PPO |
 |---|---|---|---|
-| nominal | 100.0 % | 100.0 % | 97.5 % |
-| initial_tilt | 99.5 % | 96.0 % | 63.5 % |
-| push | 43.0 % | 25.0 % | 11.0 % |
+| nominal | 100.0 % | 100.0 % | 98.5 % |
+| initial_tilt | 99.5 % | 96.0 % | 64.0 % |
+| push | 43.0 % | 25.0 % | 11.5 % |
 | wind | 95.0 % | 91.0 % | 41.5 % |
-| sensor_noise | 85.0 % | 71.5 % | 38.5 % |
-| slow_servo | 100.0 % | 100.0 % | 71.0 % |
-| mass_error | 100.0 % | 100.0 % | 86.5 % |
+| sensor_noise | 85.0 % | 72.0 % | 38.5 % |
+| slow_servo | 100.0 % | 100.0 % | 69.5 % |
+| mass_error | 100.0 % | 100.0 % | 86.0 % |
 | **all 1400** | **88.9 %** | **83.4 %** | **58.5 %** |
 
 Intervals are in [table.md](table.md), paired differences with McNemar tests in [paired.md](paired.md), and success
@@ -35,12 +35,12 @@ against disturbance size in [breakdown.md](breakdown.md).
 
 Each plot below is the lowest held-out seed of its scenario on which the controllers named gave different outcomes.
 
-**Pushes are the weak point of all three.** Up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 44 %. From 1.18 to 1.86 N
+**Pushes are the weak point of all three.** Up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 46 %. From 1.18 to 1.86 N
 PID lands 72 % and LQR 8 %. Above 1.86 N nothing lands: the vehicle goes past the 30° tilt limit.
 
 ![PID and LQR after a push](example_push_100000.png)
 
-**Sensor noise is second.** PID lands 85 % and LQR 71.5 %. Their most common failure is sideways speed at touchdown,
+**Sensor noise is second.** PID lands 85 % and LQR 72 %. Their most common failure is sideways speed at touchdown,
 which comes from a noisy position fix that is also 100 ms old.
 
 ![a noisy case: PID lands, LQR touches down sideways](example_sensor_noise_100003.png)

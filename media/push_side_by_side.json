@@ -19,21 +19,21 @@
    "push_n": 1.0,
    "controller": "PPO",
    "outcome": "hard touchdown",
-   "max_tilt_deg": 29.0,
+   "max_tilt_deg": 29.1,
    "seconds": 6.1
   },
   {
    "push_n": 2.0,
    "controller": "PID",
    "outcome": "tilt over 30 deg in flight",
-   "max_tilt_deg": 49.7,
+   "max_tilt_deg": 49.8,
    "seconds": 7.9
   },
   {
    "push_n": 2.0,
    "controller": "LQR",
    "outcome": "tipped over in flight",
-   "max_tilt_deg": 60.2,
+   "max_tilt_deg": 60.1,
    "seconds": 2.7
   },
   {

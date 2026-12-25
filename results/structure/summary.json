@@ -1,0 +1,94 @@
+{
+ "material": {
+  "E_mpa": 1500.0,
+  "nu": 0.38,
+  "yield_along_mpa": 39.0,
+  "yield_across_mpa": 25.0
+ },
+ "parts": {
+  "carrier": {
+   "full thrust": {
+    "force_n": 19.2,
+    "peak_stress_mpa": 1.4,
+    "peak_at_mm": [
+     20.9,
+     -6.7,
+     42.0
+    ],
+    "max_deflection_mm": 0.113,
+    "factor_along_layers": 28.3,
+    "factor_across_layers": 18.1,
+    "elements": 23528
+   },
+   "servo jammed at stall": {
+    "force_n": 33.4,
+    "peak_stress_mpa": 10.4,
+    "peak_at_mm": [
+     21.2,
+     1.6,
+     34.5
+    ],
+    "max_deflection_mm": 1.13,
+    "factor_along_layers": 3.7,
+    "factor_across_layers": 2.4,
+    "elements": 23528
+   }
+  },
+  "ring": {
+   "full thrust": {
+    "force_n": 19.2,
+    "peak_stress_mpa": 1.5,
+    "peak_at_mm": [
+     -2.7,
+     32.5,
+     -3.7
+    ],
+    "max_deflection_mm": 0.124,
+    "factor_along_layers": 25.8,
+    "factor_across_layers": 16.6,
+    "elements": 17107
+   }
+  },
+  "frame": {
+   "full thrust": {
+    "force_n": 19.2,
+    "peak_stress_mpa": 0.5,
+    "peak_at_mm": [
+     -14.2,
+     48.6,
+     -0.5
+    ],
+    "max_deflection_mm": 0.02,
+    "factor_along_layers": 78.6,
+    "factor_across_layers": 50.4,
+    "elements": 81106
+   },
+   "hard landing": {
+    "force_n": 54.6,
+    "peak_stress_mpa": 0.2,
+    "peak_at_mm": [
+     -50.2,
+     57.2,
+     4.1
+    ],
+    "max_deflection_mm": 0.006,
+    "factor_along_layers": 234.2,
+    "factor_across_layers": 150.1,
+    "elements": 81106
+   },
+   "servo jammed at stall": {
+    "force_n": 33.4,
+    "peak_stress_mpa": 5.6,
+    "peak_at_mm": [
+     61.5,
+     -25.7,
+     -14.6
+    ],
+    "max_deflection_mm": 0.808,
+    "factor_along_layers": 6.9,
+    "factor_across_layers": 4.4,
+    "elements": 81106
+   }
+  }
+ }
+}

@@ -86,7 +86,10 @@ function carrier() {
     ...CORNERS.map((a) => cylA('z', 1.75, z0 - 1, z0 + 5, ...at(MOTOR.bcd / 2, a, 0).slice(0, 2)))]);
   const straps = [1, -1].map((s) => boxM(Math.min(s * 17, s * 21.5), Math.max(s * 17, s * 21.5), -7, 7, -5, z0 + 0.1));
   const bosses = [1, -1].map((s) => cylA('x', 4, s * 21, s * 26.6));
-  const ears = [bar([22, 0, 44.5], [EAR_R, 0, 44.5], 2.5), bar([0, 22, 44.5], [0, EAR_R, 44.5], 2.5)];
+  // Each ear has a web under it: a plain 5 mm rod would reach yield if a jammed servo pushed at stall torque
+  // (scripts/fea/gimbal.py). The web stops short of the ball so the pushrod can swing.
+  const web = boxM(21, EAR_R - 5, -2.5, 2.5, 35, 46.5);
+  const ears = [bar([22, 0, 44.5], [EAR_R, 0, 44.5], 2.5), bar([0, 22, 44.5], [0, EAR_R, 44.5], 2.5), web, mirrorXY(web)];
   const balls = [cylA('z', 3, 42.5, 46.5, EAR_R, 0), cylA('z', 3, 42.5, 46.5, 0, EAR_R)];
   return diff(union([top, ...straps, ...bosses, ...ears, ...balls]), [cylA('z', MOTOR.d / 2 + 0.3, MOTOR.z0 - 1, z0),
     ...[1, -1].map((s) => cylA('x', 1.5, s * 19, s * 30))]);

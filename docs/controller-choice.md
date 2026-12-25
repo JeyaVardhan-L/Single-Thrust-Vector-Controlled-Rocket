@@ -9,9 +9,9 @@ All figures below come from the frozen held-out seeds (`results/test/table.md`, 
 
 | | PID | LQR | PPO |
 |---|---|---|---|
-| Landed, all 1400 held-out episodes | **1245 (88.9 %)** | 1167 (83.4 %) | 819 (58.5 %) |
+| Landed, all 1400 held-out episodes | **1245 (88.9 %)** | 1168 (83.4 %) | 819 (58.5 %) |
 | Scenarios where it has the highest success | 7 of 7 (3 shared) | 3 of 7 (shared) | none |
-| Worst scenario | push 43 % | push 25 % | push 11 % |
+| Worst scenario | push 43 % | push 25 % | push 11.5 % |
 | Steady wind at which it drops below 50 % | 8 m/s | 6 m/s | 4 m/s |
 | Python time per control step (x86 laptop) | 43.3 µs | 29.4 µs | 40.6 µs (NumPy) |
 | Stored numbers | 14 gains and limits | 48 (K is 3 x 16) | 5571 weights (22 KB as float32) |

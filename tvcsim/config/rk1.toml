@@ -9,13 +9,13 @@
 # Replace values with measured ones as the vehicle is built (docs/bench-test.md).
 
 [mass]
-value = 1.113
+value = 1.114
 unit = "kg"
 label = "from CAD"
 source = "hardware/rk1/parts.json: every part mass in the revision B CAD (catalogue, datasheet, printed volume or assumed); about half the mass is still assumed"
 
 [com_height]
-value = 0.3516
+value = 0.3515
 unit = "m"
 label = "from CAD"
 source = "Pivot height plus the centre of mass above the pivot, both from hardware/rk1/parts.json"
