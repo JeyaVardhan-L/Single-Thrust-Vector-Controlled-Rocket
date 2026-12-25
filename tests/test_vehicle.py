@@ -1,4 +1,4 @@
-"""The vehicle config is complete, labelled, and consistent with the parts list."""
+"""The vehicle config is complete, labelled, and consistent with the CAD."""
 
 from __future__ import annotations
 
@@ -16,11 +16,10 @@ def test_every_parameter_is_labelled_with_a_source():
 
 
 def test_mass_properties_in_config_match_the_parts_list_script():
-    # The config copies the script's output (rounded); a BOM change must be carried into the config.
+    # The config copies the CAD figures (rounded); a CAD change must be carried into the config.
     v = load_vehicle()
     mp = mass_properties.compute()
-    assert not mp.unplaced_items
-    assert v.mass == pytest.approx(mass_properties.bom_onboard_mass(), rel=1e-4)
+    assert v.gimbal_pivot_height == pytest.approx(mp.pivot_z, abs=1e-4)
     assert v.mass == pytest.approx(mp.mass, rel=1e-4)
     assert v.com_height == pytest.approx(mp.com_z, abs=1e-4)
     assert v.inertia_lateral == pytest.approx(mp.inertia_lateral, rel=1e-3)

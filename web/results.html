@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="../web/theme.js"></script>
 <title>Simulation results · TVC rocket</title>
-<link rel="stylesheet" href="../web/style.css?v=5">
+<link rel="stylesheet" href="../web/style.css?v=7">
 <link rel="stylesheet" href="../web/results.css?v=3">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <script src="../web/site.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="../index.html">TVC Rocket / Open build guide</a><nav></nav><a class="cta" href="../web/assembly.html?model=rocket">Start building</a></header>
+<header class="topbar"><a class="brand" href="../index.html">TVC Rocket</a><nav></nav><a class="cta" href="doc.html?p=docs/rk1/README.md">Build guide</a></header>
 <main class="page viz-root">
   <h1>Simulation<br>results</h1>
   <p class="lead">One question, answered in simulation with numbers you can rerun: <b>for this small electric TVC rocket, when does a learned controller (PPO) beat PID and LQR, and when does it not?</b></p>
@@ -20,7 +20,7 @@
 
   <section>
     <h2>Same push, three controllers</h2>
-    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The 2.0 N push was chosen first; all three lost it, so the 1.0 N row was added to show a push they can recover from. One example only. The success rates below are the evidence.</p>
+    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The ring is the 0.5 m landing limit. At 1.0 N, PID and LQR land and PPO touches down too hard; at 2.0 N all three fail. It is one example on a fixed seed: of pushes up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 44 %. The success rates below are the evidence.</p>
     <figure class="media wide">
       <video src="../media/push_side_by_side.mp4" controls muted loop playsinline preload="metadata" poster="../media/push_side_by_side_poster.png"></video>
     </figure>

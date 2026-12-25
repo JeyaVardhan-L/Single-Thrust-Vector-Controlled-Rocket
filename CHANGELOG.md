@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 - Revision B
+- RK-1 redesigned around one contra-rotating motor; two builds with ordinary motors (side rod, top lever), all three under the same design checks.
+- Removed V1 to V7, the bare gimbals and the revision A RK-1, with their pages, files and firmware.
+- Estimator applies a position fix at the time it was measured, gains swept again; 20 Hz receiver on the parts list.
+- Benchmark rerun on revision B: PID 88.9 %, LQR 83.4 %, PPO 58.5 % of 1400 held-out flights
+  (a first run, before the estimator fix, gave 76.5, 70.6 and 46.4 %).
+
 ## 0.12.1
 - V3 to V7: 6 × 4 inch props, wider motor cage and 40 A ESCs so the thrust matches the weight; thrust figures added to each build guide.
 

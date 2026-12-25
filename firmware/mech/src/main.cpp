@@ -1,6 +1,6 @@
-// V3 to V7 builds: contra-rotating pair on two ESCs, two gimbal servos (a bare gimbal uses only GPIO25), MPU-6050/9250, ESP32 DevKit, phone control over Wi-Fi.
-// The environment (v3..v7) selects the servo table. IMU: flat, face up, chip +X arrow toward the FRONT (+X of the CAD).
-// Control logic: lib/tvc_core/tvc1_mode.h. Do the bench checks in docs/<version> with the PROPELLER OFF first.
+// The side-rod and top-lever builds: contra-rotating pair on two ESCs, two gimbal servos, MPU-6050/9250, ESP32 DevKit, phone
+// control over Wi-Fi. The environment (side, top) selects the servo table. IMU: flat, face up, chip +X arrow toward the FRONT.
+// Control logic: lib/tvc_core/tvc1_mode.h. Do the bench checks in docs/<build> with the PROPELLERS OFF first.
 #include <Arduino.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -15,7 +15,7 @@
 using namespace tvc;
 
 // start with low gains
-static Tvc1Config makeConfig() { Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f; return c; }
+static Tvc1Config makeConfig() { Tvc1Config c; c.kp = 0.35f; c.kd = 0.11f; c.ki = 0.05f; c.limitDeg = 7.f; return c; }
 static Tvc1Mode flight(makeConfig());
 static WebServer server(80);
 static PhoneInput cmd;                 // last command from the phone
@@ -71,8 +71,11 @@ static void imuUpdate(float dt) {
 
 // ---------------- web ----------------
 static int iarg(const char* n, int d) { return server.hasArg(n) ? server.arg(n).toInt() : d; }
+// The password in config.h is public, so the motors stay off until it is changed.
+const bool ownPassword = strcmp(WIFI_PASS, "tvcmech123") != 0;
+
 static void handleControl() {
-  cmd.armReq = iarg("a", 0) == 1;
+  cmd.armReq = ownPassword && iarg("a", 0) == 1;
   cmd.kill = iarg("k", 0) == 1;
   cmd.throttle = constrain(iarg("t", 0), 0, 1000) / 1000.f;
   cmd.limit = constrain(iarg("l", 500), 0, 1000) / 1000.f;
@@ -106,7 +109,8 @@ void setup() {
   server.on("/generate_204", HTTP_GET, [] { server.send(204); });
   server.onNotFound([] { server.send(404, "text/plain", "not found"); });
   server.begin();
-  Serial.printf("TVC V%d: Wi-Fi '%s', http://%s/  imu=%d\n", MECH, WIFI_SSID, WiFi.softAPIP().toString().c_str(), imuOk);
+  if (!ownPassword) Serial.println("Arming is off: WIFI_PASS is still the published one. Change it in include/config.h.");
+  Serial.printf("TVC build %d: Wi-Fi '%s', http://%s/  imu=%d\n", MECH, WIFI_SSID, WiFi.softAPIP().toString().c_str(), imuOk);
   nextUs = micros();
 }
 

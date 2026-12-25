@@ -14,6 +14,7 @@
 <body>
 <main>
 <header class="chapter-head measure"><span class="num">Chapter 07</span><h2>Training a neural network pilot</h2><p class="lede">Phase 3 trained a small network with reinforcement learning (PPO). It learned exactly what was written, which was not always what was meant.</p></header>
+<div class="prose measure"><p><em>This chapter records revision A, the vehicle at the time. The figures for the current one are in chapter 15.</em></p></div>
 <div class="prose measure">
 <p>The network gets 18 numbers from the same estimator the others use, and returns two gimbal angles and a thrust, under the same limits, at the same 100 Hz. A test proves that a training rollout and a benchmark flight are identical.</p>
 <p>It is rewarded for staying close to the target and upright, plus a bonus for a good landing.</p>
@@ -34,7 +35,7 @@
 </div><div class="prose measure">
 <p>Training on disturbances added 3.6 points on average. Treat that with care: those runs also had 4 million more steps, and the spread between seeds is as large as the gain.</p>
 <p>The policy taken forward, <code>PPO-dr-s1</code> (457 of 700), was chosen by a rule written in <code>tvcsim/rl/select.py</code>: most practice successes. Held-out seeds were not touched.</p></div>
-<figure class="fig shot wide"><img src="../results/ppo/failure_mass_error_9.png" alt="PID and PPO flying the same mass-error case" loading="lazy"><figcaption><b>A FAILURE</b>Same flight, two pilots. PPO drifts and holds the offset; PID removes it.</figcaption></figure>
+<figure class="fig shot wide"><img src="assets/img/reva-ppo-mass-error.png" alt="PID and PPO flying the same mass-error case" loading="lazy"><figcaption><b>A FAILURE</b>Same flight, two pilots. PPO drifts and holds the offset; PID removes it.</figcaption></figure>
 <div class="prose measure">
 <h3>Do it yourself</h3>
 <ol class="steps">

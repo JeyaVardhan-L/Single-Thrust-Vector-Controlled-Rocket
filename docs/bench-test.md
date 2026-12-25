@@ -5,12 +5,12 @@ It goes in three stages, and each stage gives more of the system power:
 
 | Stage | What is live | What is physically disconnected |
 |---|---|---|
-| 1. Electronics only | Teensy, IMU, receiver | Servo power, both motors, the 6S pack |
-| 2. Servos only | Teensy, IMU, receiver, servos | Both motors, the 6S pack |
+| 1. Electronics only | Teensy, IMU, receiver | Servo power, both motors, the 3S pack |
+| 2. Servos only | Teensy, IMU, receiver, servos | Both motors, the 3S pack |
 | 3. Restrained, low thrust | Everything, with thrust capped below the vehicle's weight | Nothing; the vehicle is strapped to the stand |
 
 Do not start a stage until the one before it has passed. Repeat a stage after any change to the wiring, the C code or the gains.
-This plan sits beside the existing gate documents and does not replace them: [safety](safety.md), [Gate A](phase2-rocket/05-gimbal-design.md#4-calibration-procedure-gate-a) and [the test stand](phase2-rocket/07-test-stand-procedure.md).
+This plan sits beside [safety](safety.md), the gimbal calibration below and [the test stand](test-stand.md).
 Where they ask for more, follow them.
 
 ## Before stage 1: on the computer
@@ -19,7 +19,7 @@ Where they ask for more, follow them.
 2. Build the bench program **without uploading**: `pip install platformio`, then `cd firmware/rk1-c && pio run`.
    It built without errors on 2026-12-24 (about 52 kB of code), and has never run on a board.
    If `pio run` fails, fix it and rerun the tests before going on.
-3. Read `TVC_THRUST_LIMIT_N` in `firmware/rk1-c/src/main.cpp`. It must be **5.0 N**, below the hover thrust of 10.4 N (`docs/controller-choice.md`).
+3. Read `TVC_THRUST_LIMIT_N` in `firmware/rk1-c/src/main.cpp`. It must be **5.0 N**, below the hover thrust of 10.9 N.
 4. Write the git commit, `TVC_THRUST_LIMIT_N` and the date in the test log.
 
 **Known gaps. Read these before you power anything:**
@@ -27,7 +27,7 @@ Where they ask for more, follow them.
 - **The hardware watchdog has never run on a board.** The program resets the chip if the control loop stops for 100 ms
   (`firmware/lib/tvc_hal/watchdog.h`). That a reset stops the motors depends on the ESCs cutting out when their pulses stop.
   Step 1.12 checks the reset; step 3.1a checks the ESCs. Until both pass, the radio arm switch and the arming loop are the only protection.
-- **Thrust curve is assumed.** It uses `T = 13 N × throttle²` per motor (`tvc_board_default_config`). Replace it with Gate B data before stage 3.
+- **Thrust curve is assumed.** It uses `T = 9.6 N × throttle²` per motor (`tvc_board_default_config`). Replace it with Gate B data before stage 3.
 - **Stick axis directions are not verified.** The two tilt sticks have not been checked against the gimbal axes. Check them in stage 2.
 - **Gimbal sign.** A positive command in this program gives a *negative* torque (docs/conventions.md), the opposite of `firmware/rocket`.
   Set `tvc_servo_map.sign` from the physical test in steps 2.1 and 2.2. Never copy `GimbalMap.sign` from the other program.
@@ -40,7 +40,7 @@ Where they ask for more, follow them.
 **Set-up.**
 - Props off.
 - Motor phase leads unplugged from both ESCs.
-- 6S pack not connected, and the arming loop out.
+- 3S pack not connected, and the arming loop out.
 - Servo BEC unplugged.
 - Power the Teensy from USB.
 - Put a logic analyser or oscilloscope on the two ESC pins (2 and 5) and the two servo pins (3 and 4).
@@ -65,8 +65,8 @@ Where they ask for more, follow them.
 
 **Set-up.**
 - As stage 1, with the servo BEC connected through its fuse.
-- Motor leads still unplugged, 6S pack still not connected.
-- Do the full [Gate A calibration](phase2-rocket/05-gimbal-design.md#4-calibration-procedure-gate-a) first, using `tvc_servo_map` in `tvc_board_default_config`: `center_us`, `trim_deg`, `sign` and `axis`.
+- Motor leads still unplugged, 3S pack still not connected.
+- Do the full [gimbal calibration](#gimbal-calibration-gate-a) first, using `tvc_servo_map` in `tvc_board_default_config`: `center_us`, `trim_deg`, `sign` and `axis`.
 - Wear eye protection. Keep fingers out of the gimbal: the servos can trap them.
 
 | # | Step | Pass |
@@ -80,7 +80,7 @@ Where they ask for more, follow them.
 
 ## Stage 3: restrained, low thrust
 
-**Set-up.** This is the Gate B stand: anchored plate, two independent straps rated at least 80 N, polycarbonate shield, 3 m clear zone, with the roles and checklist of [the test stand procedure](phase2-rocket/07-test-stand-procedure.md).
+**Set-up.** This is the Gate B stand: anchored plate, two independent straps rated at least 60 N, polycarbonate shield, 3 m clear zone, with the roles and checklist of [the test stand procedure](test-stand.md).
 The vehicle is strapped down, so it cannot leave the plate even at full thrust.
 `TVC_THRUST_LIMIT_N` stays at 5 N, under half the vehicle's weight, so the straps are never what holds it down.
 A tethered free-attitude test (Gate D tilting rig) comes after this plan, not in it.
@@ -91,7 +91,7 @@ A tethered free-attitude test (Gate D tilting rig) comes after this plan, not in
 - **Distance.** Everyone not running the test is at least 5 m away, behind the shield. No one stands in the plane of the props.
 - **Kill switch.** The operator holds the radio and keeps a thumb on the arm switch for the whole run. The arming loop is the second, physical kill: inserted last, pulled first.
 - **Batteries.**
-  - 6S pack inspected and at least 24.0 V before the run.
+  - 3S pack inspected and at least 12.0 V before the run.
   - Stop at 3.5 V per cell under load.
   - First power-up of any new wiring goes through a current-limited supply or a smoke stopper.
   - The charging bag, the extinguisher and a bucket of sand are within reach.
@@ -128,3 +128,16 @@ Afterwards, find the cause before the next run, write it in the test log, and re
 
 Each stage produces measured numbers: loop timing, servo lag and gain, and the thrust curve.
 They go into `tvcsim/config/rk1.toml` with the label `measured`. Rerun the benchmark and stress test with them before raising the thrust cap or moving to the tilting rig (Gate D).
+
+## Gimbal calibration (Gate A)
+
+Propellers off, motor leads unplugged from the ESCs, servo regulator fused.
+
+1. **Centre.** Command 0°. Set the motor vertical with a square or a phone angle app; note the centre and trim of each axis.
+2. **Direction.** Command +3° on each axis and record which way the lower end of the motor moves. Set the servo signs to match [conventions](conventions.md).
+3. **Gain.** Command −6, −3, 0, +3, +6° and fit measured against commanded. Expect a slope of 1.0 ± 0.05.
+4. **Play.** Rock between +1° and −1° and measure the dead band at the motor. It must be under 0.3°.
+5. **Step response.** 3° step, ten repeats, video or IMU log. 90 % of the step within 60 ms.
+6. **Sweep.** Circle at ±5° for 60 s. Servos under 50 °C, nothing loosens.
+7. **Brown-out.** Hold one axis by hand for 2 s; the flight computer must not reset.
+8. **Mass and balance.** Weigh the vehicle and find its centre of mass; put both into `tvcsim/config/rk1.toml`.

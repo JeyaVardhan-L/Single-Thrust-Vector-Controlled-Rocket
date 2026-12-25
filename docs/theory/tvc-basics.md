@@ -34,7 +34,7 @@ With the nozzle below the CG, a tilt `θ` is not corrected by anything: gravity 
 
 ## Two axes
 
-A vertical rocket needs two lateral control channels (pitch and yaw) plus, optionally, roll. RK-1 has two gimbal axes and **no roll control**: roll is uncontrolled and mostly irrelevant for a symmetric rocket but visible in the logs.
+A vertical rocket needs two lateral control channels (pitch and yaw) plus, optionally, roll. RK-1 has two gimbal axes, and controls roll by driving its two contra-rotating propellers at slightly different speeds.
 
 ## Typical numbers for small hobby TVC
 

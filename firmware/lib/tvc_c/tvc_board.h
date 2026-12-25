@@ -6,8 +6,8 @@
  * is the cyclic permutation sim = (frd_y, frd_z, frd_x), which keeps the frame right-handed.
  *
  * Every number in tvc_board_default_config is a starting value to replace at the bench:
- * servo centre, direction and scale in the Gate A sign test (docs/phase2-rocket/05-gimbal-design.md),
- * and the thrust curve on the thrust stand (Gate B, docs/phase2-rocket/07-test-stand-procedure.md).
+ * servo centre, direction and scale in the Gate A sign test (docs/bench-test.md),
+ * and the thrust curve on the thrust stand (Gate B, docs/test-stand.md).
  */
 #ifndef TVC_BOARD_H
 #define TVC_BOARD_H

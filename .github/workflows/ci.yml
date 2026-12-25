@@ -14,18 +14,14 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: JS tests (simulation, printable parts)
+      - name: JS tests (PID lab, design checks of every build)
         run: node --test
-      - name: STL files match the parametric source
+      - name: Print files match the CAD
         run: npm run cad:check
       - name: Phone app is embedded in the firmware
         run: node scripts/gen-webui.mjs --check
       - name: Firmware core host tests (g++)
         run: node scripts/test-firmware.mjs
-      - name: Parts lists are up to date
-        run: |
-          node scripts/gen-bom.mjs
-          git diff --exit-code hardware/bom docs/phase2-rocket/02-parts-list.md
       - name: UI audit (console errors, requests, text contrast)
         run: |
           npm run audit

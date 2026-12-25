@@ -7,6 +7,8 @@ horizontal, 0.3 m above the CoM, at 1.5 s. Top row 1.0 N, bottom row 2.0 N. The 
 middle of the benchmark's 0.5 to 3 N range) was fixed first; all three controllers lost it, so the
 1.0 N row was added afterwards to show a push they can recover from. It is one example; the success
 rates in results/test are the evidence, not this video. Real time, fixed camera, 25 frames per second.
+The ring on the ground is the 0.5 m landing limit. The struts joining the legs to the body are drawn for the
+picture only; the physics model is one rigid body.
 Requires ffmpeg on the PATH for the MP4.
 """
 
@@ -26,15 +28,22 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from tvcsim.episode import Flight  # noqa: E402
+from tvcsim.episode import HOLD_END, MAX_LANDING_ERROR, Flight  # noqa: E402
 from tvcsim.evaluate import REPO, make_controller  # noqa: E402
+from tvcsim.model import LEG_HINGE, PLATES, STACK  # noqa: E402
 from tvcsim.scenarios import sample  # noqa: E402
 from tvcsim.vehicle import load_vehicle  # noqa: E402
 
 FPS = 25
 SEED = 100_000
+PUSH_T = 1.5  # s, when the scenario pushes
+OUT_OF_VIEW = 1.4  # m sideways from the spot at which the vehicle leaves the picture
+RIGHT = 1  # world +x points right on screen with the camera at azimuth 90
 PUSHES_N = (1.0, 2.0)
-W, H = 360, 480
+W, H = 480, 440
+HEADER = 64  # px above the panels, naming the three controllers
+ABOUT = {"PID": "hand-designed loops", "LQR": "optimal linear gains", "PPO": "trained neural network"}
+GREEN, RED, AMBER, INK = (22, 128, 61), (196, 40, 40), (176, 98, 0), (20, 24, 32)
 
 
 def push_case(v, push_n: float):
@@ -63,6 +72,55 @@ def fly(name: str, v, push_n: float) -> tuple[list[np.ndarray], list[float], str
     return qpos, tilt, outcome
 
 
+def _landing_ring(scene) -> None:
+    """Draw the landing limit (MAX_LANDING_ERROR) as a ring of short bars on the ground."""
+    n = 48
+    for k in range(n):
+        a, b = (2 * math.pi * (k + f) / n for f in (0.0, 0.7))
+        ends = [np.array([MAX_LANDING_ERROR * math.cos(t), MAX_LANDING_ERROR * math.sin(t), 0.004]) for t in (a, b)]
+        geom = scene.geoms[scene.ngeom]
+        mujoco.mjv_initGeom(
+            geom, mujoco.mjtGeom.mjGEOM_CAPSULE, np.zeros(3), np.zeros(3), np.eye(3).ravel(), [0.1, 0.55, 0.25, 1.0]
+        )
+        mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.012, ends[0], ends[1])
+        scene.ngeom += 1
+
+
+def _leg_struts(scene, data, zc: float) -> None:
+    """Join each leg's knee to the airframe. Picture only: the physics model is one rigid body without these."""
+    rot = data.qpos[3:7]
+    mat = np.zeros(9)
+    mujoco.mju_quat2Mat(mat, rot)
+    mat = mat.reshape(3, 3)
+    radius, height = LEG_HINGE
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        knee = np.array([radius * math.cos(a), radius * math.sin(a), height - zc])
+        for z in (STACK[0], PLATES[1]):
+            ends = [data.qpos[:3] + mat @ p for p in (knee, np.array([0.0, 0.0, z - zc]))]
+            geom = scene.geoms[scene.ngeom]
+            mujoco.mjv_initGeom(
+                geom,
+                mujoco.mjtGeom.mjGEOM_CAPSULE,
+                np.zeros(3),
+                np.zeros(3),
+                np.eye(3).ravel(),
+                [0.15, 0.15, 0.15, 1.0],
+            )
+            mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.004, *ends)
+            scene.ngeom += 1
+
+
+def _status(t: float, over: bool, outcome: str) -> tuple[str, tuple[int, int, int]]:
+    if over:
+        return ("LANDED", GREEN) if outcome == "landed" else (f"FAILED: {outcome}", RED)
+    if t < PUSH_T:
+        return "hovering", INK
+    if t < PUSH_T + 0.4:
+        return "PUSHED", AMBER
+    return ("recovering", INK) if t < HOLD_END else ("landing", INK)
+
+
 def _font(size: int):
     for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/TTF/DejaVuSansMono.ttf"):
         if Path(p).exists():
@@ -80,29 +138,37 @@ def render(names: list[str], out: Path) -> list[dict]:
     renderer = mujoco.Renderer(sim.model, H, W)
     cam = mujoco.MjvCamera()
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-    cam.distance, cam.elevation, cam.azimuth = 2.8, -6.0, 90.0
-    cam.lookat[:] = [0.0, 0.0, 0.65]
-    big, small = _font(22), _font(14)
+    cam.distance, cam.elevation, cam.azimuth = 3.1, -12.0, 90.0
+    cam.lookat[:] = [0.0, 0.0, 0.55]
+    big, mid, small = _font(26), _font(18), _font(15)
     frames = []
     for i in range(n_frames):
-        row = Image.new("RGB", (W * len(names), H * len(PUSHES_N)), "white")
+        row = Image.new("RGB", (W * len(names), HEADER + H * len(PUSHES_N)), "white")
+        head = ImageDraw.Draw(row)
+        for j, n in enumerate(names):
+            head.text((j * W + 16, 8), n, fill=INK, font=big)
+            head.text((j * W + 16, 40), ABOUT.get(n, ""), fill=(90, 96, 110), font=small)
         for (r, push_n), (j, n) in ((rp, jn) for rp in enumerate(PUSHES_N) for jn in enumerate(names)):
             qpos, tilt, outcome = flights[push_n, n]
             k = min(i, len(qpos) - 1)
             sim.data.qpos[:] = qpos[k]
             mujoco.mj_forward(sim.model, sim.data)
             renderer.update_scene(sim.data, cam)
+            _landing_ring(renderer.scene)
+            _leg_struts(renderer.scene, sim.data, v.com_height)
             img = Image.fromarray(renderer.render())
             d = ImageDraw.Draw(img)
-            d.text((12, 10), n, fill=(0, 0, 0), font=big)
-            d.text(
-                (12, 40), f"t {min(i, len(qpos) - 1) / FPS:4.1f} s  tilt {tilt[k]:5.1f} deg", fill=(0, 0, 0), font=small
-            )
-            pushing = 1.5 <= i / FPS < 1.9
-            d.text((12, 60), f"push {push_n:.1f} N at 1.5 s", fill=(200, 0, 0) if pushing else (90, 90, 90), font=small)
-            if i >= len(qpos) - 1:
-                d.text((12, H - 30), outcome, fill=(0, 110, 0) if outcome == "landed" else (200, 0, 0), font=big)
-            row.paste(img, (j * W, r * H))
+            d.text((16, 12), f"push {push_n:.1f} N", fill=INK, font=mid)
+            x, y = sim.data.qpos[0], sim.data.qpos[1]
+            d.text((16, 38), f"tilt {tilt[k]:2.0f} deg   {math.hypot(x, y):.1f} m from the spot", fill=INK, font=small)
+            if abs(x) > OUT_OF_VIEW:
+                side = "right" if x * RIGHT > 0 else "left"
+                d.text((16, H // 2), f"out of view to the {side}", fill=RED, font=mid)
+            word, colour = _status(i / FPS, i >= len(qpos) - 1, outcome)
+            d.text((16, H - 34), word, fill=colour, font=mid)
+            d.line([(0, 0), (W, 0)], fill=(120, 128, 140), width=2)
+            d.line([(0, 0), (0, H)], fill=(120, 128, 140), width=2)
+            row.paste(img, (j * W, HEADER + r * H))
         frames.append(row)
     renderer.close()
 
@@ -118,7 +184,7 @@ def render(names: list[str], out: Path) -> list[dict]:
             "-pix_fmt",
             "rgb24",
             "-s",
-            f"{W * len(names)}x{H * len(PUSHES_N)}",
+            f"{W * len(names)}x{HEADER + H * len(PUSHES_N)}",
             "-r",
             str(FPS),
             "-i",
@@ -141,7 +207,7 @@ def render(names: list[str], out: Path) -> list[dict]:
     # Poster: the frame at the push (or the first frame), shown before the video plays.
     frames[min(len(frames) - 1, int(1.6 * FPS))].save(out.with_name(out.stem + "_poster.png"))
     gif = out.with_suffix(".gif")
-    small_frames = [f.resize((f.width // 2, f.height // 2)).quantize(colors=48) for f in frames[::2]]
+    small_frames = [f.resize((f.width * 2 // 3, f.height * 2 // 3)).quantize(colors=128) for f in frames[::2]]
     small_frames[0].save(gif, save_all=True, append_images=small_frames[1:], duration=80, loop=0, optimize=True)
     return [
         {

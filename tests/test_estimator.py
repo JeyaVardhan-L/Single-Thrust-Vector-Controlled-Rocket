@@ -28,7 +28,7 @@ def _hover(bias, seconds=10.0, tilt=(0.0, 0.0), seed=0):
             s = imu.sample(sim.angvel_body, sim.rotation, sim.data.qacc[:3].copy())
             est.update_imu(s.gyro, s.accel)
             errs.append(np.linalg.norm(tilt_angles(est.q) - tilt_angles(sim.quat)))
-        if k % 20 == 0:
+        if k % round(1000 / cfg.pos_rate) == 0:
             est.update_position(fix.sample(sim.pos))
         sim.step((0, 0), V.hover_thrust)
     return sim, est, np.array(errs)
@@ -54,7 +54,7 @@ def test_tilted_hover_is_tracked():
 
 
 def test_position_and_velocity_track_the_fix():
-    # With 2 cm fixes at 50 Hz the filter is good to about 1 cm in position and 4 cm/s in velocity
+    # With 2 cm fixes at 20 Hz, 100 ms old, the filter is good to about 1 cm in position and 4 cm/s in velocity
     # (one standard deviation per axis). Over five seeds the RMS must stay below 2 cm and 6 cm/s.
     dp, dv = [], []
     for seed in range(5):

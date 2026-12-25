@@ -39,11 +39,14 @@
   // One navigation for every page.
   function siteNav(bar) {
     var inWeb = /\/web\//.test(location.pathname), web = inWeb ? '' : 'web/', home = inWeb ? '../index.html' : 'index.html';
-    var links = [['Home', home], ['RK-1', web + 'rocket.html'], ['Build', web + 'assembly.html?model=rocket'], ['Versions', web + 'versions.html'], ['Gimbal lab', web + 'gimbals.html'], ['Theory', web + 'theory.html'], ['Results', web + 'results.html'], ['Docs', web + 'doc.html?p=docs/README.md']];
-    var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html', m = /[?&]m=g/.test(location.search);
-    var section = /^v\d\.html$/.test(here) || (here === 'model.html' && !m) ? 'Versions' : here === 'model.html' ? 'Gimbal lab' : here === 'wiring.html' ? 'Build' : null;
+    var links = [['Home', home], ['RK-1', web + 'model.html?m=rk1'], ['Other builds', web + 'model.html?m=side'], ['Theory', web + 'theory.html'], ['Results', web + 'results.html'], ['Docs', web + 'doc.html?p=docs/README.md']];
+    var nav = bar.querySelector('nav'), here = location.pathname.split('/').pop() || 'index.html';
+    var section = here === 'model.html' ? (/[?&]m=(side|top)/.test(location.search) ? 'Other builds' : 'RK-1') : null;
     if (nav) nav.innerHTML = links.map(function (l) { var on = section ? l[0] === section : l[1].split('/').pop().split('?')[0] === here; return '<a href="' + l[1] + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' + l[0] + '</a>'; }).join('');
   }
+
+  // an embedded viewer follows the theme of the page around it
+  window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue) api.set(e.newValue); });
 
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.querySelector('.topbar');

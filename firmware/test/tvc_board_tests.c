@@ -54,14 +54,14 @@ static void test_gimbal_pulses(void) {
   tvc_gimbal_to_us(&b, centre, us);
   CHECK(us[0] == 1500.f && us[1] == 1500.f, "centred gimbal is 1500 us");
   tvc_gimbal_to_us(&b, one_deg, us);
-  CHECK(fabsf(us[0] - 1520.f) < 0.01f && fabsf(us[1] - 1480.f) < 0.01f, "1 deg of gimbal is 20 us (2:1 gear)");
+  CHECK(fabsf(us[0] - 1523.f) < 0.01f && fabsf(us[1] - 1477.f) < 0.01f, "1 deg of gimbal is 23 us (2.3:1 linkage)");
   tvc_gimbal_to_us(&b, far, us);
-  CHECK(fabsf(us[0] - (1500.f + 20.f * 6.497f)) < 0.2f, "commands beyond the gimbal limit are clamped to it");
+  CHECK(fabsf(us[0] - (1500.f + 23.f * 6.497f)) < 0.2f, "commands beyond the gimbal limit are clamped to it");
   b.servo[0].sign = -1.f;
   b.servo[0].axis = 1;
   b.servo[1].axis = 0;
   tvc_gimbal_to_us(&b, one_deg, us);
-  CHECK(fabsf(us[0] - 1520.f) < 0.01f && fabsf(us[1] - 1520.f) < 0.01f, "axis swap and mirrored servo");
+  CHECK(fabsf(us[0] - 1523.f) < 0.01f && fabsf(us[1] - 1523.f) < 0.01f, "axis swap and mirrored servo");
 }
 
 static void test_motor_pulses(void) {

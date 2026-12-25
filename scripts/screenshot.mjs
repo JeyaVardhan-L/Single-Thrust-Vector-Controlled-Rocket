@@ -1,4 +1,4 @@
-// Renders the three.js models headlessly and writes PNGs into assets/screenshots/.
+// Renders the 3D models and the home page headlessly and writes PNGs into assets/screenshots/.
 // Needs Chrome/Chromium/Edge: set CHROME_PATH if it is not found automatically.
 // Usage: npm run screenshots
 import fs from 'node:fs';
@@ -23,16 +23,11 @@ const executablePath = candidates.find((p) => fs.existsSync(p));
 if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
 
 const shots = [
-  { file: 'rocket-hero.png',        url: 'web/rocket.html?shot&pose&spin',             w: 1400, h: 1100, cam: '660,440,760,0,265,0' },
-  { file: 'rocket-exploded.png',    url: 'web/rocket.html?shot&explode=0.8',        w: 1400, h: 1100, cam: '880,380,1000,0,230,0' },
-  { file: 'rocket-gimbal.png',      url: 'web/rocket.html?shot&pose&select=tvc',    w: 1400, h: 1100, cam: '260,260,300,0,150,0' },
-  { file: 'ui-rocket.png',          url: 'web/rocket.html?pose&select=tvc',         w: 1600, h: 900 },
-  { file: 'ui-assembly.png',        url: 'web/assembly.html?model=rocket&step=4',   w: 1600, h: 900 },
-  { file: 'ui-wiring.png',          url: 'web/wiring.html?model=rocket',            w: 1400, h: 1000 },
-  { file: 'ui-index.png',           url: 'index.html',                              w: 1400, h: 1000, full: true },
-  { file: 'ui-dark-index.png',      url: 'index.html',                              w: 1400, h: 1000, theme: 'dark' },
-  { file: 'ui-dark-rocket.png',     url: 'web/rocket.html?pose&select=tvc',         w: 1600, h: 900, theme: 'dark' },
-  { file: 'ui-theory.png', url: 'web/theory.html', w: 1400, h: 1000 },
+  { file: 'rk1.png',          url: 'web/model.html?m=rk1&shot',               w: 1200, h: 1300 },
+  { file: 'rk1-exploded.png', url: 'web/model.html?m=rk1&shot&explode=0.8',   w: 1200, h: 1300 },
+  { file: 'rk1-gimbal.png',   url: 'web/model.html?m=rk1&shot&cam=260,330,300,0,268,0', w: 1400, h: 1100 },
+  { file: 'side.png',         url: 'web/model.html?m=side&shot',              w: 1200, h: 1300 },
+  { file: 'top.png',          url: 'web/model.html?m=top&shot',               w: 1200, h: 1300 },
 ];
 
 const only = process.argv.slice(2);

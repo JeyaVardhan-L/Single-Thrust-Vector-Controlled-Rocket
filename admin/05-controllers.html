@@ -16,7 +16,7 @@
 <header class="chapter-head measure"><span class="num">Chapter 05</span><h2>Sensors, PID and LQR</h2><p class="lede">A flight computer never knows the truth, only what its sensors say. Phase 2 built that, then two classical controllers.</p></header>
 <div class="prose measure">
 <h3>Knowing where up is</h3>
-<p>The simulator adds the noise, bias and delay of the real IMU chip (ICM-42688-P) and a position fix of 2 cm at 50 Hz. Controllers see only estimates.</p>
+<p>The simulator adds the noise, bias and delay of the real IMU chip (ICM-42688-P) and a position fix of 2 cm at 20 Hz that is 100 ms old. Controllers see only estimates.</p>
 <p>The first attempt used the firmware's Mahony filter, which leans on the accelerometer to find up. In flight the accelerometer measures thrust, which points along the rocket however it is tilted, so the filter said "upright" while leaning. Tilt error was 1 to 3° and the position loop oscillated. It was replaced with a small Kalman filter per axis that learns the acceleration error and feeds it back into the tilt estimate. Tilt error then settled below 0.2°.</p>
 <p class="note">The position fix is an open problem: the GPS on the parts list is only accurate to metres. Real free flight needs RTK GPS, optical flow with a rangefinder, or motion capture.</p>
 <h3>PID: one simple loop around each link</h3></div>

@@ -5,28 +5,29 @@
 #include "tvc_ctrl.h"
 
 static const tvc_config TVC_DEFAULT_CONFIG = {
-    1.0614999532699585f, /* mass */
-    0.020819999277591705f, /* inertia_lateral */
-    0.08780000358819962f, /* lever_arm */
-    26.0f, /* thrust_max */
+    1.1130000352859497f, /* mass */
+    0.018610000610351562f, /* inertia_lateral */
+    0.07760000228881836f, /* lever_arm */
+    19.200000762939453f, /* thrust_max */
     0.05000000074505806f, /* thrust_time_constant */
     0.11339999735355377f, /* gimbal_limit */
     0.0020000000949949026f, /* imu_dt */
     0.009999999776482582f, /* control_dt */
     0.019999999552965164f, /* pos_noise_std */
     0.015428869053721428f, /* accel_noise_std */
-    1.0f, /* k_tilt */
+    0.699999988079071f, /* k_tilt */
     0.30000001192092896f, /* ki_bias */
     0.20000000298023224f, /* bias_walk */
-    2.3519999980926514f, /* pos_kp */
-    0.5600000023841858f, /* pos_ki */
-    2.5199999809265137f, /* pos_kd */
+    0.10000000149011612f, /* fix_delay */
+    1.6799999475479126f, /* pos_kp */
+    0.20000000298023224f, /* pos_ki */
+    1.7999999523162842f, /* pos_kd */
     4.0f, /* alt_kp */
     1.0f, /* alt_ki */
-    3.0f, /* alt_kd */
+    4.199999809265137f, /* alt_kd */
     4.0f, /* att_kp */
-    48.0f, /* rate_kp */
-    4.0f, /* rate_ki */
+    33.599998474121094f, /* rate_kp */
+    8.0f, /* rate_ki */
     0.2617993950843811f, /* max_tilt */
     2.0f, /* max_rate */
     1.0f, /* pos_i_max */

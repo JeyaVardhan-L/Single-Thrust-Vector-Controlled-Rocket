@@ -38,7 +38,7 @@ This project involves **spinning propellers, lithium batteries and control softw
 - Store at about 3.8 V per cell, in a fire-resistant bag, away from combustibles.
 - Fly with a minimum cell voltage (3.5 V under load per cell as a starting point; set the radio's voltage alarm and feed the ESC or INA226 reading into a low-battery alarm).
 - First power-up of any new wiring on a **current-limited supply** or smoke stopper.
-- A **remove-before-flight (RBF) pin or arming loop** keeps the vehicle electrically dead while you work on it. The 6S pack of the rocket can deliver hundreds of amps: the arming loop is the last thing inserted.
+- A **remove-before-flight (RBF) pin or arming loop** keeps the vehicle electrically dead while you work on it. The flight pack can deliver hundreds of amps: the arming loop is the last thing inserted.
 - Keep a bucket of sand and a suitable extinguisher at the charging and test locations.
 
 ## 5. The electric rocket

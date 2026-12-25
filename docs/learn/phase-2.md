@@ -1,5 +1,7 @@
 # Phase 2: classical control and a fair test
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student new to control theory. Phase 1 built a simulator you can trust; this phase
 builds two classical controllers for it, PID and LQR, and a test that can tell them apart honestly.
 
@@ -9,7 +11,7 @@ A real flight computer knows only what its sensors say. So the controllers here 
 
 - The **IMU** (`tvcsim/sensors.py`) gives body rates from the gyro and specific force from the accelerometer, with
   the ICM-42688-P datasheet noise, a constant gyro bias, and a 2 ms delay.
-- A **position fix** (RTK GNSS or motion capture class: 2 cm noise, 50 Hz, 20 ms delay) gives position. The u-blox
+- A **position fix** (RTK GNSS or motion capture class: 2 cm noise; 50 Hz and 20 ms delay on revision A, 20 Hz and 100 ms on revision B) gives position. The u-blox
   GPS in RK-1's parts list is metre-level and could not hold a hover to decimetres; this is an assumption to revisit.
 
 ### Why the firmware's attitude filter was not enough

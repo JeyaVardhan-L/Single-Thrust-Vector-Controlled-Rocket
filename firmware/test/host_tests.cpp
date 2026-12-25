@@ -85,9 +85,9 @@ static void test_nose_tilt() {
 static void test_mixers() {
   std::printf("mixers: gimbal map\n");
   tvc::GimbalMap g;
-  NEAR(g.toServoDeg(5.f), 10.f, 1e-6f, "5 deg gimbal -> 10 deg servo (2:1)");
-  NEAR(g.toUs(5.f), 1600.f, 1e-3f, "5 deg gimbal -> 1600 us");
-  NEAR(g.toServoDeg(20.f), 13.f, 1e-6f, "software limit 6.5 deg -> 13 deg servo");
+  NEAR(g.toServoDeg(5.f), 11.5f, 1e-5f, "5 deg gimbal -> 11.5 deg servo (2.3:1)");
+  NEAR(g.toUs(5.f), 1615.f, 1e-3f, "5 deg gimbal -> 1615 us");
+  NEAR(g.toServoDeg(20.f), 14.95f, 1e-5f, "software limit 6.5 deg -> 14.95 deg servo");
 }
 
 static void test_coax_mixer() {

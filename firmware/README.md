@@ -6,8 +6,7 @@ lib/tvc_hal/      Teensy drivers: icm42688.h
 lib/tvc_c/        plain C99 port of the simulator's estimator + cascaded PID (docs/controller-choice.md)
 rocket/           PlatformIO project, RK-1 (Teensy 4.1)
 rk1-c/            RK-1 bench program on lib/tvc_c (not yet built for the board; docs/bench-test.md)
-v1/  v2/          PlatformIO projects for those builds (ESP32)
-mech/             V3 to V7 mechanisms, one environment each (ESP32)
+mech/             the side-rod and top-lever builds, one environment each (ESP32)
 rocket-app/       the phone page the ESP32 builds serve
 test/             host-side tests for tvc_core (g++) and tvc_c (cc, run by `uv run pytest`)
 ```
@@ -22,8 +21,8 @@ npm run test:firmware      # compiles test/host_tests.cpp with g++/clang++ and r
 
 ```bash
 pip install platformio
-cd firmware/rocket         # or v1, v2, mech
-pio run                    # build (in mech: pio run -e v3)
+cd firmware/rocket         # or mech
+pio run                    # build (in mech: pio run -e side)
 pio run -t upload          # flash the board
 pio device monitor         # 115200 baud
 ```

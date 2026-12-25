@@ -11,7 +11,7 @@
  * Frames and units are the simulator's (docs/conventions.md): SI units, world z up, body z along
  * the nose. The board glue converts the IMU's own axes into this frame before calling in.
  *
- * Rates: tvc_imu at the IMU rate (500 Hz), tvc_fix whenever a position fix arrives (50 Hz),
+ * Rates: tvc_imu at the IMU rate (500 Hz), tvc_fix whenever a position fix arrives (20 Hz),
  * tvc_control at the control rate (100 Hz), after the IMU and fix updates due at that instant.
  */
 #ifndef TVC_CTRL_H
@@ -29,13 +29,16 @@ typedef struct {
   /* rates */
   float imu_dt, control_dt;
   /* estimator */
-  float pos_noise_std, accel_noise_std, k_tilt, ki_bias, bias_walk;
+  float pos_noise_std, accel_noise_std, k_tilt, ki_bias, bias_walk, fix_delay;
   /* PID gains and limits */
   float pos_kp, pos_ki, pos_kd, alt_kp, alt_ki, alt_kd, att_kp, rate_kp, rate_ki;
   float max_tilt, max_rate, pos_i_max, alt_i_max, rate_i_max;
   /* shared roll damper, N of differential thrust per rad/s of roll rate */
   float roll_damping;
 } tvc_config;
+
+/* States kept for delayed position fixes, one every 10 ms: enough for 150 ms of delay. */
+#define TVC_HISTORY 16
 
 typedef struct {
   float q[4];          /* body-to-world quaternion (w, x, y, z) */
@@ -44,6 +47,8 @@ typedef struct {
   float x[3][3];       /* per world axis: position, velocity, acceleration bias */
   float p[3][3][3];    /* per world axis: covariance */
   float r_pos, q_acc, q_bias;
+  float hist[TVC_HISTORY][3][2]; /* ring of past position and velocity */
+  int head, lag, every, samples;
 } tvc_est;
 
 typedef struct {

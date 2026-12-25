@@ -1,0 +1,1215 @@
+{
+ "generated_by": "scripts/gen-builds.mjs",
+ "units": "mm, g",
+ "id": "rk1",
+ "name": "RK-1",
+ "tagline": "Contra-rotating thrust-vector hopper",
+ "text": "One concentric-shaft motor with two contra-rotating propellers in a two-axis gimbal, pushrod driven, under a carbon stack with the battery, flight computer and two RTK GNSS antennas.",
+ "gimbal_limit_deg": 7,
+ "numbers": {
+  "mass_kg": 1.113,
+  "com_mm": [
+   -0.2,
+   0.3,
+   77.6
+  ],
+  "inertia_kgm2": [
+   0.01827,
+   0.01896,
+   0.00666
+  ],
+  "thrust_to_weight": 1.76,
+  "tip_over_deg": 27.8,
+  "foot_width_mm": 371,
+  "height_mm": 648,
+  "pivot_height_mm": 274,
+  "lever_mm": 77.6,
+  "prop_clearance_mm": 12.7,
+  "lowest_prop_mm": 189,
+  "ground_over_diameter": 0.74,
+  "servo_travel_deg": 17.6,
+  "gimbal_rate_deg_s": 290,
+  "backlash_deg": 0.12,
+  "gimbal_imbalance_mm": 6.7,
+  "gimbal_torque_nm": 0.056,
+  "servo_torque_margin": 27,
+  "authority_rad_s2": 5.2,
+  "hover_power_w": 205,
+  "hover_minutes": 5.5,
+  "link_error_mm": 0,
+  "knee_radius_mm": 185
+ },
+ "mass_g": 1113,
+ "parts": [
+  {
+   "id": "frame",
+   "name": "Gimbal frame with servo seats",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "desc": "Holds the gimbal, both servos, the four rods and the four outriggers. One print.",
+   "printed": true,
+   "g": 93.7,
+   "from": "print"
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "color": 14168606,
+   "mat": "print",
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    -40
+   ],
+   "desc": "Turns about Y in the frame and carries the motor carrier about X.",
+   "printed": true,
+   "g": 10.1,
+   "from": "print"
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two ball-link levers",
+   "color": 14168606,
+   "mat": "print",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -80
+   ],
+   "desc": "Bolts to the motor on its 43 mm circle. Levers at 40 mm radius.",
+   "printed": true,
+   "g": 14.1,
+   "from": "print"
+  },
+  {
+   "id": "pins-ring",
+   "name": "Steel dowel pins 3 mm, motor axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -60
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1.4,
+   "from": "computed"
+  },
+  {
+   "id": "pins-frame",
+   "name": "Steel dowel pins 3 mm, ring axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "ring",
+   "explode": [
+    0,
+    0,
+    -20
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1.4,
+   "from": "computed"
+  },
+  {
+   "id": "bearings-ring",
+   "name": "Bearings 3 x 7 x 3, motor axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "ring",
+   "explode": [
+    40,
+    0,
+    -40
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1,
+   "from": "catalogue"
+  },
+  {
+   "id": "bearings-frame",
+   "name": "Bearings 3 x 7 x 3, ring axis (2)",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "fixed",
+   "explode": [
+    0,
+    40,
+    -20
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 1,
+   "from": "catalogue"
+  },
+  {
+   "id": "servo-a",
+   "name": "Servo, KST X10 Mini (axis Y)",
+   "color": 1920649,
+   "mat": "anodised",
+   "group": "fixed",
+   "explode": [
+    90,
+    0,
+    10
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 23,
+   "from": "datasheet"
+  },
+  {
+   "id": "servo-b",
+   "name": "Servo, KST X10 Mini (axis X)",
+   "color": 1920649,
+   "mat": "anodised",
+   "group": "fixed",
+   "explode": [
+    0,
+    90,
+    10
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 23,
+   "from": "datasheet"
+  },
+  {
+   "id": "servo-clamps",
+   "name": "Servo clamps (2)",
+   "color": 14168606,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    45
+   ],
+   "desc": "Hold each servo in its seat with two M2 screws.",
+   "printed": true,
+   "g": 3,
+   "from": "print"
+  },
+  {
+   "id": "motor",
+   "name": "Motor, Himax CR2816-1100 contra-rotating",
+   "color": 2303531,
+   "mat": "anodised",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -140
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 158,
+   "from": "datasheet"
+  },
+  {
+   "id": "motor-band",
+   "name": "Motor bell bands",
+   "color": 14168606,
+   "mat": "anodised",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -140
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 0,
+   "from": "datasheet"
+  },
+  {
+   "id": "shaft",
+   "name": "Inner shaft, 4 mm",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -170
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 6,
+   "from": "assumed"
+  },
+  {
+   "id": "prop-rear",
+   "name": "Propeller 9 x 7 in, reverse",
+   "color": 3816772,
+   "mat": "prop",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -200
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 17,
+   "from": "assumed",
+   "spin": -1
+  },
+  {
+   "id": "prop-front",
+   "name": "Propeller 10 x 5 in",
+   "color": 1513499,
+   "mat": "prop",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -240
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 21,
+   "from": "assumed",
+   "spin": 1
+  },
+  {
+   "id": "spinner",
+   "name": "Prop nut and nose cone",
+   "color": 14168606,
+   "mat": "anodised",
+   "group": "tube",
+   "explode": [
+    0,
+    0,
+    -270
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 3,
+   "from": "assumed"
+  },
+  {
+   "id": "plate-power",
+   "name": "Plate 1: ESCs and regulator",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    60
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 20.9,
+   "from": "print"
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 2: battery, brace anchors and flow-sensor tie",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    100
+   ],
+   "desc": "The four braces to the knees end here.",
+   "printed": true,
+   "g": 21.7,
+   "from": "print"
+  },
+  {
+   "id": "plate-avionics",
+   "name": "Plate 3: flight computer",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    170
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 20.5,
+   "from": "print"
+  },
+  {
+   "id": "plate-nav",
+   "name": "Plate 4: navigation and radio",
+   "color": 2830134,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    230
+   ],
+   "desc": "",
+   "printed": true,
+   "g": 21.1,
+   "from": "print"
+  },
+  {
+   "id": "plate-top",
+   "name": "Top plate with antenna arms",
+   "color": 14168606,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    300
+   ],
+   "desc": "180 mm between the two antenna centres gives the GNSS a heading baseline.",
+   "printed": true,
+   "g": 29.6,
+   "from": "print"
+  },
+  {
+   "id": "rods",
+   "name": "Stack rods, carbon tube 8/6 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    40
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 43.20820872041258,
+   "from": "computed"
+  },
+  {
+   "id": "outriggers",
+   "name": "Outriggers, carbon tube 8/6 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -30
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 15.763255298652147,
+   "from": "computed"
+  },
+  {
+   "id": "legs",
+   "name": "Legs, carbon tube 8/6 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -100
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 37.15977637642989,
+   "from": "computed"
+  },
+  {
+   "id": "braces",
+   "name": "Braces, carbon tube 5/3 mm (4)",
+   "color": 2303531,
+   "mat": "carbon",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    20
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 11.451280124646168,
+   "from": "computed"
+  },
+  {
+   "id": "knees",
+   "name": "Knee joints (4)",
+   "color": 14168606,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -30
+   ],
+   "desc": "Outrigger, leg and brace meet here.",
+   "printed": true,
+   "g": 19.1,
+   "from": "print"
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4), print in TPU",
+   "color": 2303531,
+   "mat": "print",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    -170
+   ],
+   "desc": "Soft feet take the touchdown.",
+   "printed": true,
+   "g": 20.5,
+   "from": "print"
+  },
+  {
+   "id": "escs",
+   "name": "Two ESCs, 30 A",
+   "color": 1120295,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    -80,
+    60
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 56,
+   "from": "assumed"
+  },
+  {
+   "id": "bec",
+   "name": "Servo regulator, 8.4 V",
+   "color": 14168606,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    -80,
+    0,
+    60
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 14,
+   "from": "assumed"
+  },
+  {
+   "id": "battery",
+   "name": "Battery, 3S 2200 mAh",
+   "color": 1013358,
+   "mat": "wrap",
+   "group": "fixed",
+   "explode": [
+    0,
+    110,
+    90
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 185,
+   "from": "assumed"
+  },
+  {
+   "id": "strap",
+   "name": "Battery straps",
+   "color": 14168606,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    0,
+    110,
+    130
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 4,
+   "from": "assumed"
+  },
+  {
+   "id": "led-ring",
+   "name": "Status light ring",
+   "color": 15266303,
+   "mat": "glow",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    130
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 8,
+   "from": "assumed"
+  },
+  {
+   "id": "carrier-board",
+   "name": "Flight-computer carrier board",
+   "color": 1332013,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    190
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 18,
+   "from": "assumed"
+  },
+  {
+   "id": "teensy",
+   "name": "Teensy 4.1",
+   "color": 1467700,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    -90,
+    210
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 8,
+   "from": "catalogue"
+  },
+  {
+   "id": "imu",
+   "name": "IMU, ICM-42688-P, on the thrust axis",
+   "color": 1920649,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    90,
+    210
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 3,
+   "from": "catalogue"
+  },
+  {
+   "id": "gnss",
+   "name": "Two RTK GNSS receivers (position and heading)",
+   "color": 8330525,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    250
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 30,
+   "from": "assumed"
+  },
+  {
+   "id": "radio",
+   "name": "ExpressLRS receiver and telemetry",
+   "color": 1120295,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    -90,
+    0,
+    240
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 6,
+   "from": "assumed"
+  },
+  {
+   "id": "antennas",
+   "name": "GNSS antennas (2)",
+   "color": 1513499,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    350
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 40,
+   "from": "assumed"
+  },
+  {
+   "id": "mast",
+   "name": "Radio antenna mast and buzzer",
+   "color": 1513499,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    380
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 10,
+   "from": "assumed"
+  },
+  {
+   "id": "flow",
+   "name": "Optical flow and rangefinder, looking down",
+   "color": 2042167,
+   "mat": "pcb",
+   "group": "fixed",
+   "explode": [
+    -60,
+    -60,
+    -60
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 8,
+   "from": "assumed"
+  },
+  {
+   "id": "wires-motor",
+   "name": "Motor leads (service loop at the gimbal)",
+   "color": 13214247,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    -70,
+    0,
+    0
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 18,
+   "from": "assumed"
+  },
+  {
+   "id": "wires-power",
+   "name": "Battery and signal wiring",
+   "color": 14168606,
+   "mat": "rubber",
+   "group": "fixed",
+   "explode": [
+    70,
+    0,
+    90
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 22,
+   "from": "assumed"
+  },
+  {
+   "id": "hardware",
+   "name": "Screws, nuts, inserts and ball links",
+   "color": 12173513,
+   "mat": "metal",
+   "group": "fixed",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "desc": "",
+   "printed": false,
+   "g": 45,
+   "from": "assumed"
+  }
+ ],
+ "printed": [
+  {
+   "id": "frame",
+   "name": "Gimbal frame with servo seats",
+   "qty": 1,
+   "size_mm": [
+    146.82,
+    146.82,
+    21.5
+   ],
+   "g": 93.7
+  },
+  {
+   "id": "ring",
+   "name": "Gimbal ring",
+   "qty": 1,
+   "size_mm": [
+    66,
+    75.2,
+    10
+   ],
+   "g": 10.1
+  },
+  {
+   "id": "carrier",
+   "name": "Motor carrier with two ball-link levers",
+   "qty": 1,
+   "size_mm": [
+    76,
+    76,
+    52
+   ],
+   "g": 14.1
+  },
+  {
+   "id": "servo-clamps",
+   "name": "Servo clamps (2)",
+   "qty": 2,
+   "size_mm": [
+    9.5,
+    20,
+    32.2
+   ],
+   "g": 1.5
+  },
+  {
+   "id": "plate-power",
+   "name": "Plate 1: ESCs and regulator",
+   "qty": 1,
+   "size_mm": [
+    108,
+    108,
+    7
+   ],
+   "g": 20.9
+  },
+  {
+   "id": "plate-battery",
+   "name": "Plate 2: battery, brace anchors and flow-sensor tie",
+   "qty": 1,
+   "size_mm": [
+    112.51,
+    112.51,
+    9
+   ],
+   "g": 21.7
+  },
+  {
+   "id": "plate-avionics",
+   "name": "Plate 3: flight computer",
+   "qty": 1,
+   "size_mm": [
+    108,
+    108,
+    7
+   ],
+   "g": 20.5
+  },
+  {
+   "id": "plate-nav",
+   "name": "Plate 4: navigation and radio",
+   "qty": 1,
+   "size_mm": [
+    108,
+    108,
+    7
+   ],
+   "g": 21.1
+  },
+  {
+   "id": "plate-top",
+   "name": "Top plate with antenna arms",
+   "qty": 1,
+   "size_mm": [
+    216,
+    108,
+    7
+   ],
+   "g": 29.6
+  },
+  {
+   "id": "knees",
+   "name": "Knee joints (4)",
+   "qty": 4,
+   "size_mm": [
+    27.36,
+    27.36,
+    34.01
+   ],
+   "g": 4.8
+  },
+  {
+   "id": "feet",
+   "name": "Feet (4), print in TPU",
+   "qty": 4,
+   "size_mm": [
+    28,
+    28,
+    26
+   ],
+   "g": 5.1
+  }
+ ],
+ "buy": [
+  [
+   "Himax CR2816-1100 contra-rotating motor, with its 10x5E and 9x7R propellers",
+   1,
+   "two ESC channels; bolts on a 43 mm circle"
+  ],
+  [
+   "ESC, 30 A, 3S",
+   2,
+   "the maker asks for at least 25 A each"
+  ],
+  [
+   "LiPo battery, 3S 2200 mAh, 60C or better, XT60",
+   1,
+   "motor peak is about 40 A"
+  ],
+  [
+   "KST X10 Mini servo with its arm",
+   2,
+   "set the arm hole at 20 mm radius"
+  ],
+  [
+   "Teensy 4.1",
+   1,
+   "flight computer"
+  ],
+  [
+   "ICM-42688-P IMU breakout",
+   1,
+   "mounted on the thrust axis"
+  ],
+  [
+   "RTK GNSS receiver (u-blox ZED-X20P, RTK at 20 Hz) with antenna",
+   2,
+   "one for position, the pair for heading; needs a base station"
+  ],
+  [
+   "Optical flow and rangefinder module",
+   1,
+   "for flying where GNSS cannot"
+  ],
+  [
+   "ExpressLRS receiver",
+   1,
+   "control link and kill switch"
+  ],
+  [
+   "Voltage regulator, 8.4 V, 5 A",
+   1,
+   "servos"
+  ],
+  [
+   "Carbon tube 8/6 mm",
+   "3 m",
+   "rods, outriggers, legs"
+  ],
+  [
+   "Carbon tube 5/3 mm",
+   "1 m",
+   "braces"
+  ],
+  [
+   "Bearing 3 x 7 x 3 mm (683ZZ)",
+   4,
+   "both gimbal axes"
+  ],
+  [
+   "Steel dowel pin 3 x 12 mm",
+   4,
+   "both gimbal axes"
+  ],
+  [
+   "Ball-link pushrod, M2",
+   2,
+   "36.5 mm between ball centres"
+  ],
+  [
+   "M3 screws, nuts and heat-set inserts",
+   "1 set",
+   "clamps and motor mount"
+  ],
+  [
+   "M2 x 8 screws",
+   4,
+   "servo clamps"
+  ]
+ ],
+ "measure": [
+  "Thrust of this motor on this battery, in place under the frame. The 1.96 kg figure is the maker's.",
+  "Spacing of the two propellers on their shafts. It is not published; the CAD assumes 30 mm.",
+  "Ball-link play, servo speed and motor spin-up time.",
+  "Real mass and centre of mass, then put them back into the simulator."
+ ],
+ "links": [
+  {
+   "at": [
+    46,
+    -20,
+    8
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "r": 20,
+   "ear": [
+    46,
+    0,
+    44.5
+   ],
+   "rod": 36.5
+  },
+  {
+   "at": [
+    -20,
+    46,
+    8
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "r": 20,
+   "ear": [
+    0,
+    46,
+    44.5
+   ],
+   "rod": 36.5
+  }
+ ],
+ "steps": [
+  [
+   "Print and cut",
+   "Print the parts below. Cut four rods, four outriggers, four legs and four braces to length; the drawing shows each.",
+   []
+  ],
+  [
+   "Gimbal",
+   "Press the bearings into the ring and frame. Hang the motor carrier in the ring on two steel pins, then the ring in the frame. Each axis must swing freely with no rattle.",
+   [
+    "frame",
+    "ring",
+    "carrier",
+    "pins-ring",
+    "pins-frame",
+    "bearings-ring",
+    "bearings-frame"
+   ]
+  ],
+  [
+   "Servos and pushrods",
+   "Set each servo on its ledge and clamp it with two M2 screws. Centre them with power, fit the arms level, then set each pushrod length so the motor hangs straight.",
+   [
+    "servo-a",
+    "servo-b",
+    "servo-clamps",
+    "frame",
+    "carrier"
+   ]
+  ],
+  [
+   "Legs",
+   "Push the outriggers into the frame and clamp them. Fit the knees, legs and feet. Leave the braces for the next step.",
+   [
+    "outriggers",
+    "knees",
+    "legs",
+    "feet",
+    "frame"
+   ]
+  ],
+  [
+   "Stack",
+   "Slide the rods into the frame, then the five plates at the heights in the drawing, clamping each. Slide each brace in from the outside of its knee to the battery plate and glue it: they set the stance.",
+   [
+    "rods",
+    "plate-power",
+    "plate-battery",
+    "plate-avionics",
+    "plate-nav",
+    "plate-top",
+    "braces"
+   ]
+  ],
+  [
+   "Electronics",
+   "Mount the ESCs and regulator, the flight computer with the IMU on the axis, the receivers, antennas, light ring and the downward sensor. Do not connect the battery.",
+   [
+    "escs",
+    "bec",
+    "carrier-board",
+    "teensy",
+    "imu",
+    "gnss",
+    "radio",
+    "antennas",
+    "mast",
+    "led-ring",
+    "flow"
+   ]
+  ],
+  [
+   "Wire and check",
+   "Wire with slack loops at the gimbal. Move both axes by hand through 7 degrees: nothing may pull. Weigh it and check the balance.",
+   [
+    "wires-motor",
+    "wires-power"
+   ]
+  ],
+  [
+   "Motor last",
+   "Bolt the motor to the carrier. Propellers go on only for the thrust stand, after every check in the bench plan.",
+   [
+    "motor",
+    "motor-band",
+    "shaft",
+    "spinner",
+    "prop-rear",
+    "prop-front",
+    "carrier"
+   ]
+  ]
+ ],
+ "table": {
+  "grid": [
+   -7,
+   -3.5,
+   0,
+   3.5,
+   7
+  ],
+  "servo": [
+   [
+    [
+     17.33,
+     -16.44
+    ],
+    [
+     8.45,
+     -16.32
+    ],
+    [
+     0.21,
+     -16.18
+    ],
+    [
+     -7.74,
+     -16.02
+    ],
+    [
+     -15.63,
+     -15.83
+    ]
+   ],
+   [
+    [
+     16.94,
+     -7.99
+    ],
+    [
+     8.24,
+     -8.04
+    ],
+    [
+     0.05,
+     -8.04
+    ],
+    [
+     -7.94,
+     -7.96
+    ],
+    [
+     -15.95,
+     -7.83
+    ]
+   ],
+   [
+    [
+     16.69,
+     0.21
+    ],
+    [
+     8.14,
+     0.05
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -8.04,
+     0.05
+    ],
+    [
+     -16.18,
+     0.21
+    ]
+   ],
+   [
+    [
+     16.55,
+     8.35
+    ],
+    [
+     8.15,
+     8.17
+    ],
+    [
+     0.05,
+     8.14
+    ],
+    [
+     -8.03,
+     8.27
+    ],
+    [
+     -16.31,
+     8.56
+    ]
+   ],
+   [
+    [
+     16.53,
+     16.68
+    ],
+    [
+     8.27,
+     16.58
+    ],
+    [
+     0.21,
+     16.69
+    ],
+    [
+     -7.91,
+     17.02
+    ],
+    [
+     -16.32,
+     17.6
+    ]
+   ]
+  ]
+ }
+}

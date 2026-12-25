@@ -25,7 +25,7 @@ struct ServoMap {
 };
 
 struct GimbalMap {
-  float gearRatio = 2.f;         // 36T sector / 18T pinion: servo moves 2x the gimbal angle
+  float gearRatio = 2.3f;        // RK-1 pushrods: 46 mm lever / 20 mm servo arm
   float limitDeg = 6.5f;         // software limit; the mechanical stop is 7 deg
   float sign = 1.f;              // flip to -1 if a servo is mirrored
   ServoMap servo;

@@ -12,9 +12,11 @@ import numpy as np
 
 from tvcsim.vehicle import Vehicle
 
-LEG_HINGE = (0.094, 0.238)  # radius, height (m), src/data/spec.js
-STACK = (0.135, 0.535)  # rod bottom and top heights
-PLATES = (0.238, 0.322, 0.406, 0.490)
+# Heights and radii of the revision B CAD (scripts/cad/rk1.mjs), m above the ground plane.
+LEG_HINGE = (0.185, 0.274)  # knee radius and height
+PLATES = (0.344, 0.374, 0.439, 0.499, 0.570)
+STACK = (0.274, 0.570)  # rod bottom and top
+MOTOR = (0.219, 0.284)
 FOOT_SIZE = 0.010
 
 
@@ -38,7 +40,7 @@ def build_mjcf(v: Vehicle, physics_dt: float = 1e-3, integrator: str = "RK4") ->
             f'<geom name="foot{k}" type="sphere" size="{FOOT_SIZE}" pos="{_f(foot)}" '
             f'material="rubber" friction="1.0 0.01 0.001"/>'
         )
-    plates = [f'<geom type="box" size="0.055 0.055 0.002" pos="0 0 {p - zc:.4f}" material="plate"/>' for p in PLATES]
+    plates = [f'<geom type="box" size="0.048 0.048 0.002" pos="0 0 {p - zc:.4f}" material="plate"/>' for p in PLATES]
     stack_c = 0.5 * (STACK[0] + STACK[1]) - zc
     stack_h = 0.5 * (STACK[1] - STACK[0])
     i_lat, i_ax = v.inertia_lateral, v.inertia_axial
@@ -75,10 +77,10 @@ def build_mjcf(v: Vehicle, physics_dt: float = 1e-3, integrator: str = "RK4") ->
       {"".join(plates)}
       {"".join(legs)}
       {"".join(feet)}
-      <geom name="motor_tube" type="capsule" size="0.016" fromto="0 0 {0.05 - zc:.4f} 0 0 {pivot:.4f}"
+      <geom name="motor" type="capsule" size="0.014" fromto="0 0 {MOTOR[0] - zc:.4f} 0 0 {MOTOR[1] - zc:.4f}"
             material="motor" contype="0" conaffinity="0"/>
-      <geom name="guard" type="cylinder" size="0.123 0.004" pos="0 0 {0.09 - zc:.4f}" material="guard"
-            contype="0" conaffinity="0"/>
+      <geom name="prop_disc" type="cylinder" size="0.127 0.002" pos="0 0 {MOTOR[0] - 0.04 - zc:.4f}"
+            material="guard" contype="0" conaffinity="0"/>
     </body>
   </worldbody>
 </mujoco>

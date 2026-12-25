@@ -14,6 +14,7 @@ const CHAPTERS = [
   ['12-rebuild.html', 'Rebuild', 'The whole run, by hand'],
   ['13-bench.html', 'Bench', 'What has not been done'],
   ['14-decisions.html', 'Decisions', 'Every choice and every commit'],
+  ['15-revision-b.html', 'Revision B', 'One main vehicle'],
 ];
 
 const file = location.pathname.split('/').pop() || 'index.html';

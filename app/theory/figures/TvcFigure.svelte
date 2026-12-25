@@ -5,14 +5,14 @@
 
   let { step = 0 } = $props();
 
-  // Baseline RK-1 parameters from docs/theory/tvc-basics.md and docs/phase2-rocket/01-design.md
-  const F = 10.4; // hover thrust (N)
+  // Baseline RK-1 parameters from hardware/rk1/parts.json
+  const F = 10.9; // hover thrust (N)
   const I = 0.019; // pitch inertia (kg*m^2)
   const DEG = Math.PI / 180;
 
   let bodyDeg = $state(0);
   let deltaDeg = $state(0);
-  let leverM = $state(0.093);
+  let leverM = $state(0.078);
 
   const reducedMotion = () =>
     typeof window !== 'undefined' &&
@@ -20,7 +20,7 @@
 
   const animBody = new Tween(0, { duration: 480, easing: cubicOut });
   const animDelta = new Tween(0, { duration: 480, easing: cubicOut });
-  const animLever = new Tween(0.093, { duration: 480, easing: cubicOut });
+  const animLever = new Tween(0.078, { duration: 480, easing: cubicOut });
 
   let lastStep = -1;
   $effect(() => {
@@ -31,23 +31,23 @@
     if (s === 0) {
       bodyDeg = 0;
       deltaDeg = 0;
-      leverM = 0.093;
+      leverM = 0.078;
     } else if (s === 1) {
       bodyDeg = 11;
       deltaDeg = 0;
-      leverM = 0.093;
+      leverM = 0.078;
     } else if (s === 2) {
       bodyDeg = 11;
       deltaDeg = -6.5;
-      leverM = 0.093;
+      leverM = 0.078;
     } else if (s === 3) {
       bodyDeg = 11;
       deltaDeg = -6.5;
-      leverM = 0.093;
+      leverM = 0.078;
     } else {
       bodyDeg = 8;
       deltaDeg = -5.5;
-      leverM = 0.093;
+      leverM = 0.078;
     }
   });
 
@@ -78,7 +78,7 @@
   // SVG layout coordinates (pivot is placed at origin inside rotated body group)
   const pivotX = 180;
   const pivotY = 232;
-  const pxPerM = 1100; // 0.093 m -> ~102 px
+  const pxPerM = 1100; // 0.078 m -> ~102 px
   const leverPx = $derived(lM * pxPerM);
   const cgLocalY = $derived(-leverPx);
 
