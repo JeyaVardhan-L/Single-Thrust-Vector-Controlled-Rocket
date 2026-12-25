@@ -38,6 +38,12 @@ With that fixed and a 20 Hz receiver, PID lands 88.9 %. Pushes remain weaker tha
 The two arms the pushrods pull on would have reached 42 MPa with a jammed servo, above the strength of printed PETG
 across its layers. They now have a web under them and reach 10 MPa ([analysis](../results/structure/README.md)).
 
+## What limits push recovery
+
+RK-1 never lands after a 2 N push in simulation. The limit is the airframe, mainly how easily it spins against what the
+gimbal can do. Moving the battery to the top would survive it ([study](../results/push_study/README.md)). The vehicle
+has not been changed.
+
 ## One requirement got lower
 
 Revision A asked for thrust at least 2.0 times the weight. RK-1 has **1.76** on the maker's thrust figure, and the check

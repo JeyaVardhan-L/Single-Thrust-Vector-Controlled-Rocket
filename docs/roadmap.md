@@ -4,9 +4,10 @@ Where the project stands: the designs pass their CAD checks, the controllers are
 been built. Each phase ends with a measurement that either opens the next one or sends a change back into the CAD.
 
 ## Next, before buying anything
-Pushes are where the design is weakest: above about 1.9 N nothing lands. Try, on tuning seeds, a controller that uses
-the gimbal limit explicitly (model predictive control), and measure how much recovery the airframe could give at best.
-**Exit:** either a better push result, or a written reason why 6.5° of gimbal and this thrust margin cannot do more.
+The [push study](../results/push_study/README.md) says moving the battery to the top is worth more than more thrust or
+software. Draw it in the CAD: a new place for the antennas, then the clearance, tip-over and stiffness checks. Consider
+9° of gimbal travel at the same time (3 mm more propeller clearance needed). Then rerun the frozen benchmark.
+**Exit:** the CAD checks pass with the new layout, and a 2 N push is survived in the benchmark simulator.
 
 ## Phase 6: parts and drawings
 Get dimensioned drawings of the motor, servos, ESCs, battery and receivers. Correct the CAD envelopes, rerun the checks.

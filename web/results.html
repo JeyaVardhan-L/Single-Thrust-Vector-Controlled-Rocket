@@ -115,6 +115,14 @@
   </section>
 
   <section>
+    <h2>What would it take to survive a harder push?</h2>
+    <p class="lead">RK-1 as drawn never lands after a 2 N push. Changing one thing at a time shows the airframe sets this limit: moving the battery to the top takes it from none of those flights to all of them. More thrust makes it worse.</p>
+    <figure class="media wide"><img src="../results/push_study/push.png" alt="Share of flights that still landed against push strength, for RK-1 as drawn and for seven changes. Moving the battery to the top moves the curve furthest to the right" loading="lazy"></figure>
+    <div class="tablewrap"><table><thead><tr><th>Change</th><th>1.5 N</th><th>2.0 N</th><th>2.5 N</th></tr></thead><tbody><tr><td>RK-1 as drawn</td><td>87 %</td><td>0 %</td><td>0 %</td></tr><tr><td>Software only: full thrust while recovering</td><td>2 %</td><td>0 %</td><td>0 %</td></tr><tr><td>30 % more thrust, used while recovering</td><td>0 %</td><td>0 %</td><td>0 %</td></tr><tr><td>Gimbal travel 9°</td><td>100 %</td><td>32 %</td><td>0 %</td></tr><tr><td>Gimbal travel 12°</td><td>100 %</td><td>93 %</td><td>5 %</td></tr><tr><td>Battery moved to the top</td><td>100 %</td><td>100 %</td><td>82 %</td></tr><tr><td>Battery on top and 9°</td><td>100 %</td><td>100 %</td><td>100 %</td></tr></tbody></table></div>
+    <p class="muted small">Simulation on 60 tuning seeds per point. The battery move and the wider travel are not drawn in the CAD yet. <a href="doc.html?p=results/push_study/README.md">Method and limits</a>.</p>
+  </section>
+
+  <section>
     <h2>Will the gimbal hold?</h2>
     <p class="lead">A stress analysis of the three printed parts that carry the motor. In flight they are barely loaded: about 1.5 MPa, where printed PETG gives way at 25 to 39 MPa. It found one real weakness. With a servo jammed and pushing at full strength, the two arms it pulls on reached 42 MPa and bent 4.5 mm. They now have a web under them: 10 MPa and 1.1 mm.</p>
     <figure class="media wide"><img src="../results/structure/gimbal.png" alt="Stress maps of the motor carrier, gimbal ring and frame under full thrust, a hard landing and a jammed servo" loading="lazy"></figure>
@@ -130,7 +138,8 @@ uv run python -m tvcsim.stress                  # breaking points
 MUJOCO_GL=egl uv run python -m tvcsim.video     # the side-by-side video
 uv run python -m tvcsim.sil                     # C port against Python, supervisor in the loop
 uv run python -m tvcsim.site_data               # the numbers on this page
-uv run --group fea python scripts/fea/gimbal.py  # gimbal stress analysis</code></pre>
+uv run --group fea python scripts/fea/gimbal.py  # gimbal stress analysis
+uv run python -m tvcsim.push_study              # what would survive a harder push</code></pre>
     <p class="muted small" id="sources"></p>
   </section>
 </main>

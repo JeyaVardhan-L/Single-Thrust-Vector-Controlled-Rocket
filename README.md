@@ -60,7 +60,8 @@ Hover at 1.11 m and land on a pad, over 200 held-out cases per scenario, the sam
 | mass, centre-of-mass and inertia error | **100 %** | **100 %** | 86 % |
 | **all 1400** | **88.9 %** | **83.4 %** | **58.5 %** |
 
-Pushes are the weak point. PPO had a laptop-sized training budget, and a larger one was not tried.
+Pushes are the weak point; a [study of what would fix it](results/push_study/README.md) points at the battery position,
+not the software. PPO had a laptop-sized training budget, and a larger one was not tried.
 [Analysis, failure cases and what changed between runs](results/test/README.md) ·
 [protocol, frozen before PPO existed](docs/evaluation.md).
 
