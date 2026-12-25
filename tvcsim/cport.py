@@ -37,7 +37,7 @@ CFLAGS = ["-std=c99", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-Wdou
 FIELDS = (
     "mass inertia_lateral lever_arm thrust_max thrust_time_constant gimbal_limit "
     "imu_dt control_dt "
-    "pos_noise_std accel_noise_std k_tilt ki_bias bias_walk "
+    "pos_noise_std accel_noise_std k_tilt ki_bias bias_walk fix_delay "
     "pos_kp pos_ki pos_kd alt_kp alt_ki alt_kd att_kp rate_kp rate_ki "
     "max_tilt max_rate pos_i_max alt_i_max rate_i_max "
     "roll_damping"
@@ -83,7 +83,7 @@ def _estimator_defaults() -> dict[str, float]:
     import inspect
 
     sig = inspect.signature(Estimator.__init__).parameters
-    return {k: float(sig[k].default) for k in ("k_tilt", "ki_bias", "bias_walk")}
+    return {k: float(sig[k].default) for k in ("k_tilt", "ki_bias", "bias_walk", "fix_delay")}
 
 
 def config(vehicle: Vehicle | None = None, pos_noise_std: float | None = None, accel_noise_std: float | None = None):
@@ -238,7 +238,7 @@ class Supervisor:
         self.n_imu += 1
 
     def fix(self) -> None:
-        # Flight takes a fix every 20 ms, on an IMU instant; the IMU sample at that instant came first.
+        # Flight takes a fix every 50 ms, on an IMU instant; the IMU sample at that instant came first.
         self.lib.tvc_safety_fix(self.buf, self.PREROLL_US + (self.n_imu - 1) * self.imu_us)
 
     def step(self, ctrl: Cmd, tilt: float) -> Cmd:

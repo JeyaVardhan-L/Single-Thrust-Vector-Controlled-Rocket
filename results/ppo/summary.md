@@ -5,14 +5,14 @@ the held-out seeds are not used in Phase 3. Success rate per scenario (100 episo
 
 | Controller | nominal | initial_tilt | push | wind | sensor_noise | slow_servo | mass_error | all (700) |
 |---|---|---|---|---|---|---|---|---|
-| LQR | 100 | 69 | 22 | 86 | 38 | 86 | 100 | 71.6 [68.1, 74.8] |
-| PID | 100 | 94 | 24 | 88 | 35 | 100 | 100 | 77.3 [74.0, 80.2] |
-| PPO-dr-s0 | 64 | 11 | 3 | 29 | 13 | 63 | 63 | 35.1 [31.7, 38.8] |
-| PPO-dr-s1 | 18 | 16 | 9 | 26 | 9 | 17 | 42 | 19.6 [16.8, 22.7] |
-| PPO-dr-s2 | 7 | 5 | 0 | 8 | 3 | 4 | 6 | 4.7 [3.4, 6.5] |
-| **PPO-nominal-s0** (selected) | 100 | 13 | 5 | 25 | 18 | 81 | 77 | 45.6 [41.9, 49.3] |
-| PPO-nominal-s1 | 88 | 36 | 13 | 19 | 29 | 83 | 28 | 42.3 [38.7, 46.0] |
-| PPO-nominal-s2 | 74 | 11 | 12 | 11 | 13 | 62 | 60 | 34.7 [31.3, 38.3] |
+| LQR | 100 | 95 | 28 | 97 | 77 | 100 | 100 | 85.3 [82.5, 87.7] |
+| PID | 100 | 98 | 44 | 99 | 84 | 100 | 100 | 89.3 [86.8, 91.4] |
+| PPO-dr-s0 | 59 | 18 | 1 | 23 | 12 | 57 | 46 | 30.9 [27.5, 34.4] |
+| PPO-dr-s1 | 78 | 53 | 15 | 22 | 15 | 79 | 61 | 46.1 [42.5, 49.8] |
+| **PPO-dr-s2** (selected) | 99 | 53 | 11 | 45 | 36 | 76 | 96 | 59.4 [55.7, 63.0] |
+| PPO-nominal-s0 | 36 | 18 | 2 | 22 | 16 | 46 | 37 | 25.3 [22.2, 28.6] |
+| PPO-nominal-s1 | 66 | 7 | 1 | 11 | 16 | 73 | 38 | 30.3 [27.0, 33.8] |
+| PPO-nominal-s2 | 85 | 62 | 13 | 37 | 39 | 76 | 81 | 56.1 [52.4, 59.8] |
 
 ## With and without domain randomisation
 
@@ -21,35 +21,36 @@ continue from the nominal ones, so they have also had 4 M more training steps.
 
 | Scenario | nominal only (mean, min to max) | with randomisation (mean, min to max) | difference |
 |---|---|---|---|
-| nominal | 87.3 (74 to 100) | 29.7 (7 to 64) | -57.7 |
-| initial_tilt | 20.0 (11 to 36) | 10.7 (5 to 16) | -9.3 |
-| push | 10.0 (5 to 13) | 4.0 (0 to 9) | -6.0 |
-| wind | 18.3 (11 to 25) | 21.0 (8 to 29) | +2.7 |
-| sensor_noise | 20.0 (13 to 29) | 8.3 (3 to 13) | -11.7 |
-| slow_servo | 75.3 (62 to 83) | 28.0 (4 to 63) | -47.3 |
-| mass_error | 55.0 (28 to 77) | 37.0 (6 to 63) | -18.0 |
-| all | 40.9 (35 to 46) | 19.8 (5 to 35) | -21.0 |
+| nominal | 62.3 (36 to 85) | 78.7 (59 to 99) | +16.3 |
+| initial_tilt | 29.0 (7 to 62) | 41.3 (18 to 53) | +12.3 |
+| push | 5.3 (1 to 13) | 9.0 (1 to 15) | +3.7 |
+| wind | 23.3 (11 to 37) | 30.0 (22 to 45) | +6.7 |
+| sensor_noise | 23.7 (16 to 39) | 21.0 (12 to 36) | -2.7 |
+| slow_servo | 65.0 (46 to 76) | 70.7 (57 to 79) | +5.7 |
+| mass_error | 52.0 (37 to 81) | 67.7 (46 to 96) | +15.7 |
+| all | 37.2 (25 to 56) | 45.5 (31 to 59) | +8.2 |
 
-## Failure modes of the selected policy (PPO-nominal-s0)
+## Failure modes of the selected policy (PPO-dr-s2)
 
 | Scenario | Failures | Main reasons |
 |---|---|---|
-| nominal | 0 |  |
-| initial_tilt | 87 | sideways touchdown (30), hard touchdown (23), ground contact during hold (20), landed off target (5), tilt over 30 deg in flight (5), no touchdown before time limit (4) |
-| push | 95 | ground contact during hold (37), tipped over in flight (34), sideways touchdown (11), landed off target (7), hard touchdown (5), tilt over 30 deg in flight (1) |
-| wind | 75 | ground contact during hold (27), sideways touchdown (17), no touchdown before time limit (13), landed off target (11), hard touchdown (5), tilt over 30 deg in flight (1), tipped over in flight (1) |
-| sensor_noise | 82 | sideways touchdown (30), hard touchdown (22), ground contact during hold (19), landed off target (10), no touchdown before time limit (1) |
-| slow_servo | 19 | sideways touchdown (12), ground contact during hold (2), hard touchdown (2), landed off target (1), tilted touchdown (1), tilt over 30 deg in flight (1) |
-| mass_error | 23 | ground contact during hold (17), hard touchdown (4), landed off target (1), sideways touchdown (1) |
+| nominal | 1 | sideways touchdown (1) |
+| initial_tilt | 47 | hard touchdown (29), landed off target (10), sideways touchdown (5), ground contact during hold (2), tilt over 30 deg in flight (1) |
+| push | 89 | tipped over in flight (45), ground contact during hold (24), landed off target (11), hard touchdown (6), tilt over 30 deg in flight (3) |
+| wind | 55 | hard touchdown (20), landed off target (18), sideways touchdown (12), tilted touchdown (3), ground contact during hold (2) |
+| sensor_noise | 64 | hard touchdown (30), sideways touchdown (24), landed off target (9), tilted touchdown (1) |
+| slow_servo | 24 | hard touchdown (14), sideways touchdown (10) |
+| mass_error | 4 | sideways touchdown (4) |
 
 ## Example failures
 
 For each scenario, the lowest tuning seed where the selected policy fails
 and PID succeeds, flown by both.
 
-- [initial_tilt, seed 0](failure_initial_tilt_0.png): PID: success=True  max tilt 18.9 deg; PPO-nominal-s0: success=False sideways touchdown max tilt 18.9 deg
-- [push, seed 0](failure_push_0.png): PID: success=True  max tilt 7.1 deg; PPO-nominal-s0: success=False sideways touchdown max tilt 6.4 deg
-- [wind, seed 0](failure_wind_0.png): PID: success=True  max tilt 10.1 deg; PPO-nominal-s0: success=False ground contact during hold max tilt 8.7 deg
-- [sensor_noise, seed 3](failure_sensor_noise_3.png): PID: success=True  max tilt 4.4 deg; PPO-nominal-s0: success=False sideways touchdown max tilt 4.4 deg
-- [slow_servo, seed 10](failure_slow_servo_10.png): PID: success=True  max tilt 2.2 deg; PPO-nominal-s0: success=False ground contact during hold max tilt 15.7 deg
-- [mass_error, seed 0](failure_mass_error_0.png): PID: success=True  max tilt 1.6 deg; PPO-nominal-s0: success=False ground contact during hold max tilt 2.3 deg
+- [nominal, seed 83](failure_nominal_83.png): PID: success=True  max tilt 3.0 deg; PPO-dr-s2: success=False sideways touchdown max tilt 4.3 deg
+- [initial_tilt, seed 0](failure_initial_tilt_0.png): PID: success=True  max tilt 18.9 deg; PPO-dr-s2: success=False sideways touchdown max tilt 18.9 deg
+- [push, seed 2](failure_push_2.png): PID: success=True  max tilt 19.5 deg; PPO-dr-s2: success=False tipped over in flight max tilt 60.0 deg
+- [wind, seed 0](failure_wind_0.png): PID: success=True  max tilt 9.3 deg; PPO-dr-s2: success=False landed off target max tilt 12.0 deg
+- [sensor_noise, seed 0](failure_sensor_noise_0.png): PID: success=True  max tilt 4.1 deg; PPO-dr-s2: success=False hard touchdown max tilt 6.0 deg
+- [slow_servo, seed 4](failure_slow_servo_4.png): PID: success=True  max tilt 2.7 deg; PPO-dr-s2: success=False sideways touchdown max tilt 13.1 deg
+- [mass_error, seed 18](failure_mass_error_18.png): PID: success=True  max tilt 2.2 deg; PPO-dr-s2: success=False sideways touchdown max tilt 8.5 deg

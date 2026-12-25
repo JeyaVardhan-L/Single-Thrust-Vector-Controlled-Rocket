@@ -31,7 +31,7 @@ position, velocity and attitude (as if it had been tracking before the episode).
   (0 to 19.2 N). Gimbal and motor lags, rate limits and trim error act after the command.
 - The same roll damper: differential thrust = −2.0 N per rad/s of estimated roll rate.
 
-Rates: physics 1 kHz (RK4), IMU and estimator 500 Hz, position fix 10 Hz with one sample (100 ms) of delay.
+Rates: physics 1 kHz (RK4), IMU and estimator 500 Hz, position fix 20 Hz, 100 ms old.
 
 ## Scenarios
 
@@ -102,11 +102,9 @@ uv run python -m tvcsim.evaluate --split test     # writes results/test/{table.m
 
 ## Changes
 
-None yet.
-
-## Changes
-
 - Revision B vehicle (one contra-rotating motor, pushrod gimbal). Every controller is rerun on it. The vehicle
   figures come from the new CAD. Because it is taller, the hold point moved from 1.0 m to 1.11 m, which keeps the
-  feet as far above the ground as before. The position fix is now 10 Hz (was 50 Hz), the rate an RTK receiver
-  delivers with several constellations. Seeds, scenarios, success limits and statistics are unchanged.
+  feet as far above the ground as before. The position fix is 20 Hz and 100 ms old (revision A assumed 50 Hz and 20 ms): the ZED-X20P product summary lists RTK up to 25 Hz. The estimator now allows for the age of a fix, and its gains were swept again on tuning seeds.
+- The estimator change, the 20 Hz receiver and the retuning followed a first revision B run on the held-out seeds
+  (PID 76.5 %, LQR 70.6 %, PPO 46.4 %). The changes were chosen on tuning seeds only. Success limits, scenarios and
+  seeds are unchanged. Both runs are reported in [results/test](../results/test/README.md).

@@ -9,11 +9,11 @@ All figures below come from the frozen held-out seeds (`results/test/table.md`, 
 
 | | PID | LQR | PPO |
 |---|---|---|---|
-| Landed, all 1400 held-out episodes | **1071 (76.5 %)** | 988 (70.6 %) | 650 (46.4 %) |
-| Scenarios where it has the highest success | 7 of 7 (2 shared) | 2 of 7 (shared) | none |
-| Worst scenario | push 20 % | push 17.5 % | push 4 % |
-| Steady wind at which it drops below 50 % | 6 m/s | 6 m/s | 4 m/s |
-| Python time per control step (x86 laptop) | 42.8 µs | 28.4 µs | 39.9 µs (NumPy) |
+| Landed, all 1400 held-out episodes | **1245 (88.9 %)** | 1167 (83.4 %) | 819 (58.5 %) |
+| Scenarios where it has the highest success | 7 of 7 (3 shared) | 3 of 7 (shared) | none |
+| Worst scenario | push 43 % | push 25 % | push 11 % |
+| Steady wind at which it drops below 50 % | 8 m/s | 6 m/s | 4 m/s |
+| Python time per control step (x86 laptop) | 43.3 µs | 29.4 µs | 40.6 µs (NumPy) |
 | Stored numbers | 14 gains and limits | 48 (K is 3 x 16) | 5571 weights (22 KB as float32) |
 
 PID has the highest success, or shares it, in every scenario, so the choice made on revision A stands.
@@ -36,4 +36,4 @@ So the flight computer does not decide the choice. The results above do, togethe
 ## What this choice does not claim
 
 - The simulator has not been checked against the real vehicle yet. Every parameter labelled `assumed` in `rk1.toml` can move these results.
-- The position loop assumes a position fix of about 2 cm at 10 Hz (`tvcsim/sensors.py`), which needs the RTK receivers on the parts list and a base station. Neither has been tried, and the driver is not written.
+- The position loop assumes a position fix of about 2 cm at 20 Hz, 100 ms old, (`tvcsim/sensors.py`), which needs the RTK receivers on the parts list and a base station. Neither has been tried, and the driver is not written.

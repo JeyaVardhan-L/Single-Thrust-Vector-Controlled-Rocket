@@ -12,7 +12,7 @@
  *  - gyro 2000 deg/s and accel 16 g: ICM-42688-P full-scale ranges (datasheet). A reading at full
  *    scale is clipped, so the true value is unknown. The thresholds sit 1 % inside, because the
  *    largest raw count scales to just under full scale and the gyro offset shifts it further.
- *  - IMU 10 ms (5 samples at 500 Hz), fix 100 ms (5 fixes at 50 Hz), loop 20 ms (2 control periods),
+ *  - IMU 10 ms (5 samples at 500 Hz), fix 100 ms (2 fixes at 20 Hz), loop 20 ms (2 control periods),
  *    stuck 50 identical samples (0.1 s), arm hold 0.5 s: assumed. Each one tolerates a single
  *    late sample and trips well before the vehicle can drift far: at the 2 rad/s tilt-rate limit,
  *    20 ms is 2.3 deg. */

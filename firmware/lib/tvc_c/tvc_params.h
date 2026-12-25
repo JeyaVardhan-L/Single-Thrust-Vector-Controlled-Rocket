@@ -15,18 +15,19 @@ static const tvc_config TVC_DEFAULT_CONFIG = {
     0.009999999776482582f, /* control_dt */
     0.019999999552965164f, /* pos_noise_std */
     0.015428869053721428f, /* accel_noise_std */
-    1.0f, /* k_tilt */
+    0.699999988079071f, /* k_tilt */
     0.30000001192092896f, /* ki_bias */
     0.20000000298023224f, /* bias_walk */
-    0.8399999737739563f, /* pos_kp */
+    0.10000000149011612f, /* fix_delay */
+    1.6799999475479126f, /* pos_kp */
     0.20000000298023224f, /* pos_ki */
     1.7999999523162842f, /* pos_kd */
     4.0f, /* alt_kp */
     1.0f, /* alt_ki */
-    3.0f, /* alt_kd */
+    4.199999809265137f, /* alt_kd */
     4.0f, /* att_kp */
-    16.799999237060547f, /* rate_kp */
-    2.0f, /* rate_ki */
+    33.599998474121094f, /* rate_kp */
+    8.0f, /* rate_ki */
     0.2617993950843811f, /* max_tilt */
     2.0f, /* max_rate */
     1.0f, /* pos_i_max */

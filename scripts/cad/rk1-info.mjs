@@ -27,7 +27,7 @@ export const rk1 = {
     [`${R.SERVO.name} servo with its arm`, 2, 'set the arm hole at 20 mm radius'],
     ['Teensy 4.1', 1, 'flight computer'],
     ['ICM-42688-P IMU breakout', 1, 'mounted on the thrust axis'],
-    ['RTK GNSS receiver (u-blox ZED-F9P class) with antenna', 2, 'one for position, the pair for heading; needs a base station'],
+    ['RTK GNSS receiver (u-blox ZED-X20P, RTK at 20 Hz) with antenna', 2, 'one for position, the pair for heading; needs a base station'],
     ['Optical flow and rangefinder module', 1, 'for flying where GNSS cannot'],
     ['ExpressLRS receiver', 1, 'control link and kill switch'],
     ['Voltage regulator, 8.4 V, 5 A', 1, 'servos'],

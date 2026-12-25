@@ -15,6 +15,22 @@ against that simulator.
 
 <p align="center"><img src="assets/screenshots/rk1.png" width="49%" alt="RK-1: a tall carbon stack on four braced legs with a gimballed contra-rotating motor"> <img src="assets/screenshots/rk1-exploded.png" width="49%" alt="RK-1 exploded"></p>
 
+## What the flight code has to do
+
+The vehicle has no fins and no wings. It stays upright only because the program keeps aiming the thrust, 100 times a
+second. Below, it hovers, is shoved sideways for a tenth of a second, and has to stop tipping, fly back and land inside
+the ring. Each column is a different way of writing that program.
+
+<p align="center"><a href="media/push_side_by_side.mp4"><img src="media/push_side_by_side.gif" width="100%" alt="Simulated RK-1 pushed sideways, flown by PID, LQR and PPO. With a 1 N push PID and LQR land inside the ring and PPO lands too hard; with a 2 N push all three fail."></a></p>
+
+| Watch | What happens | What it shows |
+|---|---|---|
+| Top row, 1 N push | PID and LQR return and land in the ring. PPO returns but lands too hard. | A modest push is recoverable, and the choice of controller decides the landing. |
+| Bottom row, 2 N push | All three fail. PID gets back over the spot, but passed the 30° tilt limit on the way. | Where this design stops: the next thing to improve. |
+
+This is simulation, not footage of a real vehicle. It is one case (the first held-out seed, with the push set by hand),
+so it illustrates the problem; the success rates below are the evidence.
+
 ## The vehicles
 
 | | RK-1 | Side rod | Top lever |
@@ -35,19 +51,18 @@ Hover at 1.11 m and land on a pad, over 200 held-out cases per scenario, the sam
 
 | Scenario | PID | LQR | PPO |
 |---|---|---|---|
-| nominal | **100 %** | **100 %** | 97 % |
-| initial tilt 10 to 30° | **96 %** | 73 % | 19 % |
-| push 0.5 to 3 N | **20 %** | 18 % | 4 % |
-| wind 1 to 6 m/s with gusts | **85 %** | 84 % | 28 % |
-| sensor noise ×3 to ×10 | **36 %** | 35 % | 20 % |
-| slow servo ×2 to ×5 | **99 %** | 85 % | 79 % |
-| mass, centre-of-mass and inertia error | **100 %** | **100 %** | 78 % |
-| **all 1400** | **76.5 %** | **70.6 %** | **46.4 %** |
+| nominal | **100 %** | **100 %** | 97.5 % |
+| initial tilt 10 to 30° | **99.5 %** | 96 % | 63.5 % |
+| push 0.5 to 3 N | **43 %** | 25 % | 11 % |
+| wind 1 to 6 m/s with gusts | **95 %** | 91 % | 41.5 % |
+| sensor noise ×3 to ×10 | **85 %** | 71.5 % | 38.5 % |
+| slow servo ×2 to ×5 | **100 %** | **100 %** | 71 % |
+| mass, centre-of-mass and inertia error | **100 %** | **100 %** | 86.5 % |
+| **all 1400** | **88.9 %** | **83.4 %** | **58.5 %** |
 
-Pushes and sensor noise are the weak points of the current design; the previous vehicle, with more spare thrust and a
-faster position fix, did better on both. PPO had a laptop-sized training budget, and a larger one was not tried.
-[Analysis and failure cases](results/test/README.md) · [protocol, frozen before PPO existed](docs/evaluation.md) ·
-[one push, three controllers](media/push_side_by_side.mp4).
+Pushes are the weak point. PPO had a laptop-sized training budget, and a larger one was not tried.
+[Analysis, failure cases and what changed between runs](results/test/README.md) ·
+[protocol, frozen before PPO existed](docs/evaluation.md).
 
 ## What is in here
 
@@ -90,7 +105,7 @@ in [docs/](docs/README.md).
 ## Limits
 
 * Thrust, lags and drag in the vehicle model are not measured. No ground effect or prop wash.
-* The simulated controllers get a 2 cm position fix at 10 Hz, which assumes RTK positioning with a base station.
+* The simulated controllers get a 2 cm position fix at 20 Hz, 100 ms old, which assumes RTK positioning with a base station.
 * The Teensy program builds but has never run on a board. Its thrust curve and servo directions are placeholders until
   bench tests measure them ([bench plan](docs/bench-test.md)).
 

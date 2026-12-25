@@ -9,7 +9,7 @@ A desk review of the three builds. **Nothing has been built**, so every finding 
 |---|---|
 | RK-1: two real motors left no room for the two propellers | One contra-rotating motor; the propeller discs are solids in the checks |
 | RK-1: the lower motor hung on a flexible printed frame (*estimate* 3 to 7 mm of bend) | No second motor frame at all |
-| RK-1: no sensor could give the position the simulator assumed | Two RTK receivers and a downward flow and range sensor on the parts list; the simulator now assumes 10 Hz, not 50 Hz |
+| RK-1: no sensor could give the position the simulator assumed | Two RTK receivers and a downward flow and range sensor on the parts list; the simulator now assumes 20 Hz and 100 ms of delay, not 50 Hz and 20 ms |
 | RK-1: mass understated by 100 to 200 g | Mass is summed from the CAD parts |
 | RK-1: gear play over the 0.3° limit | Ball-link pushrods, no gears |
 | Older builds: leg-ring arcs too big for a print bed | Four straight carbon tubes in printed clamps |
@@ -26,11 +26,12 @@ A second pass asked of each part "can this actually be assembled?", which the ch
 | RK-1: the frame-axis pins could not be pushed in from outside | The pin hole runs through the frame |
 | Side rod and top lever: the leg ties overlapped the legs | Shortened, with an assembly order that works |
 
-## It flies worse in simulation
+## A fault the CAD checks could not find
 
-On the frozen benchmark PID now lands 76.5 % of held-out flights against 88.6 % on revision A. Most of the loss is on
-pushes and sensor noise ([results](../results/test/README.md)). The lower thrust margin and the slower position fix
-both changed; which matters more has not been tested. Settle this before buying a motor.
+The first benchmark of revision B was much worse than revision A: PID landed 76.5 % of held-out flights against
+88.6 %. The cause was mostly in the software: a slower, delayed position fix that the estimator did not allow for.
+With that fixed and a 20 Hz receiver, PID lands 88.9 %. Pushes remain weaker than on revision A
+([results](../results/test/README.md)).
 
 ## One requirement got lower
 

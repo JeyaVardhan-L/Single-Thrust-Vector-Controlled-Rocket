@@ -29,9 +29,9 @@ class SensorConfig:
     accel_noise_std: float  # m/s^2 per sample
     gyro_bias: np.ndarray  # rad/s, constant within an episode
     imu_delay_steps: int
-    pos_rate: float = 10.0  # Hz: RTK with several constellations (ZED-F9P datasheet)
+    pos_rate: float = 20.0  # Hz: RTK; the ZED-X20P product summary lists up to 25 Hz
     pos_noise_std: tuple[float, float, float] = (0.02, 0.02, 0.02)  # m, assumed (RTK / mocap class)
-    pos_delay_steps: int = 1  # samples at pos_rate (100 ms), assumed
+    pos_delay_steps: int = 2  # samples at pos_rate (100 ms), assumed
 
     @staticmethod
     def from_vehicle(

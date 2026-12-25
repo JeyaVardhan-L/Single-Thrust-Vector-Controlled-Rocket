@@ -20,7 +20,7 @@
 
   <section>
     <h2>Same push, three controllers</h2>
-    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. All three fail both pushes in this case. It is one example on a fixed seed: of pushes up to 1.18 N, PID lands 78 % and LQR 68 %. The success rates below are the evidence.</p>
+    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The ring is the 0.5 m landing limit. At 1.0 N, PID and LQR land and PPO touches down too hard; at 2.0 N all three fail. It is one example on a fixed seed: of pushes up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 44 %. The success rates below are the evidence.</p>
     <figure class="media wide">
       <video src="../media/push_side_by_side.mp4" controls muted loop playsinline preload="metadata" poster="../media/push_side_by_side_poster.png"></video>
     </figure>

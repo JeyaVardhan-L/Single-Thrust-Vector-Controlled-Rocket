@@ -887,7 +887,7 @@
    "mounted on the thrust axis"
   ],
   [
-   "RTK GNSS receiver (u-blox ZED-F9P class) with antenna",
+   "RTK GNSS receiver (u-blox ZED-X20P, RTK at 20 Hz) with antenna",
    2,
    "one for position, the pair for heading; needs a base station"
   ],

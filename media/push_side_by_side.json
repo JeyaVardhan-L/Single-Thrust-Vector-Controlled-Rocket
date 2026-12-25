@@ -4,44 +4,44 @@
   {
    "push_n": 1.0,
    "controller": "PID",
-   "outcome": "sideways touchdown",
-   "max_tilt_deg": 13.9,
-   "seconds": 7.8
+   "outcome": "landed",
+   "max_tilt_deg": 14.5,
+   "seconds": 8.0
   },
   {
    "push_n": 1.0,
    "controller": "LQR",
-   "outcome": "sideways touchdown",
-   "max_tilt_deg": 16.2,
+   "outcome": "landed",
+   "max_tilt_deg": 24.7,
    "seconds": 8.1
   },
   {
    "push_n": 1.0,
    "controller": "PPO",
    "outcome": "hard touchdown",
-   "max_tilt_deg": 16.9,
-   "seconds": 7.3
+   "max_tilt_deg": 29.0,
+   "seconds": 6.1
   },
   {
    "push_n": 2.0,
    "controller": "PID",
    "outcome": "tilt over 30 deg in flight",
-   "max_tilt_deg": 49.3,
-   "seconds": 7.3
+   "max_tilt_deg": 49.7,
+   "seconds": 7.9
   },
   {
    "push_n": 2.0,
    "controller": "LQR",
    "outcome": "tipped over in flight",
-   "max_tilt_deg": 60.3,
+   "max_tilt_deg": 60.2,
    "seconds": 2.7
   },
   {
    "push_n": 2.0,
    "controller": "PPO",
    "outcome": "tipped over in flight",
-   "max_tilt_deg": 60.1,
-   "seconds": 2.0
+   "max_tilt_deg": 60.0,
+   "seconds": 2.1
   }
  ]
 }

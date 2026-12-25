@@ -4,9 +4,9 @@ Where the project stands: the designs pass their CAD checks, the controllers are
 been built. Each phase ends with a measurement that either opens the next one or sends a change back into the CAD.
 
 ## Next, before buying anything
-Rerun the push and sensor-noise cases on tuning seeds, changing one thing at a time: thrust, position-fix rate, gimbal
-range. That says whether RK-1 needs a stronger motor, a faster receiver or more gimbal travel.
-**Exit:** a motor and receiver choice backed by the simulator, not only by the catalogue.
+Pushes are where the design is weakest: above about 1.9 N nothing lands. Try, on tuning seeds, a controller that uses
+the gimbal limit explicitly (model predictive control), and measure how much recovery the airframe could give at best.
+**Exit:** either a better push result, or a written reason why 6.5° of gimbal and this thrust margin cannot do more.
 
 ## Phase 6: parts and drawings
 Get dimensioned drawings of the motor, servos, ESCs, battery and receivers. Correct the CAD envelopes, rerun the checks.

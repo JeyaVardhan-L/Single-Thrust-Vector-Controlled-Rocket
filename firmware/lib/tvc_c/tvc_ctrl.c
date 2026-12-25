@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define TVC_G 9.81f
+#define TVC_HISTORY_STEP 0.01f /* s, estimator.HISTORY_STEP */
 
 static float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 static float signf(float v) { return (float)((v > 0.f) - (v < 0.f)); }
@@ -33,6 +34,10 @@ void tvc_init(tvc_ctrl *s, const tvc_config *c) {
   s->est.r_pos = c->pos_noise_std * c->pos_noise_std;
   s->est.q_acc = c->accel_noise_std * c->accel_noise_std * c->imu_dt;
   s->est.q_bias = c->bias_walk * c->bias_walk * c->imu_dt;
+  s->est.every = (int)(TVC_HISTORY_STEP / c->imu_dt + 0.5f);
+  if (s->est.every < 1) s->est.every = 1;
+  s->est.lag = (int)(c->fix_delay / ((float)s->est.every * c->imu_dt) + 0.5f);
+  if (s->est.lag > TVC_HISTORY - 1) s->est.lag = TVC_HISTORY - 1;
   s->pid.thrust_alpha = 1.f - expf(-c->control_dt / c->thrust_time_constant);
   tvc_reset(s, zero3, level, zero3);
 }
@@ -54,6 +59,13 @@ void tvc_reset(tvc_ctrl *s, const float pos[3], const float quat[4], const float
     e->p[i][1][1] = 1e-4f;
     e->p[i][2][2] = 1e-2f;
   }
+  for (j = 0; j < TVC_HISTORY; ++j)
+    for (i = 0; i < 3; ++i) {
+      e->hist[j][i][0] = pos[i];
+      e->hist[j][i][1] = vel[i];
+    }
+  e->head = 0;
+  e->samples = 0;
   tvc_reset_pid(s);
 }
 
@@ -121,23 +133,44 @@ void tvc_imu(tvc_ctrl *s, const float gyro[3], const float accel[3]) {
       e->p[i][2][2] += e->q_bias;
     }
   }
+  if (e->samples == 0) {
+    e->head = (e->head + 1) % TVC_HISTORY;
+    for (i = 0; i < 3; ++i) {
+      e->hist[e->head][i][0] = e->x[i][0];
+      e->hist[e->head][i][1] = e->x[i][1];
+    }
+  }
+  e->samples = (e->samples + 1) % e->every;
 }
 
 /* Estimator.update_position: H = (1, 0, 0) on each axis. */
 void tvc_fix(tvc_ctrl *s, const float pos[3]) {
   tvc_est *e = &s->est;
+  const int then = (e->head - e->lag + TVC_HISTORY) % TVC_HISTORY;
+  float step[3][2];
   int i, j, k;
   for (i = 0; i < 3; ++i) {
     float g[3], row0[3];
     const float sv = e->p[i][0][0] + e->r_pos;
-    const float innov = pos[i] - e->x[i][0];
+    const float innov = pos[i] - e->hist[then][i][0]; /* against the state when the fix was taken */
     for (j = 0; j < 3; ++j) {
       g[j] = e->p[i][j][0] / sv;
       row0[j] = e->p[i][0][j];
     }
     for (j = 0; j < 3; ++j) e->x[i][j] += g[j] * innov;
+    step[i][0] = g[0] * innov;
+    step[i][1] = g[1] * innov;
     for (j = 0; j < 3; ++j)
       for (k = 0; k < 3; ++k) e->p[i][j][k] -= g[j] * row0[k];
+  }
+  /* Carry the correction into the stored states, so the next fix does not apply it again. */
+  for (j = 0; j <= e->lag; ++j) {
+    const int slot = (e->head - j + TVC_HISTORY) % TVC_HISTORY;
+    const float age = (float)(j * e->every) * s->c.imu_dt;
+    for (i = 0; i < 3; ++i) {
+      e->hist[slot][i][0] += step[i][0] - step[i][1] * age;
+      e->hist[slot][i][1] += step[i][1];
+    }
   }
 }
 

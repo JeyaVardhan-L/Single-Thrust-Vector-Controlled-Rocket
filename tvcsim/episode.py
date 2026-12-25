@@ -5,7 +5,7 @@ Timeline (docs/evaluation.md):
     5 s on     the reference descends at 0.25 m/s to 5 cm below the landed CoM height
     ends       at the first ground contact (touchdown), or at 14 s, or on a crash (tilt > 60 deg)
 
-Rates: physics 1 kHz, IMU and estimator 500 Hz, position fix 50 Hz, controller 100 Hz. Every
+Rates: physics 1 kHz, IMU and estimator 500 Hz, position fix 20 Hz, controller 100 Hz. Every
 controller gets the same estimates and the same shared roll damper.
 """
 
