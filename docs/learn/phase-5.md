@@ -1,5 +1,7 @@
 # Phase 5: towards hardware
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student new to control theory.
 Phases 2 to 4 compared three controllers in simulation. This phase takes the winner toward the real vehicle:
 - pick it from the evidence;

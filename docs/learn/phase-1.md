@@ -1,5 +1,7 @@
 # Phase 1: a simulated rocket you can trust
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student who has not done control theory. Read it top to bottom; each idea
 builds on the one before. Numbers are RK-1's (from `tvcsim/config/rk1.toml`).
 

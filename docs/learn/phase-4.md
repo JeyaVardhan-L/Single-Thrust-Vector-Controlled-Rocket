@@ -1,5 +1,7 @@
 # Phase 4: benchmark and presentation
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student new to control theory. Phases 2 and 3 built three controllers. This phase
 compares them under one frozen protocol, finds where each breaks, and measures what each costs to run. Most of the
 new ideas are statistics: how sure can 200 simulated flights make you?

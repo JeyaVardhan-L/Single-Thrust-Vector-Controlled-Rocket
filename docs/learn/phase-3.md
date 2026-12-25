@@ -1,5 +1,7 @@
 # Phase 3: a learned controller
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student new to control theory. Phase 2 built PID and LQR and a frozen test. This
 phase trains a neural-network controller with reinforcement learning (PPO) on the same simulator, under the same
 rules, so Phase 4 can compare all three fairly.
@@ -188,7 +190,7 @@ final policy of each run is evaluated (no checkpoint picking).
 - **Wind:** besides landing off target and sideways, 19 of 100 never touch down before 14 s. The policy holds against
   the wind but does not descend.
 
-![PID and PPO on the same mass-error case](../../results/ppo/failure_mass_error_9.png)
+![PID and PPO on the same mass-error case](../../admin/assets/img/reva-ppo-mass-error.png)
 
 ## Map: idea to file
 

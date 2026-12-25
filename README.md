@@ -29,32 +29,25 @@ All three pass the same checks, run on the solids: no collisions over the tilt r
 floating, printable parts, balance, tip-over angle, thrust, servo torque and linkage play
 ([`scripts/cad/check.mjs`](scripts/cad/check.mjs)).
 
-![The same start, pushed at 1.5 s. Top row 1 N, bottom row 2 N. Left to right: PID, LQR, PPO.](media/push_side_by_side.gif)
-
-*The same held-out start for each controller, pushed sideways for 0.1 s. Left to right: PID, LQR, PPO. Top row 1 N,
-bottom row 2 N ([MP4](media/push_side_by_side.mp4)). One case, chosen to illustrate: the table is the evidence.*
-
 ## Result: the learned policy did not beat classical control
 
-*These figures are from the revision A vehicle and are being rerun on revision B.*
-
-Hover at 1 m, then descend and land on a pad. 200 held-out cases per scenario, identical for every controller.
+Hover at 1.11 m and land on a pad, over 200 held-out cases per scenario, the same cases for every controller.
 
 | Scenario | PID | LQR | PPO |
 |---|---|---|---|
-| nominal | **100.0 %** | **100.0 %** | **100.0 %** |
-| initial tilt 10 to 30° | **99.5 %** | 87.5 % | 79.0 % |
-| push 0.5 to 3 N | **48.5 %** | 26.5 % | 24.5 % |
-| wind 1 to 6 m/s with gusts | **83.5 %** | 79.0 % | 23.0 % |
-| sensor noise ×2 to ×10 | **97.5 %** | 86.5 % | 75.0 % |
-| slow servo ×2 to ×5 | 91.5 % | **100.0 %** | 93.5 % |
-| mass, centre-of-mass and inertia error | **100.0 %** | **100.0 %** | 79.0 % |
-| **all 1400** | **88.6 %** | **82.8 %** | **67.7 %** |
+| nominal | **100 %** | **100 %** | 97 % |
+| initial tilt 10 to 30° | **96 %** | 73 % | 19 % |
+| push 0.5 to 3 N | **20 %** | 18 % | 4 % |
+| wind 1 to 6 m/s with gusts | **85 %** | 84 % | 28 % |
+| sensor noise ×3 to ×10 | **36 %** | 35 % | 20 % |
+| slow servo ×2 to ×5 | **99 %** | 85 % | 79 % |
+| mass, centre-of-mass and inertia error | **100 %** | **100 %** | 78 % |
+| **all 1400** | **76.5 %** | **70.6 %** | **46.4 %** |
 
-PPO's median hold error is 0.37 m against 0.03 m for PID, so disturbances push it past the 0.5 m landing limit. It got
-a laptop-sized training budget (10 M steps); a larger one might change the ranking, and that was not tested.
-[Intervals, paired tests and every failure mode](results/test/README.md) ·
-[protocol, frozen before PPO existed](docs/evaluation.md).
+Pushes and sensor noise are the weak points of the current design; the previous vehicle, with more spare thrust and a
+faster position fix, did better on both. PPO had a laptop-sized training budget, and a larger one was not tried.
+[Analysis and failure cases](results/test/README.md) · [protocol, frozen before PPO existed](docs/evaluation.md) ·
+[one push, three controllers](media/push_side_by_side.mp4).
 
 ## What is in here
 

@@ -6,25 +6,25 @@ resamples, seed 0). p: exact McNemar; Holm-adjusted within each controller pair.
 
 | Scenario | A | B | Success A − B | 95 % interval | A only | B only | p | p (Holm) |
 |---|---|---|---|---|---|---|---|---|
-| nominal | PPO | PID | +0.0 pts | [+0.0, +0.0] | 0 | 0 | 1 | 1 |
-| initial_tilt | PPO | PID | -20.5 pts | [-26.0, -15.0] | 0 | 41 | 9.1e-13 | 3.6e-12 |
-| push | PPO | PID | -24.0 pts | [-30.0, -18.5] | 0 | 48 | 7.1e-15 | 4.3e-14 |
-| wind | PPO | PID | -60.5 pts | [-67.0, -53.5] | 1 | 122 | 2.3e-35 | 1.6e-34 |
-| sensor_noise | PPO | PID | -22.5 pts | [-28.5, -16.5] | 2 | 47 | 4.4e-12 | 1.3e-11 |
-| slow_servo | PPO | PID | +2.0 pts | [-2.5, +6.5] | 12 | 8 | 0.5 | 1 |
-| mass_error | PPO | PID | -21.0 pts | [-27.0, -15.5] | 0 | 42 | 4.5e-13 | 2.3e-12 |
-| nominal | PPO | LQR | +0.0 pts | [+0.0, +0.0] | 0 | 0 | 1 | 1 |
-| initial_tilt | PPO | LQR | -8.5 pts | [-15.0, -2.5] | 12 | 29 | 0.012 | 0.035 |
-| push | PPO | LQR | -2.0 pts | [-6.0, +2.0] | 6 | 10 | 0.45 | 0.91 |
-| wind | PPO | LQR | -56.0 pts | [-63.0, -49.0] | 1 | 113 | 1.1e-32 | 7.8e-32 |
-| sensor_noise | PPO | LQR | -11.5 pts | [-18.5, -5.0] | 14 | 37 | 0.0018 | 0.0071 |
-| slow_servo | PPO | LQR | -6.5 pts | [-10.0, -3.5] | 0 | 13 | 0.00024 | 0.0012 |
-| mass_error | PPO | LQR | -21.0 pts | [-27.0, -15.5] | 0 | 42 | 4.5e-13 | 2.7e-12 |
+| nominal | PPO | PID | -3.0 pts | [-5.5, -1.0] | 0 | 6 | 0.031 | 0.031 |
+| initial_tilt | PPO | PID | -77.0 pts | [-82.5, -71.0] | 0 | 154 | 8.8e-47 | 6.1e-46 |
+| push | PPO | PID | -16.0 pts | [-21.0, -11.0] | 0 | 32 | 4.7e-10 | 1.4e-09 |
+| wind | PPO | PID | -57.0 pts | [-64.0, -50.0] | 0 | 114 | 9.6e-35 | 5.8e-34 |
+| sensor_noise | PPO | PID | -16.0 pts | [-22.5, -10.0] | 8 | 40 | 3.3e-06 | 6.6e-06 |
+| slow_servo | PPO | PID | -19.5 pts | [-25.5, -14.0] | 1 | 40 | 3.8e-11 | 1.5e-10 |
+| mass_error | PPO | PID | -22.0 pts | [-28.0, -16.5] | 0 | 44 | 1.1e-13 | 5.7e-13 |
+| nominal | PPO | LQR | -3.0 pts | [-5.5, -1.0] | 0 | 6 | 0.031 | 0.062 |
+| initial_tilt | PPO | LQR | -54.0 pts | [-61.5, -47.0] | 3 | 111 | 2.4e-29 | 1.4e-28 |
+| push | PPO | LQR | -13.5 pts | [-18.0, -9.0] | 0 | 27 | 1.5e-08 | 6e-08 |
+| wind | PPO | LQR | -56.0 pts | [-63.0, -49.0] | 0 | 112 | 3.9e-34 | 2.7e-33 |
+| sensor_noise | PPO | LQR | -15.0 pts | [-22.5, -7.5] | 18 | 48 | 0.00029 | 0.00086 |
+| slow_servo | PPO | LQR | -5.5 pts | [-11.0, +0.0] | 12 | 23 | 0.09 | 0.09 |
+| mass_error | PPO | LQR | -22.0 pts | [-28.0, -16.5] | 0 | 44 | 1.1e-13 | 5.7e-13 |
 
 ## All scenarios together
 
 | Controller | Landed | Success (95 % Wilson interval) |
 |---|---|---|
-| LQR | 1159 / 1400 | 82.8 % [80.7, 84.7] |
-| PID | 1241 / 1400 | 88.6 % [86.9, 90.2] |
-| PPO | 948 / 1400 | 67.7 % [65.2, 70.1] |
+| LQR | 988 / 1400 | 70.6 % [68.1, 72.9] |
+| PID | 1071 / 1400 | 76.5 % [74.2, 78.6] |
+| PPO | 650 / 1400 | 46.4 % [43.8, 49.0] |

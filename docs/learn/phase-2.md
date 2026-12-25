@@ -1,5 +1,7 @@
 # Phase 2: classical control and a fair test
 
+> Written on revision A. The numbers below are that vehicle's; current results are in [results/test](../../results/test/README.md).
+
 Written for a computer-science student new to control theory. Phase 1 built a simulator you can trust; this phase
 builds two classical controllers for it, PID and LQR, and a test that can tell them apart honestly.
 

@@ -26,6 +26,12 @@ A second pass asked of each part "can this actually be assembled?", which the ch
 | RK-1: the frame-axis pins could not be pushed in from outside | The pin hole runs through the frame |
 | Side rod and top lever: the leg ties overlapped the legs | Shortened, with an assembly order that works |
 
+## It flies worse in simulation
+
+On the frozen benchmark PID now lands 76.5 % of held-out flights against 88.6 % on revision A. Most of the loss is on
+pushes and sensor noise ([results](../results/test/README.md)). The lower thrust margin and the slower position fix
+both changed; which matters more has not been tested. Settle this before buying a motor.
+
 ## One requirement got lower
 
 Revision A asked for thrust at least 2.0 times the weight. RK-1 has **1.76** on the maker's thrust figure, and the check

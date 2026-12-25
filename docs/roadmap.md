@@ -3,6 +3,11 @@
 Where the project stands: the designs pass their CAD checks, the controllers are tested in simulation, and nothing has
 been built. Each phase ends with a measurement that either opens the next one or sends a change back into the CAD.
 
+## Next, before buying anything
+Rerun the push and sensor-noise cases on tuning seeds, changing one thing at a time: thrust, position-fix rate, gimbal
+range. That says whether RK-1 needs a stronger motor, a faster receiver or more gimbal travel.
+**Exit:** a motor and receiver choice backed by the simulator, not only by the catalogue.
+
 ## Phase 6: parts and drawings
 Get dimensioned drawings of the motor, servos, ESCs, battery and receivers. Correct the CAD envelopes, rerun the checks.
 **Exit:** every bought part in the CAD matches its drawing.

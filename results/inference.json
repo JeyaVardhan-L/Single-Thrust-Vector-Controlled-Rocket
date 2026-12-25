@@ -3,28 +3,28 @@
  "python": "3.12.16",
  "controllers": {
   "PID": {
-   "median_us": 43.5,
-   "calls": 3995,
+   "median_us": 42.8,
+   "calls": 3930,
    "peak_alloc_per_call_bytes": 3354,
    "parameters": 14,
    "note": "14 gains and limits; integrators and a thrust model as state"
   },
   "LQR": {
-   "median_us": 29.0,
-   "calls": 3995,
+   "median_us": 28.4,
+   "calls": 3930,
    "peak_alloc_per_call_bytes": 1485,
    "parameters": 48,
    "note": "gain matrix K 3x16; actuator models and integrators as state"
   },
   "PPO": {
-   "median_us": 40.3,
-   "calls": 3995,
+   "median_us": 39.9,
+   "calls": 3930,
    "peak_alloc_per_call_bytes": 2480,
    "parameters": 5571,
    "bytes_float32": 22284,
    "note": "MLP 18-64-64-3, tanh; position integral and previous action as state"
   }
  },
- "ppo_torch_predict_us": 92.4,
+ "ppo_torch_predict_us": 81.1,
  "control_period_us": 10000.0
 }
