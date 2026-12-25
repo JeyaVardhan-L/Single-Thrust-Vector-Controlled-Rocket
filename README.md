@@ -51,13 +51,13 @@ Hover at 1.11 m and land on a pad, over 200 held-out cases per scenario, the sam
 
 | Scenario | PID | LQR | PPO |
 |---|---|---|---|
-| nominal | **100 %** | **100 %** | 97.5 % |
-| initial tilt 10 to 30° | **99.5 %** | 96 % | 63.5 % |
-| push 0.5 to 3 N | **43 %** | 25 % | 11 % |
+| nominal | **100 %** | **100 %** | 98.5 % |
+| initial tilt 10 to 30° | **99.5 %** | 96 % | 64 % |
+| push 0.5 to 3 N | **43 %** | 25 % | 11.5 % |
 | wind 1 to 6 m/s with gusts | **95 %** | 91 % | 41.5 % |
-| sensor noise ×3 to ×10 | **85 %** | 71.5 % | 38.5 % |
-| slow servo ×2 to ×5 | **100 %** | **100 %** | 71 % |
-| mass, centre-of-mass and inertia error | **100 %** | **100 %** | 86.5 % |
+| sensor noise ×3 to ×10 | **85 %** | 72 % | 38.5 % |
+| slow servo ×2 to ×5 | **100 %** | **100 %** | 69.5 % |
+| mass, centre-of-mass and inertia error | **100 %** | **100 %** | 86 % |
 | **all 1400** | **88.9 %** | **83.4 %** | **58.5 %** |
 
 Pushes are the weak point. PPO had a laptop-sized training budget, and a larger one was not tried.
@@ -75,6 +75,7 @@ Pushes are the weak point. PPO had a laptop-sized training budget, and a larger 
 | Statistics | Held-out seeds, Wilson intervals, exact McNemar tests with Holm correction, stress sweeps | [`results/`](results/) |
 | Embedded C | PID port with no dynamic memory, safety supervisor and hardware watchdog for a Teensy 4.1 | [`firmware/`](firmware/) |
 | Verification | The C code gives the same outcome as the Python PID in all 1400 held-out episodes | [`results/sil/`](results/sil/README.md) |
+| Structure | Finite-element stress analysis of the gimbal parts, checked against beam theory | [`results/structure/`](results/structure/README.md) |
 | CAD | Vehicles written as code: print files, drawings, viewer data and build guides generated from one source | [`scripts/cad/`](scripts/cad/) |
 | Web | Interactive 3D models, control labs and results pages in three.js and Svelte | [`web/`](web/) |
 

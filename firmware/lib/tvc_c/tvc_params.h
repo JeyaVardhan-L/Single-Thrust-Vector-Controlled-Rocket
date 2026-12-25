@@ -5,9 +5,9 @@
 #include "tvc_ctrl.h"
 
 static const tvc_config TVC_DEFAULT_CONFIG = {
-    1.1130000352859497f, /* mass */
+    1.1139999628067017f, /* mass */
     0.018610000610351562f, /* inertia_lateral */
-    0.07760000228881836f, /* lever_arm */
+    0.07750000059604645f, /* lever_arm */
     19.200000762939453f, /* thrust_max */
     0.05000000074505806f, /* thrust_time_constant */
     0.11339999735355377f, /* gimbal_limit */

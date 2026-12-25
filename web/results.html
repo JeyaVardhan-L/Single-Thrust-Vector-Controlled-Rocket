@@ -20,7 +20,7 @@
 
   <section>
     <h2>Same push, three controllers</h2>
-    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The ring is the 0.5 m landing limit. At 1.0 N, PID and LQR land and PPO touches down too hard; at 2.0 N all three fail. It is one example on a fixed seed: of pushes up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 44 %. The success rates below are the evidence.</p>
+    <p class="lead" id="video-caption">Each controller flies the same held-out start, pushed sideways for 0.1 s at 1.5 s, 0.3 m above the centre of mass. Top row 1.0 N, bottom row 2.0 N. The ring is the 0.5 m landing limit. At 1.0 N, PID and LQR land and PPO touches down too hard; at 2.0 N all three fail. It is one example on a fixed seed: of pushes up to 1.18 N, PID lands 100 %, LQR 92 % and PPO 46 %. The success rates below are the evidence.</p>
     <figure class="media wide">
       <video src="../media/push_side_by_side.mp4" controls muted loop playsinline preload="metadata" poster="../media/push_side_by_side_poster.png"></video>
     </figure>
@@ -115,6 +115,13 @@
   </section>
 
   <section>
+    <h2>Will the gimbal hold?</h2>
+    <p class="lead">A stress analysis of the three printed parts that carry the motor. In flight they are barely loaded: about 1.5 MPa, where printed PETG gives way at 25 to 39 MPa. It found one real weakness. With a servo jammed and pushing at full strength, the two arms it pulls on reached 42 MPa and bent 4.5 mm. They now have a web under them: 10 MPa and 1.1 mm.</p>
+    <figure class="media wide"><img src="../results/structure/gimbal.png" alt="Stress maps of the motor carrier, gimbal ring and frame under full thrust, a hard landing and a jammed servo" loading="lazy"></figure>
+    <p class="muted small">A calculation, not a test of a printed part. It assumes solid (100 % infill) prints and does not cover vibration, fatigue, heat or crashes. <a href="doc.html?p=results/structure/README.md">Loads, assumptions and limits</a>.</p>
+  </section>
+
+  <section>
     <h2>Reproduce it</h2>
     <pre class="code"><code>uv sync
 uv run pytest                                   # physics, estimator, controllers, reward, env
@@ -122,7 +129,8 @@ uv run python -m tvcsim.evaluate --split test --controllers PID LQR PPO
 uv run python -m tvcsim.stress                  # breaking points
 MUJOCO_GL=egl uv run python -m tvcsim.video     # the side-by-side video
 uv run python -m tvcsim.sil                     # C port against Python, supervisor in the loop
-uv run python -m tvcsim.site_data               # the numbers on this page</code></pre>
+uv run python -m tvcsim.site_data               # the numbers on this page
+uv run --group fea python scripts/fea/gimbal.py  # gimbal stress analysis</code></pre>
     <p class="muted small" id="sources"></p>
   </section>
 </main>

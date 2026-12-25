@@ -14,14 +14,14 @@ One concentric-shaft motor with two contra-rotating propellers in a two-axis gim
 
 | Quantity | Value |
 |---|---|
-| Take-off mass (estimate) | 1.113 kg |
+| Take-off mass (estimate) | 1.114 kg |
 | Thrust to weight | 1.76 |
 | Height, stance | 648 mm, 371 mm between neighbouring feet |
 | Tip-over angle | 27.8° |
 | Gimbal range | ±7° per axis, servo travel ±17.6° |
 | Play from the linkage joints | 0.12° |
-| Centre of mass above the gimbal pivot | 77.6 mm |
-| Motor assembly centre of mass from the pivot | 6.7 mm |
+| Centre of mass above the gimbal pivot | 77.5 mm |
+| Motor assembly centre of mass from the pivot | 6.4 mm |
 | Propeller clearance over the full tilt range | 12.7 mm |
 | Hover time (momentum theory) | about 6 min |
 
@@ -33,7 +33,7 @@ PETG (feet in TPU), 0.2 mm layers, 4 walls, 40 % infill. The masses assume 70 % 
 |---|---|---|---|---|
 | [frame.stl](../../hardware/rk1/print/frame.stl) | Gimbal frame with servo seats | 1 | 147 × 147 × 22 | 93.7 |
 | [ring.stl](../../hardware/rk1/print/ring.stl) | Gimbal ring | 1 | 66 × 75 × 10 | 10.1 |
-| [carrier.stl](../../hardware/rk1/print/carrier.stl) | Motor carrier with two ball-link levers | 1 | 76 × 76 × 52 | 14.1 |
+| [carrier.stl](../../hardware/rk1/print/carrier.stl) | Motor carrier with two ball-link levers | 1 | 76 × 76 × 52 | 15.4 |
 | [servo-clamps.stl](../../hardware/rk1/print/servo-clamps.stl) | Servo clamps (2) | 2 | 10 × 20 × 32 | 1.5 |
 | [plate-power.stl](../../hardware/rk1/print/plate-power.stl) | Plate 1: ESCs and regulator | 1 | 108 × 108 × 7 | 20.9 |
 | [plate-battery.stl](../../hardware/rk1/print/plate-battery.stl) | Plate 2: battery, brace anchors and flow-sensor tie | 1 | 113 × 113 × 9 | 21.7 |

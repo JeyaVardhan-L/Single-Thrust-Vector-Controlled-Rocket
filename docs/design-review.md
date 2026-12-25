@@ -33,6 +33,11 @@ The first benchmark of revision B was much worse than revision A: PID landed 76.
 With that fixed and a 20 Hz receiver, PID lands 88.9 %. Pushes remain weaker than on revision A
 ([results](../results/test/README.md)).
 
+## A weakness the stress analysis found
+
+The two arms the pushrods pull on would have reached 42 MPa with a jammed servo, above the strength of printed PETG
+across its layers. They now have a web under them and reach 10 MPa ([analysis](../results/structure/README.md)).
+
 ## One requirement got lower
 
 Revision A asked for thrust at least 2.0 times the weight. RK-1 has **1.76** on the maker's thrust figure, and the check
@@ -46,7 +51,8 @@ restore the margin; until then, treat this as a hover vehicle.
 * **About half the mass is assumed** (battery, ESCs, antennas, wiring). Weigh and update.
 * The spacing of the two propellers is not published; the CAD uses 30 mm.
 * Control authority is modest: about 5 rad/s² at full gimbal. A side wind or an off-axis mass uses much of it.
-* The gimbal frame, legs and braces have had no stress or vibration analysis.
+* The gimbal parts have a [stress calculation](../results/structure/README.md), not a test. Knees, legs, braces and
+  tubes have none, and nothing has a vibration analysis.
 * The simulator treats the vehicle as one rigid body and ignores ground effect and prop wash.
 
 ### Side-rod and top-lever builds

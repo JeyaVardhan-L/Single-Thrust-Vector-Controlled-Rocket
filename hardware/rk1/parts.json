@@ -7,11 +7,11 @@
  "text": "One concentric-shaft motor with two contra-rotating propellers in a two-axis gimbal, pushrod driven, under a carbon stack with the battery, flight computer and two RTK GNSS antennas.",
  "gimbal_limit_deg": 7,
  "numbers": {
-  "mass_kg": 1.113,
+  "mass_kg": 1.114,
   "com_mm": [
    -0.2,
-   0.3,
-   77.6
+   0.4,
+   77.5
   ],
   "inertia_kgm2": [
    0.01827,
@@ -23,14 +23,14 @@
   "foot_width_mm": 371,
   "height_mm": 648,
   "pivot_height_mm": 274,
-  "lever_mm": 77.6,
+  "lever_mm": 77.5,
   "prop_clearance_mm": 12.7,
   "lowest_prop_mm": 189,
   "ground_over_diameter": 0.74,
   "servo_travel_deg": 17.6,
   "gimbal_rate_deg_s": 290,
   "backlash_deg": 0.12,
-  "gimbal_imbalance_mm": 6.7,
+  "gimbal_imbalance_mm": 6.4,
   "gimbal_torque_nm": 0.056,
   "servo_torque_margin": 27,
   "authority_rad_s2": 5.2,
@@ -39,7 +39,7 @@
   "link_error_mm": 0,
   "knee_radius_mm": 185
  },
- "mass_g": 1113,
+ "mass_g": 1114,
  "parts": [
   {
    "id": "frame",
@@ -86,7 +86,7 @@
    ],
    "desc": "Bolts to the motor on its 43 mm circle. Levers at 40 mm radius.",
    "printed": true,
-   "g": 14.1,
+   "g": 15.4,
    "from": "print"
   },
   {
@@ -764,7 +764,7 @@
     76,
     52
    ],
-   "g": 14.1
+   "g": 15.4
   },
   {
    "id": "servo-clamps",
